@@ -1,0 +1,302 @@
+import React, { useEffect, useState } from "react";
+import { soundEngine } from "./audio/soundEngine";
+import { AdminPage } from "./components/AdminPage";
+import { AudioControlDock } from "./components/AudioControlDock";
+import { HomeTitle } from "./components/HomeTitle";
+import { MultiArena } from "./components/MultiArena";
+import { MultiplayerMenu } from "./components/MultiplayerMenu";
+import { RoomLobby } from "./components/RoomLobby";
+import { SingleplayerMenu, type SoloLaunchConfig } from "./components/SingleplayerMenu";
+import { SoloArena } from "./components/SoloArena";
+import { TabletopBackdrop } from "./components/TabletopProps";
+import { VoiceControlDock } from "./components/VoiceControlDock";
+import { useRoomSocket } from "./hooks/useRoomSocket";
+import { useVoiceChat } from "./hooks/useVoiceChat";
+
+type PageView = "home" | "multi_menu" | "solo_menu" | "solo_play";
+
+function getOrCreatePlayerId(): string {
+  const key = "brain_arena_player_id";
+  let id = sessionStorage.getItem(key);
+  if (!id) {
+    id = `p_${crypto.randomUUID().slice(0, 12)}`;
+    sessionStorage.setItem(key, id);
+  }
+  return id;
+}
+
+function getInitialRoomFromUrl(): string {
+  const params = new URLSearchParams(window.location.search);
+  return (params.get("room") ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+}
+
+export default function App() {
+  const isAdminRoute = window.location.pathname.replace(/\/+$/, "") === "/admin";
+  if (isAdminRoute) {
+    return <AdminPage />;
+  }
+  return <GameApp />;
+}
+
+function GameApp() {
+  const [playerId] = useState(getOrCreatePlayerId);
+  const [playerName, setPlayerName] = useState(
+    () => localStorage.getItem("brain_arena_name") || "뇌섹도전자"
+  );
+  const [initialRoomCode] = useState(getInitialRoomFromUrl);
+  const [page, setPage] = useState<PageView>(() => (initialRoomCode ? "multi_menu" : "home"));
+  const [activeRoomCode, setActiveRoomCode] = useState<string | null>(null);
+  const [soloConfig, setSoloConfig] = useState<SoloLaunchConfig | null>(null);
+
+  useEffect(() => {
+    localStorage.setItem("brain_arena_name", playerName);
+  }, [playerName]);
+
+  const room = useRoomSocket(activeRoomCode, playerId, playerName);
+  const voice = useVoiceChat({
+    roomCode: activeRoomCode,
+    playerId,
+    connected: room.connected,
+    players: room.snapshot?.players ?? [],
+    voiceJoin: room.voiceJoin,
+    voiceLeave: room.voiceLeave,
+    voiceSetMuted: room.voiceSetMuted,
+    sendVoiceSignal: room.sendVoiceSignal,
+    subscribeVoiceSignal: room.subscribeVoiceSignal,
+  });
+
+  const handleEnterRoom = (code: string) => {
+    const clean = code.toUpperCase();
+    soundEngine.playSfx("join");
+    setSoloConfig(null);
+    setActiveRoomCode(clean);
+    const url = new URL(window.location.href);
+    url.searchParams.set("room", clean);
+    window.history.replaceState({}, "", url.toString());
+  };
+
+  const handleLeaveRoom = () => {
+    soundEngine.playSfx("paper");
+    voice.leaveVoice();
+    setActiveRoomCode(null);
+    setPage("multi_menu");
+    const url = new URL(window.location.href);
+    url.searchParams.delete("room");
+    window.history.replaceState({}, "", url.toString());
+  };
+
+  // Sync voice chat BGM ducking
+  useEffect(() => {
+    soundEngine.setVoiceDucking(voice.joined);
+  }, [voice.joined]);
+
+  // Lightweight live presence heartbeat for /admin dashboard
+  const presenceScreen = activeRoomCode
+    ? room.snapshot?.phase && room.snapshot.phase !== "lobby"
+      ? "room_playing"
+      : "room_lobby"
+    : page;
+
+  useEffect(() => {
+    const sendHeartbeat = () => {
+      void fetch("/api/presence", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sessionId: playerId,
+          name: playerName.trim() || "방문자",
+          screen: presenceScreen,
+          roomCode: activeRoomCode,
+          soloMode: page === "solo_play" ? (soloConfig?.mode ?? null) : null,
+        }),
+        keepalive: true,
+      }).catch(() => {});
+    };
+
+    sendHeartbeat();
+    const id = window.setInterval(sendHeartbeat, 25_000);
+    return () => window.clearInterval(id);
+  }, [playerId, playerName, presenceScreen, activeRoomCode, page, soloConfig?.mode]);
+
+  useEffect(() => {
+    const onLeavePage = () => {
+      try {
+        navigator.sendBeacon(
+          "/api/presence/leave",
+          JSON.stringify({ sessionId: playerId })
+        );
+      } catch {
+        // ignore
+      }
+    };
+    window.addEventListener("pagehide", onLeavePage);
+    return () => window.removeEventListener("pagehide", onLeavePage);
+  }, [playerId]);
+
+  // Global subtle tactile click SFX for buttons & interactive SVG puzzle elements
+  useEffect(() => {
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target as Element | null;
+      if (!target) return;
+      if (target.closest("[data-no-sfx='true']")) return;
+      if (target.closest("button:not(:disabled), select:not(:disabled), [role='button']")) {
+        soundEngine.playSfx("click");
+      }
+    };
+    window.addEventListener("pointerdown", onPointerDown, { passive: true });
+    return () => window.removeEventListener("pointerdown", onPointerDown);
+  }, []);
+
+  const isArenaScreen =
+    Boolean(activeRoomCode && room.snapshot && room.snapshot.phase !== "lobby") ||
+    Boolean(!activeRoomCode && page === "solo_play" && soloConfig);
+
+  // Sync baseline BGM mode (MultiArena / SoloArena can escalate to "urgent" during final 10s)
+  useEffect(() => {
+    if (activeRoomCode && room.snapshot) {
+      if (room.snapshot.phase === "playing") {
+        soundEngine.setBgmMode("arena");
+      } else {
+        soundEngine.setBgmMode("lobby");
+      }
+    } else if (!activeRoomCode && page === "solo_play" && soloConfig) {
+      soundEngine.setBgmMode(soloConfig.mode === "ai_duel" ? "arena" : "lobby");
+    } else {
+      soundEngine.setBgmMode("lobby");
+    }
+  }, [activeRoomCode, room.snapshot?.phase, page, soloConfig]);
+
+  const localMic = {
+    on: voice.joined && !voice.listenOnly && !voice.muted,
+    disabled: !room.connected || voice.joining || voice.listenOnly,
+    label: voice.listenOnly ? "듣기 전용" : voice.joining ? "마이크 연결 중" : voice.joined && !voice.muted ? "내 마이크 끄기" : "내 마이크 켜기",
+    toggle: () => { if (voice.joined) voice.toggleMute(); else void voice.joinVoice(); },
+  };
+
+  return (
+    <div className="tabletop-scene">
+      <TabletopBackdrop variant={isArenaScreen ? "arena" : "desk"} />
+
+      <div className="steam-stage">
+        {activeRoomCode ? (
+          !room.snapshot ? (
+            <div className="register-screen" style={{ display: "grid", placeItems: "center" }}>
+              <div
+                className="parchment-sheet"
+                style={{
+                  width: "min(520px, 92%)", backgroundImage: 'url("/menu-art/vellum.jpg")',
+                  padding: "40px 32px",
+                  textAlign: "center",
+                }}
+              >
+                <div className="brass-plaque mono" style={{ marginBottom: 18, fontSize: 18 }}>
+                  ROOM: {activeRoomCode}
+                </div>
+                <div style={{ fontSize: 20, fontWeight: 900, marginBottom: 10 }}>
+                  테이블에 입장하는 중...
+                </div>
+                <div style={{ color: "var(--muted)", fontSize: 14.5, marginBottom: 24 }}>
+                  {room.error || "실시간 스튜디오 서버에 접속하고 있습니다."}
+                </div>
+                <button type="button" className="btn btn-ghost" onClick={handleLeaveRoom}>
+                  취소하고 돌아가기
+                </button>
+              </div>
+            </div>
+          ) : room.snapshot.phase === "lobby" ? (
+            <RoomLobby
+              snapshot={room.snapshot}
+              playerId={playerId}
+              connected={room.connected}
+              speakingIds={voice.speakingIds}
+              localMic={localMic}
+              onUpdateSettings={(patch) => {
+                soundEngine.playSfx("switch");
+                room.updateSettings(patch);
+              }}
+              onStartGame={() => {
+                soundEngine.playSfx("stamp");
+                room.startGame();
+              }}
+              onSendChat={room.sendChat}
+              onLeave={handleLeaveRoom}
+            />
+          ) : (
+            <MultiArena
+              snapshot={room.snapshot}
+              playerId={playerId}
+              connected={room.connected}
+              clockOffsetMs={room.clockOffsetMs}
+              feedback={room.feedback}
+              clearFeedback={room.clearFeedback}
+              speakingIds={voice.speakingIds}
+              localMic={localMic}
+              onBuzz={room.buzz}
+              onSubmitAnswer={room.submitAnswer}
+              onRequestHint={room.requestHint}
+              onNextRound={room.nextRound}
+              onStartGame={() => {
+                soundEngine.playSfx("stamp");
+                room.startGame();
+              }}
+              onReturnLobby={room.returnLobby}
+              onSendChat={room.sendChat}
+              onLeave={handleLeaveRoom}
+            />
+          )
+        ) : page === "solo_play" && soloConfig ? (
+          <SoloArena
+            mode={soloConfig.mode}
+            playerName={playerName.trim() || "뇌섹도전자"}
+            initialDifficulty={soloConfig.difficulty}
+            initialRounds={soloConfig.totalRounds}
+            roundTimeSec={soloConfig.roundTimeSec}
+            initialType={soloConfig.selectedType}
+            onExit={() => {
+              setSoloConfig(null);
+              setPage("solo_menu");
+            }}
+          />
+        ) : page === "multi_menu" ? (
+          <MultiplayerMenu
+            playerId={playerId}
+            playerName={playerName}
+            setPlayerName={setPlayerName}
+            initialRoomCode={initialRoomCode}
+            onEnterRoom={handleEnterRoom}
+            onBack={() => setPage("home")}
+          />
+        ) : page === "solo_menu" ? (
+          <SingleplayerMenu
+            playerId={playerId}
+            playerName={playerName.trim() || "뇌섹도전자"}
+            onStartSolo={(cfg) => {
+              setSoloConfig(cfg);
+              setPage("solo_play");
+            }}
+            onBack={() => setPage("home")}
+          />
+        ) : (
+          <HomeTitle
+            playerId={playerId}
+            playerName={playerName}
+            setPlayerName={setPlayerName}
+            onSelectMulti={() => setPage("multi_menu")}
+            onSelectSolo={() => setPage("solo_menu")}
+          />
+        )}
+      </div>
+
+      {activeRoomCode && room.snapshot && (
+        <VoiceControlDock
+          players={room.snapshot.players}
+          playerId={playerId}
+          connected={room.connected}
+          voice={voice}
+        />
+      )}
+
+      <AudioControlDock voiceActive={voice.joined} />
+    </div>
+  );
+}

@@ -1,0 +1,116 @@
+import { PuzzleActions } from "../PuzzleActions";
+import React, { useEffect, useState } from "react";
+import type { BlindEquationData, PuzzleSubmission } from "../../../shared/puzzles/types";
+
+interface Props {
+  data: BlindEquationData;
+  puzzleId: string;
+  disabled: boolean;
+  onSubmit: (submission: PuzzleSubmission) => void;
+}
+
+const TOKEN_COLORS: Record<string, string> = {
+  "★": "#fbbf24",
+  "●": "#38bdf8",
+  "▲": "#f43f5e",
+  "?": "#a78bfa",
+};
+
+export const BlindEquationView: React.FC<Props> = ({ data, puzzleId, disabled, onSubmit }) => {
+  const [val, setVal] = useState("");
+
+  useEffect(() => {
+    setVal("");
+  }, [puzzleId]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (disabled || !val.trim()) return;
+    onSubmit({ text: val.trim() });
+  };
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16 }}>
+      <div className="studio-pill cyan" style={{ fontSize: 13 }}>
+        {data.legendNote}
+      </div>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: 10, width: "100%", maxWidth: "var(--equation-row-width, 420px)" }}>
+        {data.rows.map((row, rIdx) => (
+          <div
+            key={rIdx}
+            className="mono"
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 10,
+              padding: "13px 16px",
+              borderRadius: 14,
+              background: "rgba(35, 36, 30, 0.88)",
+              border: "1px solid var(--border)",
+              fontSize: 22,
+              fontWeight: 900,
+            }}
+          >
+            {row.tokens.map((tok, tIdx) => {
+              const isBlank = tok === "?";
+              const color = TOKEN_COLORS[tok];
+              return (
+                <span
+                  key={tIdx}
+                  style={
+                    isBlank
+                      ? {
+                          padding: "2px 10px",
+                          borderRadius: 8,
+                          background: "rgba(167, 139, 250, 0.2)",
+                          border: "1.5px dashed #a78bfa",
+                          color: "#c4b5fd",
+                        }
+                      : { color: color ?? (tok === "=" ? "#94a3b8" : "#f8fafc") }
+                  }
+                >
+                  {tok}
+                </span>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+
+      <div
+        className="mono"
+        style={{
+          padding: "10px 26px",
+          borderRadius: 14,
+          background: "rgba(245, 158, 11, 0.14)",
+          border: "2px solid rgba(245, 158, 11, 0.55)",
+          fontSize: 24,
+          fontWeight: 900,
+          color: "#fcd34d",
+        }}
+      >
+        {data.questionLabel}
+      </div>
+
+      <PuzzleActions>
+        <form onSubmit={handleSubmit} style={{ display: "flex", gap: 10, width: "100%", maxWidth: "var(--equation-answer-width, 340px)" }}>
+          <input
+            type="text"
+            inputMode="numeric"
+            className="studio-input mono"
+            value={val}
+            onChange={(e) => setVal(e.target.value)}
+            placeholder="★ 숫자 입력"
+            disabled={disabled}
+            style={{ fontSize: 18, textAlign: "center", fontWeight: 700 }}
+          />
+          <button type="submit" className="btn btn-primary" disabled={disabled || !val.trim()}>
+            제출
+          </button>
+        </form>
+      </PuzzleActions>
+    </div>
+  );
+};

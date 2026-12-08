@@ -1,0 +1,14 @@
+.solo-register .register-page { justify-content:center; align-items:stretch; gap:clamp(3px,.65cqw,12px); }
+.solo-register .register-page h1,.solo-register .register-page h2 { text-align:center; font-size:clamp(22px,2.6cqw,36px); }
+.solo-register .register-page label { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:clamp(13px,1.1cqw,17px); font-weight:700; }
+.solo-register select,.solo-practice-tools select { min-width:0; max-width:63%; padding:4px; background:#f4e5c7; border:1px solid #a38a60; border-radius:3px; color:#352717; font:inherit; }
+.solo-register .register-create { margin:3px auto 0; padding:.48em 1.8em; font-weight:bold; }
+.solo-practice-tools { display:flex; flex-wrap:wrap; gap:6px; padding:8px 0; min-width:0; }
+.solo-practice-tools select:first-child { width:100%!important; max-width:100%; }
+.solo-desk .match-ledger ul { max-height:clamp(140px,28dvh,265px); }
+@media(min-width:731px) and (max-height:680px) {
+  .solo-register .register-page { top:36%; bottom:9%; }
+}
+@media(max-width:730px),(max-height:520px) {
+  .solo-register .register-page { gap:10px; }
+}

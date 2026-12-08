@@ -1,0 +1,225 @@
+import React from "react";
+import type { DiceCubeChoice, DiceNetData, PuzzleSubmission } from "../../../shared/puzzles/types";
+
+interface Props {
+  data: DiceNetData;
+  disabled: boolean;
+  revealCanonical?: unknown;
+  onSubmit: (submission: PuzzleSubmission) => void;
+}
+
+const DIR_LABELS: Record<"U" | "D" | "L" | "R", string> = {
+  U: "↑ 위",
+  D: "↓ 아래",
+  L: "← 좌",
+  R: "→ 우",
+};
+
+const IsometricCubeSvg: React.FC<{ cube: DiceCubeChoice }> = ({ cube }) => {
+  return (
+    <svg width={108} height={112} viewBox="0 0 110 114">
+      <polygon
+        points="55,10 100,34 55,58 10,34"
+        fill={`${cube.topColor}36`}
+        stroke={cube.topColor}
+        strokeWidth={2}
+        strokeLinejoin="round"
+      />
+      <polygon
+        points="10,34 55,58 55,104 10,80"
+        fill={`${cube.frontColor}28`}
+        stroke={cube.frontColor}
+        strokeWidth={2}
+        strokeLinejoin="round"
+      />
+      <polygon
+        points="100,34 55,58 55,104 100,80"
+        fill={`${cube.rightColor}20`}
+        stroke={cube.rightColor}
+        strokeWidth={2}
+        strokeLinejoin="round"
+      />
+      <text x={55} y={40} textAnchor="middle" fill="#ffffff" fontSize={19} fontWeight={900}>
+        {cube.top}
+      </text>
+      <text x={32} y={76} textAnchor="middle" fill="#f8fafc" fontSize={19} fontWeight={900}>
+        {cube.front}
+      </text>
+      <text x={78} y={76} textAnchor="middle" fill="#e2e8f0" fontSize={19} fontWeight={900}>
+        {cube.right}
+      </text>
+    </svg>
+  );
+};
+
+export const DiceNetView: React.FC<Props> = ({ data, disabled, revealCanonical, onSubmit }) => {
+  const maxR = Math.max(...data.cells.map((c) => c.r));
+  const maxC = Math.max(...data.cells.map((c) => c.c));
+  const tile = 58;
+  const pad = 14;
+  const width = (maxC + 1) * tile + pad * 2;
+  const height = (maxR + 1) * tile + pad * 2;
+
+  const isReveal = revealCanonical !== undefined;
+  const canonicalStr = isReveal ? String(revealCanonical) : null;
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16 }}>
+      {isReveal && (
+        <span className="studio-pill emerald" style={{ fontSize: 13.5 }}>
+          ✨ 정답 하이라이트:{" "}
+          {data.subkind === "match_3d"
+            ? `${Number(canonicalStr) + 1}번 정육면체`
+            : `최종 윗면 [${canonicalStr}]`}
+        </span>
+      )}
+
+      {/* Unfolded Net */}
+      <div
+        style={{
+          padding: 14,
+          borderRadius: 16,
+          background: "rgba(29, 25, 19, 0.65)",
+          border: isReveal ? "1.5px solid rgba(52, 211, 153, 0.5)" : "1px solid var(--border)",
+        }}
+      >
+        <svg
+          width={width}
+          height={height}
+          viewBox={`0 0 ${width} ${height}`}
+          style={{ maxWidth: "100%", height: "auto", display: "block" }}
+        >
+          {data.cells.map((cell, idx) => {
+            const x = pad + cell.c * tile;
+            const y = pad + cell.r * tile;
+            const isStartTop = data.subkind === "roll_path" && cell.label === data.rollStartTop;
+            const isSolvedFace = data.subkind === "roll_path" && canonicalStr === cell.label;
+            return (
+              <g key={idx}>
+                <rect
+                  x={x + 2}
+                  y={y + 2}
+                  width={tile - 4}
+                  height={tile - 4}
+                  rx={10}
+                  fill={
+                    isSolvedFace
+                      ? "rgba(52, 211, 153, 0.36)"
+                      : isStartTop
+                        ? "rgba(245, 158, 11, 0.25)"
+                        : "rgba(50, 54, 44, 0.88)"
+                  }
+                  stroke={isSolvedFace ? "#34d399" : isStartTop ? "#fbbf24" : cell.color}
+                  strokeWidth={isSolvedFace ? 3.5 : isStartTop ? 3 : 2}
+                />
+                <text
+                  x={x + tile / 2}
+                  y={y + tile / 2 + 8}
+                  textAnchor="middle"
+                  fill="#f8fafc"
+                  fontSize={24}
+                  fontWeight={900}
+                >
+                  {cell.label}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+
+      {data.subkind === "match_3d" ? (
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(122px, 1fr))",
+            gap: 10,
+            width: "100%",
+            maxWidth: 620,
+          }}
+        >
+          {(data.cubeChoices ?? []).map((cube, idx) => {
+            const isWinner = canonicalStr === cube.id;
+            return (
+              <button
+                key={cube.id}
+                type="button"
+                className="choice-btn"
+                disabled={disabled || isReveal}
+                onClick={() => onSubmit({ choice: cube.id })}
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: 2,
+                  padding: "8px 6px",
+                  borderColor: isWinner ? "#34d399" : undefined,
+                  background: isWinner ? "rgba(52, 211, 153, 0.24)" : undefined,
+                  boxShadow: isWinner ? "0 0 18px rgba(52, 211, 153, 0.45)" : undefined,
+                  opacity: isReveal && !isWinner ? 0.32 : 1,
+                }}
+              >
+                <span style={{ fontSize: 11.5, color: isWinner ? "#6ee7b7" : "var(--muted)" }}>
+                  {idx + 1}번 {isWinner ? "✓ 정답" : ""}
+                </span>
+                <IsometricCubeSvg cube={cube} />
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        <>
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center" }}>
+              <span className="studio-pill amber">시작 윗면: {data.rollStartTop}</span>
+              <span className="studio-pill cyan">시작 앞면(↓방향): {data.rollStartFront}</span>
+            </div>
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "center" }}>
+              {(data.rollMoves ?? []).map((m, idx) => (
+                <span
+                  key={idx}
+                  className="mono"
+                  style={{
+                    padding: "6px 11px",
+                    borderRadius: 10,
+                    background: "rgba(56, 189, 248, 0.14)",
+                    border: "1px solid rgba(56, 189, 248, 0.45)",
+                    color: "#e0f2fe",
+                    fontWeight: 800,
+                    fontSize: 14,
+                  }}
+                >
+                  {idx + 1}. {DIR_LABELS[m]}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center" }}>
+            {(data.rollChoices ?? []).map((label) => {
+              const isWinner = canonicalStr === label;
+              return (
+                <button
+                  key={label}
+                  type="button"
+                  className="choice-btn"
+                  style={{
+                    minWidth: 64,
+                    fontSize: 20,
+                    borderColor: isWinner ? "#34d399" : undefined,
+                    background: isWinner ? "rgba(52, 211, 153, 0.25)" : undefined,
+                    opacity: isReveal && !isWinner ? 0.32 : 1,
+                  }}
+                  disabled={disabled || isReveal}
+                  onClick={() => onSubmit({ choice: label })}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
+    </div>
+  );
+};

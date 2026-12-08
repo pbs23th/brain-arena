@@ -1,0 +1,792 @@
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@600;700;800&family=Playfair+Display:wght@700;900&display=swap");
+
+:root {
+  --wood-dark: #25170f;
+  --wood-mid: #3e271a;
+  --wood-light: #593926;
+  --paper: #f6eedc;
+  --paper-deep: #eadbc0;
+  --paper-edge: #c7b08b;
+  --ink: #231812;
+  --ink-soft: #4e3b2e;
+  --muted: #765f4d;
+  --brass: #d4a03c;
+  --brass-dark: #8a5e19;
+  --brass-light: #f6d584;
+  --wax-red: #b51f24;
+  --wax-dark: #7a1014;
+  --forest: #1e5642;
+  --felt: #162621;
+  --text: #231812;
+  --text-soft: #4e3b2e;
+  --border: #c5ad89;
+  --accent: #b45309;
+  --accent-bright: #92400e;
+  --accent-bg: #fef3c7;
+  --accent-border: #d97706;
+  --cyan-ink: #115e59;
+  --cyan-bg: #d9f3ef;
+  --cyan-border: #2c8a80;
+  --emerald-ink: #166534;
+  --emerald-bg: #dcfce7;
+  --emerald-border: #22c55e;
+  --rose-ink: #9f1239;
+  --rose-bg: #ffe4e6;
+  --rose-border: #e11d48;
+  --surface: #f6eedc;
+  --surface-sub: #eadbc0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background-color: var(--wood-dark);
+  color: var(--ink);
+  font-family: "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Rich Walnut Wood Desk Surface with Warm Brass Lamp Pool */
+body {
+  background-image:
+    radial-gradient(ellipse 68% 50% at 82% 6%, rgba(255, 206, 118, 0.34), transparent 62%),
+    radial-gradient(ellipse 55% 42% at 15% 10%, rgba(255, 198, 108, 0.2), transparent 58%),
+    radial-gradient(ellipse 110% 90% at 50% 50%, transparent 45%, rgba(12, 6, 3, 0.65) 100%),
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 226, 182, 0.025) 0px,
+      rgba(255, 226, 182, 0.025) 2px,
+      rgba(0, 0, 0, 0.04) 2px,
+      rgba(0, 0, 0, 0.04) 4px,
+      transparent 4px,
+      transparent 28px
+    ),
+    linear-gradient(180deg, #4b2f1f 0%, #372115 48%, #26160e 100%);
+  background-attachment: fixed;
+  overflow-x: hidden;
+}
+
+.mono {
+  font-family: "JetBrains Mono", monospace;
+}
+
+.serif-title {
+  font-family: "Playfair Display", "Noto Sans KR", serif;
+}
+
+/* Tabletop Scene Shell — Full-Viewport 100vw x 100vh Steam Game Canvas */
+.tabletop-scene {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  padding: 10px 20px 14px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.steam-stage {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+/* Hanging Wooden & Brass Signboard (BRAIN ARENA) */
+.wood-sign {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.wood-sign-plaque {
+  background: linear-gradient(180deg, #633e24 0%, #3f2615 100%);
+  border: 3px solid var(--brass);
+  outline: 2px solid #2b190d;
+  border-radius: 10px;
+  padding: 8px 24px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 232, 175, 0.45);
+  color: #f9dfb0;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.75);
+  position: relative;
+}
+
+.wood-sign-sub {
+  margin-top: -4px;
+  background: var(--paper);
+  border: 2px solid #785535;
+  border-radius: 4px;
+  padding: 2px 14px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: var(--ink);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+}
+
+/* Layered Parchment Drafting Sheet (with second crooked sheet behind it!) */
+.parchment-sheet {
+  position: relative;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.45), transparent 60%),
+    linear-gradient(165deg, #fbf4e4 0%, #f1e3c7 100%);
+  border: 1.5px solid #b89d76;
+  border-radius: 4px;
+  box-shadow:
+    0 14px 32px rgba(10, 5, 2, 0.55),
+    inset 0 0 28px rgba(168, 130, 78, 0.22);
+  color: var(--ink);
+}
+
+.parchment-sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #e5d2b0;
+  border: 1px solid #a88d65;
+  border-radius: 4px;
+  transform: rotate(-1.35deg) translate(-4px, 4px);
+  z-index: -1;
+  box-shadow: 0 10px 22px rgba(10, 5, 2, 0.42);
+  pointer-events: none;
+}
+
+/* Wooden Drafting Clipboard (Main In-Game Stage — fills full height!) */
+.wooden-clipboard {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 215, 165, 0.035) 0px,
+      rgba(255, 215, 165, 0.035) 3px,
+      transparent 3px,
+      transparent 22px
+    ),
+    linear-gradient(180deg, #6e4529 0%, #4d2e1a 100%);
+  border: 3px solid #241309;
+  border-radius: 14px;
+  padding: 14px 16px 16px;
+  box-shadow:
+    0 18px 42px rgba(8, 4, 2, 0.68),
+    inset 0 2px 1px rgba(255, 215, 160, 0.25),
+    inset 0 -3px 8px rgba(0, 0, 0, 0.42);
+}
+
+.clipboard-paper {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background:
+    linear-gradient(rgba(166, 134, 92, 0.08) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, rgba(166, 134, 92, 0.08) 1px, transparent 1px) 0 0 / 28px 28px,
+    radial-gradient(circle at 80% 10%, rgba(255, 255, 255, 0.5), transparent 55%),
+    linear-gradient(170deg, #fcf6e8 0%, #efe0c2 100%);
+  border: 1.5px solid #b59a72;
+  border-radius: 3px;
+  padding: 16px 20px 16px;
+  box-shadow: 0 6px 16px rgba(15, 8, 3, 0.35), inset 0 0 24px rgba(162, 122, 68, 0.18);
+  color: var(--ink);
+  overflow-y: auto;
+}
+
+/* Corner drafting lines decoration inside clipboard paper */
+.clipboard-paper::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 30px;
+  height: 30px;
+  background: linear-gradient(225deg, #5a3821 48%, #d7c19a 50%, #f5ebd5 100%);
+  box-shadow: -2px 2px 5px rgba(0, 0, 0, 0.18);
+  pointer-events: none;
+}
+
+/* Brass Plaque (Room Code / Submit Hardware) */
+.brass-plaque {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(180deg, #f3d285 0%, #c99233 55%, #a26f1d 100%);
+  border: 2.5px solid #4a2e0b;
+  border-radius: 10px;
+  padding: 7px 20px;
+  color: #241405;
+  font-weight: 900;
+  box-shadow: 0 4px 0 #4a2e0b, 0 8px 16px rgba(0, 0, 0, 0.38), inset 0 1px 0 #fff4d1;
+  text-shadow: 0 1px 0 rgba(255, 245, 210, 0.65);
+}
+
+/* Riveted Walnut & Brass Switchboard Console */
+.brass-console {
+  background: linear-gradient(180deg, #5e3b23 0%, #3e2514 100%);
+  border: 3px solid #2b180c;
+  border-radius: 12px;
+  padding: 16px 18px;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 224, 172, 0.2),
+    inset 0 -3px 8px rgba(0, 0, 0, 0.45),
+    0 8px 20px rgba(0, 0, 0, 0.35);
+  color: #f8e9cc;
+  position: relative;
+}
+
+/* Physical Toggle Switch */
+.toggle-housing {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 999px;
+  background: #23150d;
+  border: 2px solid #966b38;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.7);
+  cursor: pointer;
+}
+
+.toggle-option {
+  border: none;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  background: transparent;
+  color: #c8b08f;
+  transition: all 0.15s ease;
+}
+
+.toggle-option.active {
+  background: linear-gradient(180deg, #34a853, #1e7e34);
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.toggle-option.active-buzzer {
+  background: linear-gradient(180deg, #ef4444, #b91c1c);
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* Crimson Wax Seal START Button! */
+.wax-seal-btn {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  border: 4px solid #7a1014;
+  background:
+    radial-gradient(circle at 32% 28%, #e54349 0%, #b91c22 52%, #7f1216 100%);
+  color: #fce7d2;
+  font-family: "Playfair Display", "Noto Sans KR", serif;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  cursor: pointer;
+  box-shadow:
+    0 8px 18px rgba(0, 0, 0, 0.5),
+    inset 0 0 0 5px rgba(122, 16, 20, 0.55),
+    inset 0 4px 10px rgba(255, 190, 180, 0.35);
+  text-shadow: 0 2px 3px rgba(60, 5, 8, 0.8);
+  transition: transform 0.12s ease, filter 0.15s ease;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.wax-seal-btn:hover:not(:disabled) {
+  transform: scale(1.06) rotate(-2deg);
+  filter: brightness(1.07);
+}
+
+.wax-seal-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Polaroid Portrait Card (with tilted paper & READY ink stamp!) */
+.polaroid-card {
+  position: relative;
+  background: #fffcf4;
+  border: 1.5px solid #cab89a;
+  border-radius: 3px;
+  padding: 10px 10px 12px;
+  box-shadow: 0 7px 16px rgba(20, 10, 4, 0.32);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 134px;
+  transition: transform 0.16s ease;
+}
+
+.polaroid-card:hover {
+  transform: rotate(0deg) translateY(-3px) !important;
+}
+
+.polaroid-photo {
+  width: 100%;
+  aspect-ratio: 1;
+  background: linear-gradient(180deg, #f3e8d2, #e5d5b7);
+  border: 1px solid #d1be9f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+.ready-stamp {
+  position: absolute;
+  bottom: 7px;
+  right: 7px;
+  border: 2px solid #15803d;
+  color: #15803d;
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  transform: rotate(-11deg);
+  opacity: 0.88;
+  background: rgba(255, 252, 244, 0.7);
+}
+
+/* Physical Stacked Lined Legal Notepad (Chat!) */
+.notepad-stack {
+  position: relative;
+  background: #fffdf6;
+  border: 1.5px solid #bfa784;
+  border-radius: 3px;
+  box-shadow:
+    0 12px 26px rgba(10, 5, 2, 0.5),
+    3px 4px 0 #eadcc3,
+    4px 5px 0 #9f8764,
+    7px 8px 0 #dfd0b5;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--ink);
+}
+
+.notepad-lines {
+  background-image: repeating-linear-gradient(
+    180deg,
+    #fffdf6 0px,
+    #fffdf6 28px,
+    #e5d9c3 28px,
+    #e5d9c3 29px
+  );
+  background-attachment: local;
+}
+
+/* Mechanical 3-Digit Flip-Card Score Counter */
+.flip-counter {
+  display: inline-flex;
+  gap: 3px;
+  padding: 4px 5px;
+  background: #23160e;
+  border: 2px solid #8c6234;
+  border-radius: 6px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.45);
+}
+
+.flip-digit {
+  position: relative;
+  width: 22px;
+  height: 30px;
+  background: linear-gradient(180deg, #fffdf7 0%, #f1e5cd 49%, #d8c6a6 50%, #f7eedb 100%);
+  border: 1px solid #6b4e30;
+  border-radius: 3px;
+  color: #1c120c;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 18px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 1px 0 #ffffff;
+}
+
+.flip-digit::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: rgba(35, 24, 18, 0.28);
+}
+
+/* Inner Recessed Slate Felt Board (fills clipboard cleanly, keeps all 18 puzzles razor-sharp!) */
+.puzzle-stage {
+  position: relative;
+  flex: 1;
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 14px 12px;
+  border-radius: 10px;
+  background:
+    radial-gradient(circle at 50% 30%, #1f342d 0%, #13211d 100%);
+  border: 3px solid #694528;
+  box-shadow:
+    inset 0 4px 18px rgba(0, 0, 0, 0.55),
+    0 3px 10px rgba(0, 0, 0, 0.25);
+  color: #f8fafc;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --border: rgba(148, 163, 184, 0.24);
+  overflow-y: auto;
+}
+
+.puzzle-stage .studio-input {
+  background: rgba(12, 22, 19, 0.92);
+  border-color: rgba(212, 160, 60, 0.48);
+  color: #f8fafc;
+}
+
+.puzzle-stage .btn-ghost {
+  background: rgba(30, 48, 42, 0.9);
+  border-color: rgba(212, 160, 60, 0.4);
+  color: #f8fafc;
+  box-shadow: none;
+}
+
+.puzzle-stage .choice-btn {
+  background: rgba(26, 44, 38, 0.88);
+  border-color: rgba(212, 160, 60, 0.35);
+  color: #f8fafc;
+}
+
+.puzzle-stage .choice-btn:hover:not(:disabled) {
+  border-color: #f6d584;
+  background: rgba(212, 160, 60, 0.22);
+}
+
+.puzzle-stage .studio-pill {
+  background: rgba(20, 35, 30, 0.9);
+  border-color: rgba(212, 160, 60, 0.38);
+  color: #f8fafc;
+}
+
+.puzzle-stage .studio-pill.amber {
+  background: rgba(245, 158, 11, 0.22);
+  border-color: rgba(245, 158, 11, 0.58);
+  color: #fde68a;
+}
+
+.puzzle-stage .studio-pill.cyan {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: rgba(56, 189, 248, 0.52);
+  color: #7dd3fc;
+}
+
+.puzzle-stage .studio-pill.emerald {
+  background: rgba(52, 211, 153, 0.22);
+  border-color: rgba(52, 211, 153, 0.58);
+  color: #6ee7b7;
+}
+
+.puzzle-stage .studio-pill.rose {
+  background: rgba(244, 63, 94, 0.24);
+  border-color: rgba(244, 63, 94, 0.58);
+  color: #fda4af;
+}
+
+/* Shared Cards, Pills, Buttons, Inputs */
+.studio-card {
+  background: linear-gradient(165deg, #fbf4e4 0%, #f1e3c7 100%);
+  border: 2px solid #b59a72;
+  border-radius: 6px;
+  box-shadow: 0 12px 28px rgba(10, 5, 2, 0.48);
+  color: var(--ink);
+}
+
+.studio-subcard {
+  background: rgba(234, 219, 192, 0.72);
+  border: 1.5px solid #bfa680;
+  border-radius: 6px;
+  color: var(--ink);
+}
+
+.studio-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 800;
+  background: var(--paper-deep);
+  border: 1.5px solid #b89d76;
+  color: var(--ink);
+}
+
+.studio-pill.amber {
+  background: var(--accent-bg);
+  border-color: var(--accent-border);
+  color: var(--accent-bright);
+}
+
+.studio-pill.cyan {
+  background: var(--cyan-bg);
+  border-color: var(--cyan-border);
+  color: var(--cyan-ink);
+}
+
+.studio-pill.emerald {
+  background: var(--emerald-bg);
+  border-color: var(--emerald-border);
+  color: var(--emerald-ink);
+}
+
+.studio-pill.rose {
+  background: var(--rose-bg);
+  border-color: var(--rose-border);
+  color: var(--rose-ink);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 2px solid #785535;
+  border-radius: 8px;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 0.1s ease, filter 0.14s ease;
+  color: var(--ink);
+  background: linear-gradient(180deg, #faf2e1, #e8d7b7);
+  box-shadow: 0 3px 0 #785535;
+}
+
+.btn:hover:not(:disabled) {
+  filter: brightness(1.04);
+  transform: translateY(-1px);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: linear-gradient(180deg, #f3d285 0%, #c99233 65%, #a26f1d 100%);
+  color: #241405;
+  border-color: #4a2e0b;
+  box-shadow: 0 4px 0 #4a2e0b, 0 6px 14px rgba(0, 0, 0, 0.3);
+}
+
+.btn-cyan {
+  background: linear-gradient(180deg, #246854, #17493b);
+  color: #fff8eb;
+  border-color: #0d2b22;
+  box-shadow: 0 4px 0 #0d2b22;
+}
+
+.btn-ghost {
+  background: linear-gradient(180deg, #f6ecd8, #e4d2b1);
+  color: var(--ink);
+  border-color: #9e815c;
+  box-shadow: 0 2px 0 #9e815c;
+}
+
+.btn-danger {
+  background: linear-gradient(180deg, #dc2626, #991b1b);
+  border-color: #5c0f0f;
+  color: #fff5f5;
+  box-shadow: 0 3px 0 #5c0f0f;
+}
+
+.btn-wood {
+  background: linear-gradient(180deg, #5d3a22, #3c2414);
+  border-color: #8c6234;
+  color: #f8e5c0;
+  box-shadow: 0 3px 0 #211209, 0 5px 12px rgba(0, 0, 0, 0.42);
+}
+
+@keyframes watchPulse {
+  0%, 100% {
+    transform: scale(1);
+    filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.58));
+  }
+  50% {
+    transform: scale(1.04);
+    filter: drop-shadow(0 0 16px rgba(239, 68, 68, 0.72));
+  }
+}
+
+.watch-urgent {
+  animation: watchPulse 0.9s ease-in-out infinite;
+}
+
+.btn-buzzer {
+  background: radial-gradient(circle at 35% 28%, #f87171, #c81e1e 68%);
+  color: #fff8eb;
+  font-size: 18px;
+  font-weight: 900;
+  padding: 14px 30px;
+  border-radius: 999px;
+  border: 3px solid #4a2e0b;
+  box-shadow: 0 6px 0 #691010, 0 10px 24px rgba(185, 28, 28, 0.45);
+  animation: pulseGlow 1.6s infinite;
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: 0 6px 0 #691010, 0 8px 20px rgba(185, 28, 28, 0.35);
+  }
+  50% {
+    box-shadow: 0 6px 0 #691010, 0 10px 32px rgba(239, 68, 68, 0.72);
+  }
+}
+
+.studio-input {
+  width: 100%;
+  background: #fffdf8;
+  border: 2px solid #ad926d;
+  border-radius: 6px;
+  padding: 10px 13px;
+  font-size: 16px;
+  color: var(--ink);
+  font-family: inherit;
+  font-weight: 600;
+  outline: none;
+}
+
+.studio-input:focus {
+  border-color: var(--brass-dark);
+  box-shadow: 0 0 0 3px rgba(212, 160, 60, 0.25);
+}
+
+.choice-btn {
+  background: #f3e8d2;
+  border: 2px solid #b59a72;
+  border-radius: 8px;
+  padding: 11px 14px;
+  color: var(--ink);
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 14.5px;
+  cursor: pointer;
+  transition: all 0.12s ease;
+  text-align: center;
+}
+
+.choice-btn:hover:not(:disabled) {
+  border-color: var(--brass-dark);
+  background: #fef3c7;
+}
+
+.choice-btn.selected {
+  border-color: #78350f;
+  background: linear-gradient(180deg, #fde68a, #f59e0b);
+  color: #241405;
+}
+
+.choice-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+/* Grids — Pure 16:9 Steam Desktop PC Layout (No mobile stacking!) */
+.table-stage-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 350px;
+  gap: 24px;
+  align-items: stretch;
+}
+
+.lobby-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  align-items: stretch;
+}
+
+.scroll-thin::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.scroll-thin::-webkit-scrollbar-thumb {
+  background: rgba(120, 90, 58, 0.38);
+  border-radius: 999px;
+}
+
+/* 2D Character Motion */
+@keyframes charBob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes charJump {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  40% { transform: translateY(-9px) scale(1.06); }
+  70% { transform: translateY(-2px) scale(0.98); }
+}
+
+@keyframes charShake {
+  0%, 100% { transform: translateX(0px); }
+  25% { transform: translateX(-4px) rotate(-3deg); }
+  50% { transform: translateX(4px) rotate(3deg); }
+  75% { transform: translateX(-3px) rotate(-2deg); }
+}
+
+@keyframes buzzSpot {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 0.95; }
+}
+
+.char-mood-idle { animation: charBob 2.6s ease-in-out infinite; }
+.char-mood-solved { animation: charJump 0.9s ease-in-out infinite; }
+.char-mood-buzzing { animation: charJump 0.55s ease-in-out infinite; }
+.char-mood-wrong { animation: charShake 0.45s ease-in-out 2; }
+
+.roster-strip {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding: 4px 4px 2px;
+  justify-content: center;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+  .roster-strip {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    -webkit-overflow-scrolling: touch;
+  }
+}

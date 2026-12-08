@@ -1,0 +1,21 @@
+import React from "react";
+import { PortraitMic, type LocalMic } from "./PortraitMic";
+import type { StudioContestant } from "./StudioRosterBar";
+
+export function MatchRoster({ players, localMic }: { players: StudioContestant[]; localMic?: LocalMic }) {
+  return (
+          <ul>{players.map((p, i) => (
+            <li key={p.id} data-speaking={p.isSpeaking} data-mood={p.mood}>
+              <div className="match-photo portrait-anchor">
+                <img src={'/lobby-art/portrait-' + i % 4 + '.png'} alt="" />
+                <PortraitMic local={p.isMe ? localMic : undefined} speaking={Boolean(p.connected && p.isSpeaking)} />
+              </div>
+              <div className="match-player">
+                <strong>{p.isHost && "♛ "}{p.name}{p.isMe && " (나)"}</strong>
+                <span title={p.speechBubble}>{p.speechBubble || p.statusTag || (p.isSpeaking ? "말하는 중" : p.voiceJoined && p.voiceMuted ? "음소거" : "")}</span>
+              </div>
+              <b className="match-score">{p.score}<small>점</small></b>
+            </li>
+          ))}</ul>
+  );
+}

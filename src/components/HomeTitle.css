@@ -1,0 +1,64 @@
+.tabletop-scene:has(.title-screen) {
+  padding: 0;
+}
+.title-screen {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #291b10;
+}
+.title-folio {
+  position: relative;
+  width: min(100vw, 177.6833dvh);
+  aspect-ratio: 1672 / 941;
+  container-type: inline-size;
+  background: url("/title-art/title-desk.png") center / 100% 100% no-repeat;
+}
+.title-key, .title-signature {
+  position: absolute;
+}
+.title-key {
+  left: 32.9%;
+  width: 34.2%;
+  height: 12%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 2.5cqw;
+  cursor: pointer;
+}
+.title-key-multi { top: 46.4%; }
+.title-key-solo { top: 61.2%; left: 33.6%; width: 32.9%; }
+.title-key:hover, .title-key:focus-visible {
+  box-shadow: 0 0 1.1cqw #ffcf7280, inset 0 0 .8cqw #ffd47b80;
+}
+.title-key:focus-visible, .title-signature:focus-within {
+  outline: 2px solid #fff2c8;
+  outline-offset: 3px;
+}
+.title-key:active { background: #54340924; }
+.title-signature {
+  left: 46.65%;
+  top: 77.6%;
+  width: 14.9%;
+  height: 6%;
+  cursor: text;
+}
+.title-signature input {
+  box-sizing: border-box;
+  width: 78%;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  padding: 0 0 0 1.1cqw;
+  background: transparent;
+  color: #28190d;
+  font: bold 1.75cqw "Malgun Gothic", sans-serif;
+}
+@media (max-aspect-ratio: 1/1) {
+  .title-folio { width: min(170vw, 177.6833dvh); }
+  .title-screen { display: flex; align-items: center; justify-content: center; }
+  .title-folio { flex-shrink: 0; }
+}

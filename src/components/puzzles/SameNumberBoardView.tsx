@@ -1,0 +1,172 @@
+import { PuzzleActions } from "../PuzzleActions";
+import React, { useEffect, useState } from "react";
+import { RotateCcw, Undo2 } from "lucide-react";
+import type { PuzzleSubmission, SameNumberBoardData } from "../../../shared/puzzles/types";
+
+interface Props {
+  data: SameNumberBoardData;
+  puzzleId: string;
+  disabled: boolean;
+  revealCanonical?: unknown;
+  onSubmit: (submission: PuzzleSubmission) => void;
+}
+
+export const SameNumberBoardView: React.FC<Props> = ({
+  data,
+  puzzleId,
+  disabled,
+  revealCanonical,
+  onSubmit,
+}) => {
+  const [selected, setSelected] = useState<number[]>([]);
+
+  useEffect(() => {
+    setSelected([]);
+  }, [puzzleId]);
+
+  const solPath = Array.isArray(revealCanonical) ? (revealCanonical as number[]) : null;
+  const isReveal = solPath !== null;
+  const activeSel = isReveal ? solPath : selected;
+
+  const canSelect = (idx: number): boolean => {
+    if (disabled || isReveal || selected.includes(idx)) return false;
+    if (selected.length >= data.pathLength) return false;
+    const expectedKind = selected.length % 2 === 0 ? "num" : "op";
+    if (data.cells[idx].kind !== expectedKind) return false;
+    if (selected.length === 0) return true;
+    const prev = data.cells[selected[selected.length - 1]];
+    const cur = data.cells[idx];
+    return Math.abs(prev.r - cur.r) + Math.abs(prev.c - cur.c) === 1;
+  };
+
+  const handleClick = (idx: number) => {
+    if (disabled || isReveal) return;
+    const pos = selected.indexOf(idx);
+    if (pos !== -1) {
+      setSelected(selected.slice(0, pos));
+      return;
+    }
+    if (!canSelect(idx)) return;
+    setSelected([...selected, idx]);
+  };
+
+  const exprDisplay = activeSel.map((i) => data.cells[i].value).join(" ");
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
+      {isReveal ? (
+        <span className="studio-pill emerald mono" style={{ fontSize: 14.5, padding: "7px 16px" }}>
+          ✨ 정답 경로: {exprDisplay} = {data.target}
+        </span>
+      ) : (
+        <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", justifyContent: "center" }}>
+          <span className="studio-pill amber" style={{ fontSize: 15, padding: "7px 16px" }}>
+            🎯 목표 숫자: {data.target}
+          </span>
+          <span className="studio-pill cyan mono">
+            수식: {exprDisplay || "숫자 타일부터 선택"} ({selected.length}/{data.pathLength})
+          </span>
+        </div>
+      )}
+
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(4, 66px)",
+          gap: 8,
+          padding: 14,
+          borderRadius: 16,
+          background: "rgba(29, 25, 19, 0.72)",
+          border: isReveal ? "1.5px solid rgba(52, 211, 153, 0.5)" : "1px solid var(--border)",
+        }}
+      >
+        {data.cells.map((cell, idx) => {
+          const order = activeSel.indexOf(idx);
+          const isSel = order !== -1;
+          const nextOk = canSelect(idx);
+          const isOp = cell.kind === "op";
+
+          return (
+            <button
+              key={idx}
+              type="button"
+              disabled={disabled || isReveal}
+              onClick={() => handleClick(idx)}
+              className="mono"
+              style={{
+                position: "relative",
+                width: 66,
+                height: 66,
+                borderRadius: 13,
+                background:
+                  isReveal && isSel
+                    ? "rgba(52, 211, 153, 0.36)"
+                    : isSel
+                      ? "rgba(245, 158, 11, 0.3)"
+                      : isOp
+                        ? "rgba(56, 189, 248, 0.14)"
+                        : "rgba(50, 54, 44, 0.85)",
+                border:
+                  isReveal && isSel
+                    ? "2.5px solid #34d399"
+                    : isSel
+                      ? "2.5px solid #fbbf24"
+                      : nextOk
+                        ? "2px dashed rgba(250, 204, 21, 0.65)"
+                        : isOp
+                          ? "1.5px solid rgba(56, 189, 248, 0.35)"
+                          : "1.5px solid rgba(190, 173, 134, 0.25)",
+                color: isReveal && isSel ? "#ffffff" : isSel ? "#fde68a" : isOp ? "#7dd3fc" : "#f8fafc",
+                fontSize: 24,
+                fontWeight: 900,
+                opacity: isReveal && !isSel ? 0.32 : 1,
+                cursor: disabled || isReveal ? "default" : nextOk || isSel ? "pointer" : "default",
+              }}
+            >
+              {cell.value}
+              {isSel && (
+                <span
+                  style={{
+                    position: "absolute",
+                    top: 3,
+                    right: 6,
+                    fontSize: 11,
+                    color: isReveal ? "#a7f3d0" : "#fcd34d",
+                  }}
+                >
+                  {order + 1}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      {!isReveal && (
+        <PuzzleActions>
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center" }}>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              disabled={disabled || selected.length === 0}
+              onClick={() => setSelected((p) => p.slice(0, -1))}
+            >
+              <Undo2 size={15} /> 뒤로
+            </button>
+            <button type="button" className="btn btn-ghost" disabled={disabled} onClick={() => setSelected([])}>
+              <RotateCcw size={15} /> 초기화
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={disabled || selected.length !== data.pathLength}
+              onClick={() => onSubmit({ selectedIndices: selected })}
+            >
+              수식 제출
+            </button>
+          </div>
+        </PuzzleActions>
+      )}
+    </div>
+  );
+};

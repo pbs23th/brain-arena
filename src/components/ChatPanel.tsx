@@ -1,0 +1,210 @@
+import React, { useEffect, useRef, useState } from "react";
+import { Feather } from "lucide-react";
+import type { ChatMessage } from "../../shared/protocol";
+
+interface Props {
+  messages: ChatMessage[];
+  onSend: (text: string) => void;
+  disabled?: boolean;
+  title?: string;
+}
+
+export const ChatPanel: React.FC<Props> = ({
+  messages,
+  onSend,
+  disabled,
+  title = "TABLE CHAT",
+}) => {
+  const [text, setText] = useState("");
+  const endRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages.length]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = text.trim();
+    if (!trimmed || disabled) return;
+    onSend(trimmed);
+    setText("");
+  };
+
+  return (
+    <div className="notepad-stack" style={{ height: "100%", minHeight: 320 }}>
+      {/* Stacked Notepad Header with Sepia Double Rule */}
+      <div
+        style={{
+          padding: "11px 14px 9px",
+          background: "#fffdf6",
+          borderBottom: "2px solid #c9a77c",
+          textAlign: "center",
+          flexShrink: 0,
+        }}
+      >
+        <div
+          className="serif-title"
+          style={{
+            fontSize: 15,
+            fontWeight: 900,
+            letterSpacing: 1.8,
+            color: "#2b1b11",
+          }}
+        >
+          {title}
+        </div>
+        <div
+          style={{
+            marginTop: 4,
+            height: 1,
+            background: "rgba(181, 31, 36, 0.35)",
+          }}
+        />
+      </div>
+
+      {/* Ruled Notepad Paper Body — stretches full height! */}
+      <div
+        className="notepad-lines scroll-thin"
+        style={{
+          flex: 1,
+          minHeight: 180,
+          overflowY: "auto",
+          padding: "8px 14px 12px",
+          display: "flex",
+          flexDirection: "column",
+          gap: 6,
+        }}
+      >
+        {messages.length === 0 && (
+          <div
+            style={{
+              color: "#8a7258",
+              fontSize: 13,
+              textAlign: "center",
+              marginTop: 28,
+              fontStyle: "italic",
+            }}
+          >
+            테이블 노트에 첫 메시지를 남겨 보세요...
+          </div>
+        )}
+        {messages.map((m) => {
+          if (m.kind === "system") {
+            return (
+              <div
+                key={m.id}
+                style={{
+                  fontSize: 12,
+                  color: "#5f4934",
+                  background: "rgba(234, 219, 192, 0.72)",
+                  borderLeft: "3px solid #a8875b",
+                  padding: "4px 9px",
+                  borderRadius: 2,
+                  lineHeight: 1.45,
+                  fontWeight: 600,
+                }}
+              >
+                {m.text}
+              </div>
+            );
+          }
+          if (m.kind === "highlight") {
+            return (
+              <div
+                key={m.id}
+                style={{
+                  fontSize: 12.5,
+                  fontWeight: 800,
+                  color: "#7c2d12",
+                  background: "rgba(254, 243, 199, 0.92)",
+                  borderLeft: "3px solid #d97706",
+                  padding: "5px 9px",
+                  borderRadius: 2,
+                  lineHeight: 1.45,
+                }}
+              >
+                {m.text}
+              </div>
+            );
+          }
+          return (
+            <div
+              key={m.id}
+              style={{
+                fontSize: 13.5,
+                lineHeight: "29px",
+                wordBreak: "break-word",
+                color: "#2b1d14",
+              }}
+            >
+              <span
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 5,
+                  fontWeight: 900,
+                  color: "#231812",
+                  marginRight: 6,
+                }}
+              >
+                <span
+                  style={{
+                    width: 8,
+                    height: 8,
+                    borderRadius: "50%",
+                    background: m.senderColor,
+                    display: "inline-block",
+                    border: "1px solid rgba(35,24,18,0.4)",
+                  }}
+                />
+                {m.senderName}:
+              </span>
+              <span style={{ fontWeight: 500, color: "#3d2d22" }}>{m.text}</span>
+            </div>
+          );
+        })}
+        <div ref={endRef} />
+      </div>
+
+      {/* Notepad Bottom Input Line */}
+      <form
+        onSubmit={handleSubmit}
+        style={{
+          padding: "8px 10px",
+          borderTop: "1.5px solid #d3bc98",
+          display: "flex",
+          gap: 7,
+          background: "#f7eedb",
+          flexShrink: 0,
+        }}
+      >
+        <input
+          type="text"
+          className="studio-input"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="메모 / 채팅 입력..."
+          maxLength={200}
+          disabled={disabled}
+          style={{
+            padding: "7px 10px",
+            fontSize: 16,
+            background: "#fffdf8",
+            border: "1.5px solid #bfa680",
+            borderRadius: 4,
+          }}
+        />
+        <button
+          type="submit"
+          className="btn btn-primary"
+          disabled={disabled || !text.trim()}
+          style={{ padding: "7px 11px", borderRadius: 5 }}
+          aria-label="전송"
+          title="메시지 전송"
+        >
+          <Feather size={15} />
+        </button>
+      </form>
+    </div>
+  );
+};
