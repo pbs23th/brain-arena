@@ -93,6 +93,8 @@ export function generateGyulHapPuzzle(seed: number, difficulty: Difficulty): Puz
 
   const allHapsDisplay = haps.map(([a, b, c]) => `(${a + 1}-${b + 1}-${c + 1})`).join(", ");
 
+  const pivotCard = isGyul ? rng.int(0, 8) : sampleHap[0];
+
   const payload: GyulHapData = {
     type: "gyul_hap",
     cards: chosenCards,
@@ -106,9 +108,7 @@ export function generateGyulHapPuzzle(seed: number, difficulty: Difficulty): Puz
     title: "결! 합! (Gyul! Hap!)",
     instruction:
       "모양·도형색·배경색 3가지 속성이 각각 '모두 같거나 모두 다른' 3장(합!)을 골라 제출하세요! 유효한 합이 하나도 없다면 [결!]을 외치세요.",
-    hint: isGyul
-      ? "아무리 찾아도 3가지 속성이 동시에 맞는 조합이 없습니다... 과감하게 [결!]을 눌러보세요!"
-      : `이 판에는 유효한 합이 총 ${haps.length}개 숨어 있습니다! 그중 하나는 ${sampleHap[0] + 1}번과 ${sampleHap[1] + 1}번 카드를 포함합니다.`,
+    hint: `${pivotCard + 1}번 카드를 기준 삼아 모양·도형색·배경색이 모두 같거나 모두 다른 짝 2장을 먼저 찾아보세요. 가능한 조합이 단 하나도 없다면 [결!]입니다.`,
     payload,
     secret: {
       sampleAnswer: sampleText,
@@ -136,7 +136,7 @@ export function verifyGyulHapPuzzle(
     }
     return {
       correct: false,
-      reason: `아직 유효한 '합'이 ${haps.length}개 남아 있습니다!`,
+      reason: "아직 유효한 '합'이 남아 있습니다! [결!]이 아닙니다.",
     };
   }
 

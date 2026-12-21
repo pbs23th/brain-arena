@@ -183,11 +183,15 @@
   border:1px solid #af9564; box-shadow:0 3px 8px #15110c44;
   font-size:15px; line-height:1.45; overflow-wrap:anywhere; pointer-events:auto;
 }
-.board-note-stack .board-notice:has(.board-rule-text) {
-  background:#213a30f7; color:#fff2d6; border-color:#97855b;
-}
-.board-rule-text { margin:0; font-size:clamp(19px,2.6cqw,25px); line-height:1.45; font-weight:700; word-break:keep-all; }
 .board-notice button { flex:none; padding:1px 7px; border:1px solid currentColor; border-radius:4px; color:inherit; font-size:18px; line-height:1.15; background:transparent; cursor:pointer; }
 .board-local-notes:empty { display:none; }
 .board-local-notes .board-notice { pointer-events:none; }
 .board-rule-toggle { padding:7px 10px; font-size:12.5px; }
+.board-caption { flex:1; min-width:0; height:56px; display:grid; align-items:center; overflow:auto; scrollbar-width:thin; }
+.board-rule-text { margin:0; color:#283d31; font-size:clamp(16px,2.1cqw,20px); line-height:1.36; font-weight:750; word-break:keep-all; overflow-wrap:anywhere; }
+.board-rule-toggle { min-width:52px; }
+@container (max-width:680px) {
+  .match-round-sheet > div:has(> .board-caption) { flex-wrap:wrap; gap:4px!important; }
+  .board-caption { flex:1 0 100%; height:66px; }
+  .board-caption + div { flex-wrap:wrap; max-width:100%; padding-right:0!important; }
+}

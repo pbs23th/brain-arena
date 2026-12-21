@@ -1,0 +1,27 @@
+button.portrait-choice,.portrait-album button {
+  cursor:pointer; color:#3c2616; background:#fff2d3; border:1px solid #a7804b;
+  padding:4px; box-shadow:0 3px 6px #28150977; font:bold 14px "Malgun Gothic",sans-serif;
+}
+.title-folio .portrait-choice {
+  position:absolute; left:63.8%; top:75%; width:7.5%; transform:rotate(5deg);
+  font-size:clamp(10px,1.04cqw,18px); padding:.32cqw;
+}
+.portrait-choice img,.portrait-album img { width:100%; display:block; aspect-ratio:1; object-fit:cover; object-position:center 25%; }
+.portrait-choice span,.portrait-album span { display:block; padding:.24em 0; }
+.register-host .portrait-choice { display:flex; align-items:center; gap:9px; padding-right:10px; font-size:14px; }
+.register-host .portrait-choice img { width:clamp(30px,3.1cqw,52px); }
+.portrait-album {
+  width:min(92vw,540px); max-height:92dvh; text-align:center; padding:18px;
+  background:#f6e6c5 url("/menu-art/vellum.jpg") center/cover;
+  border:5px double #815a2d; color:#382513; box-shadow:0 15px 60px #160c08aa;
+}
+.portrait-album::backdrop { background:#170e09ac; }
+.portrait-album h2 { margin:0 0 16px; font-size:22px; }
+.portrait-album > div { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+.portrait-album > button { margin-top:16px; padding:6px 22px; }
+.portrait-album [aria-pressed=true] { outline:3px solid #28543d; color:#20482d; }
+.portrait-album button:hover,.portrait-choice:hover { box-shadow:0 0 0 2px #da9d3d,0 3px 10px #28150977; }
+@media(max-width:500px) {
+  .portrait-album > div { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .title-folio .portrait-choice { width:9%; top:76%; }
+}

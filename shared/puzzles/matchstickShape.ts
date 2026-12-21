@@ -160,10 +160,29 @@ export function generateMatchstickShapePuzzle(
 
     if (candidates.length === 0) continue;
 
-    // Prefer target square counts that aren't too trivially abundant, or pick a fun target
-    const counts = Array.from(new Set(candidates.map((c) => c.targetSquares)));
-    const targetCount = rng.pick(counts);
-    const sample = rng.pick(candidates.filter((c) => c.targetSquares === targetCount));
+    // Differentiate Normal vs Hard: Hard prefers the rarest target square counts (fewest solutions)
+    const countGroups = new Map<number, Array<{ targetSquares: number; targetEdges: boolean[] }>>();
+    for (const cand of candidates) {
+      const list = countGroups.get(cand.targetSquares) ?? [];
+      list.push(cand);
+      countGroups.set(cand.targetSquares, list);
+    }
+    const countsSortedByRarity = Array.from(countGroups.entries()).sort(
+      (a, b) => a[1].length - b[1].length
+    );
+    let targetCount: number;
+    if (difficulty === "hard" && countsSortedByRarity.length > 1) {
+      // Pick from the top 2 rarest target counts
+      const rarePool = countsSortedByRarity.slice(0, 2).map(([k]) => k);
+      targetCount = rng.pick(rarePool);
+    } else if (difficulty === "easy" && countsSortedByRarity.length > 1) {
+      // Easy prefers more accessible targets (most solutions)
+      const easyPool = countsSortedByRarity.slice(-2).map(([k]) => k);
+      targetCount = rng.pick(easyPool);
+    } else {
+      targetCount = rng.pick(countsSortedByRarity.map(([k]) => k));
+    }
+    const sample = rng.pick(countGroups.get(targetCount)!);
 
     const payload: MatchstickShapeData = {
       type: "matchstick_shape",

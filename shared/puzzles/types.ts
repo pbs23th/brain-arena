@@ -39,13 +39,13 @@ export interface PuzzleMeta {
 }
 
 export const CATEGORY_LABELS: Record<PuzzleCategory, string> = {
-  matchstick: "1. 성냥개비",
-  math: "2. 수리·연산",
-  spatial: "3. 도형·공간",
-  grid: "4. WPC·격자",
-  survival: "5. 서바이벌 보드",
-  physics: "6. 물리·도구",
-  cipher: "7. 비언어 암호",
+  matchstick: "성냥개비",
+  math: "수리·연산",
+  spatial: "도형·공간",
+  grid: "격자·논리",
+  survival: "서바이벌 보드",
+  physics: "물리·도구",
+  cipher: "비언어 암호",
 };
 
 export const PUZZLE_METAS: Record<PuzzleType, PuzzleMeta> = {
@@ -101,7 +101,7 @@ export const PUZZLE_METAS: Record<PuzzleType, PuzzleMeta> = {
     type: "mensa_matrix",
     category: "spatial",
     categoryLabel: CATEGORY_LABELS.spatial,
-    title: "멘사 3×3 추리",
+    title: "3×3 패턴 매트릭스",
     shortDesc: "행과 열의 패턴 연산·회전 규칙을 파악해 빈칸을 채우세요",
     inputKind: "choice",
   },
@@ -493,7 +493,7 @@ export interface VerificationResult {
   normalizedDisplay?: string;
 }
 
-export function stripPuzzleSecrets(puzzle: PuzzleInstance): PublicPuzzle {
+export function stripPuzzleSecrets(puzzle: PuzzleInstance, includeHint = true): PublicPuzzle {
   const { secret: _secret, ...pub } = puzzle;
-  return pub;
+  return includeHint ? pub : { ...pub, hint: "" };
 }

@@ -123,6 +123,27 @@ export const WhiteboardOverlay: React.FC<Props> = ({ active, resetKey }) => {
         }}
       />
       {active && (
+        <>
+        <div
+          role="status"
+          style={{
+            position: "absolute",
+            top: 10,
+            left: 12,
+            zIndex: 20,
+            padding: "5px 11px",
+            borderRadius: 999,
+            background: "rgba(120, 53, 15, 0.92)",
+            border: "1px solid #facc15",
+            color: "#fef3c7",
+            fontSize: 12,
+            fontWeight: 800,
+            pointerEvents: "none",
+            boxShadow: "0 6px 16px rgba(0,0,0,0.45)",
+          }}
+        >
+          ✏️ 메모 모드 활성 (문제 클릭 차단) — [W] 또는 [Esc]로 해제
+        </div>
         <div
           style={{
             position: "absolute",
@@ -180,10 +201,12 @@ export const WhiteboardOverlay: React.FC<Props> = ({ active, resetKey }) => {
             className="btn btn-ghost"
             style={{ padding: "4px 8px", fontSize: 12 }}
             title="칠판 전체 지우기"
+            aria-label="칠판 전체 지우기"
           >
             <Trash2 size={14} />
           </button>
         </div>
+        </>
       )}
     </>
   );

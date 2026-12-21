@@ -131,11 +131,20 @@ export function verifyMemoryMazePuzzle(
     return { correct: false, reason: "도착점(G)에 도달해야 합니다." };
   }
 
+  if (path.length > rows * cols) {
+    return { correct: false, reason: "경로가 너무 깁니다. 같은 칸을 중복 방문하지 않고 이동하세요." };
+  }
+  const seen = new Set<string>();
   for (let i = 0; i < path.length; i++) {
     const [r, c] = path[i];
     if (r < 0 || r >= rows || c < 0 || c >= cols) {
       return { correct: false, reason: "격자 범위를 벗어났습니다." };
     }
+    const key = `${r},${c}`;
+    if (seen.has(key)) {
+      return { correct: false, reason: "같은 칸을 중복 방문할 수 없습니다." };
+    }
+    seen.add(key);
     if (walls[r * cols + c]) {
       return { correct: false, reason: `(${r + 1},${c + 1})은 숨겨진 벽입니다!` };
     }

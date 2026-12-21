@@ -37,7 +37,7 @@ function generateBaseballCipher(rng: SeededRNG, seed: number, difficulty: Diffic
     let candidates = [...ALL_3DIGIT_CODES];
     const usedGuesses = new Set<string>([secret]);
 
-    const maxClues = difficulty === "easy" ? 5 : 4;
+    const maxClues = difficulty === "easy" ? 5 : difficulty === "normal" ? 4 : 3;
     for (let step = 0; step < maxClues && candidates.length > 1; step++) {
       let bestGuess = "";
       let bestRemaining: string[] = candidates;
@@ -202,52 +202,113 @@ function generateSymbolCodeCipher(rng: SeededRNG, seed: number, difficulty: Diff
 }
 
 function generateBinaryDotsCipher(rng: SeededRNG, seed: number, difficulty: Difficulty): PuzzleInstance {
+  // Dynamic per-position dot weights with guaranteed det=±1 unique deduction (no fixed binary shortcut!)
   const bits = difficulty === "hard" ? 5 : 4;
-  const maxVal = (1 << bits) - 1;
-  const offset = difficulty === "hard" ? rng.pick([0, 1, 2]) : 0;
+  const maxWeight = difficulty === "easy" ? 9 : difficulty === "normal" ? 12 : 15;
+  const weights = rng
+    .shuffle(Array.from({ length: maxWeight }, (_, i) => i + 1))
+    .slice(0, bits);
 
-  const toDots = (n: number): string => {
+  const order = rng.shuffle(Array.from({ length: bits }, (_, i) => i));
+  const maskOf = (indices: number[]) =>
+    indices.reduce((acc, idx) => acc | (1 << idx), 0);
+
+  let clueMasks: number[];
+  if (difficulty === "easy") {
+    // Easy (4 dots): 1-dot anchor + cascading 2-dot differences (det = ±1)
+    const [o0, o1, o2, o3] = order;
+    clueMasks = [
+      maskOf([o0]),
+      maskOf([o0, o1]),
+      maskOf([o1, o2]),
+      maskOf([o2, o3]),
+    ];
+  } else if (difficulty === "normal") {
+    // Normal (4 dots): no 1-dot giveaway; overlapping 2/3-dot difference chain (det = ±1)
+    const [o0, o1, o2, o3] = order;
+    clueMasks = [
+      maskOf([o0, o1]),
+      maskOf([o0, o1, o2]),
+      maskOf([o1, o2, o3]),
+      maskOf([o2, o3]),
+    ];
+  } else {
+    // Hard (5 dots): no 1-dot giveaway; 5-step overlapping difference chain (det = ±1)
+    const [o0, o1, o2, o3, o4] = order;
+    clueMasks = [
+      maskOf([o0, o1]),
+      maskOf([o0, o1, o2]),
+      maskOf([o2, o3]),
+      maskOf([o1, o2, o3, o4]),
+      maskOf([o2, o3, o4]),
+    ];
+  }
+
+  const clueSet = new Set(clueMasks);
+  const shuffledClues = rng.shuffle(clueMasks);
+
+  // Pick a target mask not in clues with 2..3 (or 3..4 for Hard) active dots
+  const candidateTargets: number[] = [];
+  const minDots = difficulty === "hard" ? 3 : 2;
+  const maxDots = difficulty === "hard" ? 4 : 3;
+  for (let m = 1; m < 1 << bits; m++) {
+    if (clueSet.has(m)) continue;
+    let pop = 0;
+    for (let i = 0; i < bits; i++) if ((m & (1 << i)) !== 0) pop++;
+    if (pop >= minDots && pop <= maxDots) candidateTargets.push(m);
+  }
+  const targetMask = rng.pick(candidateTargets);
+
+  const toDots = (mask: number): string => {
     const out: string[] = [];
-    for (let b = bits - 1; b >= 0; b--) {
-      out.push((n & (1 << b)) !== 0 ? "●" : "○");
+    for (let i = 0; i < bits; i++) {
+      out.push((mask & (1 << i)) !== 0 ? "●" : "○");
     }
     return out.join(" ");
   };
 
-  const pickedVals = rng
-    .shuffle(Array.from({ length: maxVal - 2 }, (_, i) => i + 2))
-    .slice(0, 5);
+  const sumMask = (mask: number): number => {
+    let total = 0;
+    for (let i = 0; i < bits; i++) {
+      if ((mask & (1 << i)) !== 0) total += weights[i];
+    }
+    return total;
+  };
 
-  const clues = pickedVals.slice(0, 4).map((v) => ({
-    raw: toDots(v),
-    encoded: String(v + offset),
+  const clues = shuffledClues.map((m) => ({
+    raw: toDots(m),
+    encoded: String(sumMask(m)),
   }));
-  const targetVal = pickedVals[4];
-  const ans = targetVal + offset;
+  const ans = sumMask(targetMask);
 
   const payload: CipherData = {
     type: "cipher",
     subkind: "binary_dots",
-    prompt: "켜진 점(●)과 꺼진 점(○) 패턴이 뜻하는 숫자를 해독하세요!",
+    prompt: "채워진 점(●)의 칸별 고유 숫자를 추리해 마지막 합을 구하세요!",
     clues,
-    targetRaw: toDots(targetVal),
+    targetRaw: toDots(targetMask),
     answerHint: "숫자 입력",
   };
 
-  const weights = Array.from({ length: bits }, (_, i) => 1 << (bits - 1 - i)).join(", ");
+  const activeWeights = weights.filter((_, i) => (targetMask & (1 << i)) !== 0);
+  const sumExpr = activeWeights.join("+");
 
   return {
     id: `cipher_bin_${seed}`,
     type: "cipher",
     category: "cipher",
     difficulty,
-    title: "도트 이진 코드 해독",
-    instruction: "검은 점(●)과 빈 점(○)의 위치 규칙을 파악해 마지막 패턴이 나타내는 숫자를 입력하세요.",
-    hint: `이진수 자리값입니다! 왼쪽부터 각 칸은 [${weights}]의 값을 가집니다.${offset > 0 ? ` (마지막에 +${offset} 보정!)` : ""}`,
+    title: "도트 자리값 암호 해독",
+    instruction:
+      "각 칸의 채워진 점(●)마다 숨겨진 고유 숫자가 있습니다. 예시들의 합을 비교해 자리값을 추리하고 마지막 패턴의 합을 입력하세요.",
+    hint:
+      difficulty === "easy"
+        ? "채워진 점(●)이 1개인 예시에서 첫 자리값을 찾고, 2개인 예시에서 빼며 나머지 칸을 구해 보세요!"
+        : "예시 중 채워진 점(●)이 딱 1칸만 다른 두 줄을 찾아 숫자를 빼면 그 칸의 자리값이 바로 드러납니다!",
     payload,
     secret: {
       sampleAnswer: String(ans),
-      solutionText: `왼쪽부터 자리값(${weights})의 켜진 점(●) 합${offset > 0 ? ` + ${offset}` : ""} = ${ans}`,
+      solutionText: `왼쪽부터 각 칸의 자리값(${weights.join(", ")})에서 채워진 점(●) 합: ${sumExpr} = ${ans}`,
       canonical: String(ans),
     },
   };

@@ -790,3 +790,14 @@ body {
     -webkit-overflow-scrolling: touch;
   }
 }
+
+/* Global Keyboard Focus Ring (F23) */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[role="button"]:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2.5px solid #f6d584;
+  outline-offset: 2px;
+}

@@ -176,9 +176,9 @@ function generateMatch3DCube(rng: SeededRNG, seed: number, difficulty: Difficult
 
   const correctTrip = rng.pick(validTriplets);
 
-  // Build 5 super-tricky INVALID cubes:
-  // - 3 mirror-handed fakes (all 3 faces ARE mutually adjacent, just swapped clockwise/counterclockwise — classic Mensa/PSAT trap!)
-  // - 2 opposite-face fakes (two of the 3 visible faces are actually opposite!)
+  // Differentiate mirror-chirality trap density by difficulty:
+  // Easy: 2 mirror + 3 opposite; Normal: 3 mirror + 2 opposite; Hard: 5 mirror + 0 opposite (pure 3D chirality!)
+  const mirrorQuota = difficulty === "easy" ? 2 : difficulty === "normal" ? 3 : 5;
   const fakeTrips: Array<[number, number, number]> = [];
   const usedDisplay = new Set<string>([correctTrip.join(",")]);
 
@@ -188,7 +188,7 @@ function generateMatch3DCube(rng: SeededRNG, seed: number, difficulty: Difficult
   usedDisplay.add(exactMirror.join(","));
 
   for (const mt of rng.shuffle(mirroredTriplets)) {
-    if (fakeTrips.length >= 3) break;
+    if (fakeTrips.length >= mirrorQuota) break;
     const k = mt.join(",");
     if (!usedDisplay.has(k)) {
       usedDisplay.add(k);
@@ -229,6 +229,9 @@ function generateMatch3DCube(rng: SeededRNG, seed: number, difficulty: Difficult
 
   const correctIdx = allTrips.findIndex((item) => item.isCorrect);
   const ansCube = cubeChoices[correctIdx];
+  const oppPairIdx = normals.findIndex((n, i) => i > 0 && dot(n, normals[0]) === -1);
+  const oppHintLabelA = cells[0].label;
+  const oppHintLabelB = cells[oppPairIdx !== -1 ? oppPairIdx : 1].label;
 
   const payload: DiceNetData = {
     type: "dice_net",
@@ -244,7 +247,7 @@ function generateMatch3DCube(rng: SeededRNG, seed: number, difficulty: Difficult
     difficulty,
     title: "3D 주사위 입체 추리",
     instruction: "인쇄된 무늬가 바깥쪽으로 오도록 전개도를 접었을 때, 실제로 만들 수 있는 올바른 정육면체 딱 1개를 고르세요! (시계/반시계 방향 함정 주의)",
-    hint: `먼저 마주보는 면이 동시에 보이는 보기를 소거한 뒤, 윗면(${ansCube.top})을 기준으로 앞면(${ansCube.front})과 오른쪽 면(${ansCube.right})이 시계/반시계 방향 중 어느 쪽으로 이어지는지 접어보세요!`,
+    hint: `전개도를 접으면 [${oppHintLabelA}]와 [${oppHintLabelB}]는 서로 마주보는 면이라 동시에 보일 수 없습니다! 마주보는 면이 붙은 보기부터 소거한 뒤 시계/반시계 방향을 확인하세요.`,
     payload,
     secret: {
       sampleAnswer: `${correctIdx + 1}번 주사위 (위:${ansCube.top}, 앞:${ansCube.front}, 우:${ansCube.right})`,

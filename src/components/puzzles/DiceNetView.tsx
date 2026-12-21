@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import type { DiceCubeChoice, DiceNetData, PuzzleSubmission } from "../../../shared/puzzles/types";
 
 interface Props {
@@ -62,6 +62,41 @@ export const DiceNetView: React.FC<Props> = ({ data, disabled, revealCanonical, 
 
   const isReveal = revealCanonical !== undefined;
   const canonicalStr = isReveal ? String(revealCanonical) : null;
+
+  // Number keys 1..6 quick selection for 3D cube or roll choices (F4)
+  useEffect(() => {
+    if (disabled || isReveal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      const num = Number(e.key);
+      if (!Number.isInteger(num) || num < 1) return;
+      if (data.subkind === "match_3d") {
+        const chosen = data.cubeChoices?.[num - 1];
+        if (chosen) {
+          e.preventDefault();
+          onSubmit({ choice: chosen.id });
+        }
+      } else {
+        const chosen = data.rollChoices?.[num - 1];
+        if (chosen !== undefined) {
+          e.preventDefault();
+          onSubmit({ choice: chosen });
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [disabled, isReveal, data.subkind, data.cubeChoices, data.rollChoices, onSubmit]);
 
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16 }}>

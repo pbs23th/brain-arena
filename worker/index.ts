@@ -1,10 +1,10 @@
+import type { MatchFormat } from "../shared/protocol";
 import { BrainRoom, type Env } from "./room";
 
 export { BrainRoom };
 export { RoomDirectory } from "./directory";
 
 const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-const DEFAULT_ADMIN_PASSWORD = "brain-admin-2026";
 
 function generateRoomCode(): string {
   const bytes = new Uint8Array(6);
@@ -56,19 +56,20 @@ function summarizeDevice(ua: string): string {
   return `${os} · ${browser}`;
 }
 
-function isAuthorizedAdmin(request: Request, env: Env): boolean {
-  const expected = (env.ADMIN_PASSWORD || DEFAULT_ADMIN_PASSWORD).trim();
+function getAdminAuthStatus(request: Request, env: Env): "ok" | "unconfigured" | "unauthorized" {
+  const expected = (env.ADMIN_PASSWORD ?? "").trim();
+  if (!expected) return "unconfigured";
   const auth = request.headers.get("Authorization") ?? "";
   const token = auth.startsWith("Bearer ")
     ? auth.slice(7).trim()
     : (request.headers.get("x-admin-key") ?? "").trim();
 
-  if (!token || token.length !== expected.length) return false;
+  if (!token || token.length !== expected.length) return "unauthorized";
   let diff = 0;
   for (let i = 0; i < expected.length; i++) {
     diff |= token.charCodeAt(i) ^ expected.charCodeAt(i);
   }
-  return diff === 0;
+  return diff === 0 ? "ok" : "unauthorized";
 }
 
 export default {
@@ -97,7 +98,7 @@ export default {
             roomCode: body.roomCode ?? null,
             soloMode: body.soloMode ?? null,
             country: cf?.country || "LOCAL",
-            city: cf?.city || "",
+            city: "",
             device: summarizeDevice(ua),
             ipMasked: maskIp(ip),
           });
@@ -123,7 +124,14 @@ export default {
 
     // ---------- Protected Admin Endpoints ----------
     if (pathname.startsWith("/api/admin/")) {
-      if (!isAuthorizedAdmin(request, env)) {
+      const authStatus = getAdminAuthStatus(request, env);
+      if (authStatus === "unconfigured") {
+        return Response.json(
+          { error: "관리자 비밀번호(ADMIN_PASSWORD 시크릿)가 설정되지 않았습니다. wrangler secret put ADMIN_PASSWORD로 먼저 설정해 주세요." },
+          { status: 503, headers: { "Cache-Control": "no-store" } }
+        );
+      }
+      if (authStatus !== "ok") {
         return Response.json(
           { error: "관리자 비밀번호가 올바르지 않습니다." },
           { status: 401, headers: { "Cache-Control": "no-store" } }
@@ -158,12 +166,28 @@ export default {
       return Response.json({ rooms }, { headers: { "Cache-Control": "no-store" } });
     }
 
-    // POST /api/rooms -> create a new room
+    // POST /api/rooms -> create a new room (optionally with initial matchFormat & visibility)
     if (pathname === "/api/rooms" && request.method === "POST") {
+      let matchFormat: MatchFormat = "ffa";
+      let visibility: "private" | "public" = "private";
+      try {
+        const text = await request.text();
+        if (text) {
+          const body = JSON.parse(text) as { matchFormat?: string; visibility?: string };
+          if (body.matchFormat === "team" || body.matchFormat === "duel" || body.matchFormat === "ffa") {
+            matchFormat = body.matchFormat;
+          }
+          if (body.visibility === "public" || body.visibility === "private") {
+            visibility = body.visibility;
+          }
+        }
+      } catch {
+        // default to "ffa" / "private"
+      }
       const code = generateRoomCode();
       const stub = env.ROOMS.getByName(code);
-      await stub.initRoom(code);
-      return Response.json({ roomCode: code });
+      await stub.initRoom(code, matchFormat, visibility);
+      return Response.json({ roomCode: code, matchFormat, visibility });
     }
 
     // GET /api/rooms/:code -> check room info

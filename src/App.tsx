@@ -8,6 +8,7 @@ import { MultiplayerMenu } from "./components/MultiplayerMenu";
 import { RoomLobby } from "./components/RoomLobby";
 import { SingleplayerMenu, type SoloLaunchConfig } from "./components/SingleplayerMenu";
 import { SoloArena } from "./components/SoloArena";
+import { SoloDuelArena } from "./components/SoloDuelArena";
 import { TabletopBackdrop } from "./components/TabletopProps";
 import { VoiceControlDock } from "./components/VoiceControlDock";
 import { useRoomSocket } from "./hooks/useRoomSocket";
@@ -52,12 +53,24 @@ function GameApp() {
     localStorage.setItem("brain_arena_name", playerName);
   }, [playerName]);
 
-  const room = useRoomSocket(activeRoomCode, playerId, playerName);
+  const [portrait, setPortrait] = useState(() => {
+    const saved = Number(localStorage.getItem("brain_arena_portrait"));
+    return Number.isInteger(saved) && saved >= 0 && saved < 4 ? saved : 0;
+  });
+  useEffect(() => { localStorage.setItem("brain_arena_portrait", String(portrait)); }, [portrait]);
+  const room = useRoomSocket(activeRoomCode, playerId, playerName, portrait);
+  const isolateSpectators = Boolean(
+    room.snapshot?.phase === "playing" &&
+      room.snapshot?.duel &&
+      room.snapshot.duel.winnerIndex === null &&
+      room.snapshot.settings.broadcastSpectator
+  );
   const voice = useVoiceChat({
     roomCode: activeRoomCode,
     playerId,
     connected: room.connected,
     players: room.snapshot?.players ?? [],
+    isolateSpectators,
     voiceJoin: room.voiceJoin,
     voiceLeave: room.voiceLeave,
     voiceSetMuted: room.voiceSetMuted,
@@ -78,6 +91,7 @@ function GameApp() {
   const handleLeaveRoom = () => {
     soundEngine.playSfx("paper");
     voice.leaveVoice();
+    room.leaveRoom();
     setActiveRoomCode(null);
     setPage("multi_menu");
     const url = new URL(window.location.href);
@@ -173,9 +187,11 @@ function GameApp() {
     toggle: () => { if (voice.joined) voice.toggleMute(); else void voice.joinVoice(); },
   };
 
+  const showSvgBackdrop = Boolean(activeRoomCode && !room.snapshot);
+
   return (
     <div className="tabletop-scene">
-      <TabletopBackdrop variant={isArenaScreen ? "arena" : "desk"} />
+      {showSvgBackdrop && <TabletopBackdrop variant={isArenaScreen ? "arena" : "desk"} />}
 
       <div className="steam-stage">
         {activeRoomCode ? (
@@ -208,16 +224,28 @@ function GameApp() {
               snapshot={room.snapshot}
               playerId={playerId}
               connected={room.connected}
+              roomError={room.error}
               speakingIds={voice.speakingIds}
               localMic={localMic}
               onUpdateSettings={(patch) => {
                 soundEngine.playSfx("switch");
                 room.updateSettings(patch);
               }}
+              onSetTeam={(team, targetId) => {
+                soundEngine.playSfx("click");
+                room.setTeam(team, targetId);
+              }}
+              onBalanceTeams={() => {
+                soundEngine.playSfx("switch");
+                room.balanceTeams();
+              }}
               onStartGame={() => {
                 soundEngine.playSfx("stamp");
                 room.startGame();
               }}
+              onTransferHost={room.transferHost}
+              onKickPlayer={room.kickPlayer}
+              onSetDuelists={room.setDuelists}
               onSendChat={room.sendChat}
               onLeave={handleLeaveRoom}
             />
@@ -233,7 +261,11 @@ function GameApp() {
               localMic={localMic}
               onBuzz={room.buzz}
               onSubmitAnswer={room.submitAnswer}
+              onDuelAction={room.sendDuelAction}
               onRequestHint={room.requestHint}
+              onToggleRevealPause={room.toggleRevealPause}
+              onNextChallenger={room.nextChallenger}
+              onStartFinaleDuel={room.startFinaleDuel}
               onNextRound={room.nextRound}
               onStartGame={() => {
                 soundEngine.playSfx("stamp");
@@ -245,23 +277,36 @@ function GameApp() {
             />
           )
         ) : page === "solo_play" && soloConfig ? (
-          <SoloArena
-            mode={soloConfig.mode}
-            playerName={playerName.trim() || "뇌섹도전자"}
-            initialDifficulty={soloConfig.difficulty}
-            initialRounds={soloConfig.totalRounds}
-            roundTimeSec={soloConfig.roundTimeSec}
-            initialType={soloConfig.selectedType}
-            onExit={() => {
-              setSoloConfig(null);
-              setPage("solo_menu");
-            }}
-          />
+          soloConfig.mode === "solo_duel" ? (
+            <SoloDuelArena
+              gameType={soloConfig.duelGame ?? "black_white"}
+              portrait={portrait}
+              playerName={playerName.trim() || "뇌섹도전자"}
+              onExit={() => {
+                setSoloConfig(null);
+                setPage("solo_menu");
+              }}
+            />
+          ) : (
+            <SoloArena
+              mode={soloConfig.mode} portrait={portrait}
+              playerName={playerName.trim() || "뇌섹도전자"}
+              initialDifficulty={soloConfig.difficulty}
+              initialRounds={soloConfig.totalRounds}
+              roundTimeSec={soloConfig.roundTimeSec}
+              initialType={soloConfig.selectedType}
+              onExit={() => {
+                setSoloConfig(null);
+                setPage("solo_menu");
+              }}
+            />
+          )
         ) : page === "multi_menu" ? (
           <MultiplayerMenu
             playerId={playerId}
             playerName={playerName}
             setPlayerName={setPlayerName}
+            portrait={portrait} onPortrait={setPortrait}
             initialRoomCode={initialRoomCode}
             onEnterRoom={handleEnterRoom}
             onBack={() => setPage("home")}
@@ -281,6 +326,7 @@ function GameApp() {
             playerId={playerId}
             playerName={playerName}
             setPlayerName={setPlayerName}
+            portrait={portrait} onPortrait={setPortrait}
             onSelectMulti={() => setPage("multi_menu")}
             onSelectSolo={() => setPage("solo_menu")}
           />

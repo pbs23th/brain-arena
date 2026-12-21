@@ -120,12 +120,22 @@ export const MatchstickView: React.FC<Props> = ({
     const isNewlyAddedInReveal = isReveal && !showOriginalInReveal && !wasInOrig && isInSol;
     const isRemovedGhostInReveal = isReveal && !showOriginalInReveal && wasInOrig && !isInSol;
 
+    const interactive = !disabled && !isReveal && (isPresent || canPlaceHere);
     return (
       <g
         key={bit}
+        role={interactive ? "button" : undefined}
+        tabIndex={interactive ? 0 : undefined}
+        aria-label={isPresent ? `성냥개비 선택 (슬롯 ${slotIdx + 1})` : `성냥개비 놓기 (슬롯 ${slotIdx + 1})`}
         onClick={() => handleSegmentClick(slotIdx, bit)}
+        onKeyDown={(e) => {
+          if (interactive && (e.key === "Enter" || e.key === " ")) {
+            e.preventDefault();
+            handleSegmentClick(slotIdx, bit);
+          }
+        }}
         style={{
-          cursor: disabled || isReveal ? "default" : isPresent || canPlaceHere ? "pointer" : "default",
+          cursor: interactive ? "pointer" : "default",
         }}
       >
         <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="transparent" strokeWidth={22} />

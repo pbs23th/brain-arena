@@ -62,9 +62,15 @@ export const LightsOutView: React.FC<Props> = ({
   const outOfMoves = !isReveal && clicks.length >= data.maxMoves && !allOn;
 
   const handleToggle = (idx: number) => {
-    if (disabled || isReveal || outOfMoves) return;
+    if (disabled || isReveal) return;
+    const existingPos = clicks.indexOf(idx);
+    // Allow un-toggling an already-pressed switch even at move limit (refunds move!)
+    if (existingPos === -1 && outOfMoves) return;
     const nextBoard = applyLightsOutClick(board, data.size, idx);
-    const nextClicks = [...clicks, idx];
+    const nextClicks =
+      existingPos !== -1
+        ? clicks.filter((_, i) => i !== existingPos)
+        : [...clicks, idx];
     setBoard(nextBoard);
     setClicks(nextClicks);
 
@@ -107,7 +113,7 @@ export const LightsOutView: React.FC<Props> = ({
 
       {outOfMoves && (
         <PuzzleNotice>
-          ⚠️ 클릭 횟수를 모두 사용했습니다! 아래 [초기화]를 눌러 다시 도전하세요.
+          ⚠️ 클릭 횟수를 모두 사용했습니다! 이미 누른 칸을 다시 눌러 취소하거나 [초기화]를 누르세요.
         </PuzzleNotice>
       )}
 
@@ -129,12 +135,14 @@ export const LightsOutView: React.FC<Props> = ({
           const solOrder = solClicks ? solClicks.indexOf(idx) : -1;
           const isSolTarget = solOrder !== -1;
           const justPressed = solClicks !== null && replayStep > 0 && solClicks[replayStep - 1] === idx;
+          const isToggledByMe = !isReveal && clicks.includes(idx);
+          const cellDisabled = disabled || isReveal || (outOfMoves && !isToggledByMe);
 
           return (
             <button
               key={idx}
               type="button"
-              disabled={disabled || isReveal || outOfMoves}
+              disabled={cellDisabled}
               onClick={() => handleToggle(idx)}
               style={{
                 position: "relative",
@@ -158,7 +166,7 @@ export const LightsOutView: React.FC<Props> = ({
                     ? "0 0 18px rgba(251, 191, 36, 0.5)"
                     : "inset 0 2px 6px rgba(0,0,0,0.45)",
                 color: isOn ? "#0f172a" : "#64748b",
-                cursor: disabled || isReveal || outOfMoves ? "default" : "pointer",
+                cursor: cellDisabled ? "default" : "pointer",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",

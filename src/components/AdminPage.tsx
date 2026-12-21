@@ -76,11 +76,12 @@ export const AdminPage: React.FC = () => {
       const res = await fetch("/api/admin/overview", {
         headers: { Authorization: `Bearer ${keyToUse.trim()}` },
       });
-      if (res.status === 401) {
+      if (res.status === 401 || res.status === 503) {
+        const body = (await res.json().catch(() => ({}))) as { error?: string };
         sessionStorage.removeItem(ADMIN_KEY_STORAGE);
         setAuthed(false);
         setData(null);
-        setError("관리자 비밀번호가 올바르지 않습니다.");
+        setError(body.error || "관리자 비밀번호가 올바르지 않습니다.");
         return;
       }
       if (!res.ok) throw new Error(`서버 응답 오류 (${res.status})`);

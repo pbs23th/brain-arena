@@ -1,0 +1,107 @@
+import React, { useEffect } from "react";
+
+interface Props {
+  open: boolean;
+  title: string;
+  message: string;
+  confirmLabel?: string;
+  cancelLabel?: string;
+  danger?: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+}
+
+export const ConfirmModal: React.FC<Props> = ({
+  open,
+  title,
+  message,
+  confirmLabel = "확인",
+  cancelLabel = "취소",
+  danger = false,
+  onConfirm,
+  onCancel,
+}) => {
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        onCancel();
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        e.stopPropagation();
+        onConfirm();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, [open, onConfirm, onCancel]);
+
+  if (!open) return null;
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+      onClick={onCancel}
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: 90,
+        background: "rgba(18, 11, 6, 0.72)",
+        backdropFilter: "blur(3px)",
+        display: "grid",
+        placeItems: "center",
+        padding: 16,
+      }}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        style={{
+          width: "min(400px, 92vw)",
+          padding: "22px 24px 18px",
+          borderRadius: 10,
+          background: "linear-gradient(165deg, #fbf4e4 0%, #efe0c1 100%)",
+          border: "2px solid #8a6436",
+          boxShadow: "0 20px 44px rgba(0, 0, 0, 0.65)",
+          color: "#231812",
+          display: "flex",
+          flexDirection: "column",
+          gap: 12,
+        }}
+      >
+        <h3 className="serif-title" style={{ margin: 0, fontSize: 19, fontWeight: 900 }}>
+          {title}
+        </h3>
+        <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: "#4a3728", fontWeight: 600 }}>
+          {message}
+        </p>
+        <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 6 }}>
+          <button type="button" className="btn btn-ghost" onClick={onCancel} style={{ padding: "8px 14px", fontSize: 13 }}>
+            {cancelLabel} (Esc)
+          </button>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={onConfirm}
+            style={
+              danger
+                ? {
+                    padding: "8px 14px",
+                    fontSize: 13,
+                    background: "linear-gradient(180deg, #dc2626, #991b1b)",
+                    color: "#fff5f5",
+                    borderColor: "#450a0a",
+                  }
+                : { padding: "8px 14px", fontSize: 13 }
+            }
+          >
+            {confirmLabel} (Enter)
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};

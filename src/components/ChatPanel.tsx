@@ -1,12 +1,14 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Feather } from "lucide-react";
-import type { ChatMessage } from "../../shared/protocol";
+import type { ChatMessage, TeamId } from "../../shared/protocol";
 
 interface Props {
   messages: ChatMessage[];
-  onSend: (text: string) => void;
+  onSend: (text: string, channel?: "all" | "team") => void;
   disabled?: boolean;
   title?: string;
+  teamMode?: boolean;
+  myTeam?: TeamId;
 }
 
 export const ChatPanel: React.FC<Props> = ({
@@ -14,9 +16,16 @@ export const ChatPanel: React.FC<Props> = ({
   onSend,
   disabled,
   title = "TABLE CHAT",
+  teamMode = false,
+  myTeam,
 }) => {
   const [text, setText] = useState("");
+  const [channel, setChannel] = useState<"all" | "team">("all");
   const endRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!teamMode || !myTeam) setChannel("all");
+  }, [teamMode, myTeam]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -26,7 +35,7 @@ export const ChatPanel: React.FC<Props> = ({
     e.preventDefault();
     const trimmed = text.trim();
     if (!trimmed || disabled) return;
-    onSend(trimmed);
+    onSend(trimmed, teamMode && myTeam ? channel : "all");
     setText("");
   };
 
@@ -127,6 +136,8 @@ export const ChatPanel: React.FC<Props> = ({
               </div>
             );
           }
+          const isTeamMsg = m.channel === "team";
+          const isSpectatorMsg = m.channel === "spectator";
           return (
             <div
               key={m.id}
@@ -135,8 +146,41 @@ export const ChatPanel: React.FC<Props> = ({
                 lineHeight: "29px",
                 wordBreak: "break-word",
                 color: "#2b1d14",
+                background: isTeamMsg
+                  ? m.team === "blue"
+                    ? "rgba(37, 99, 235, 0.1)"
+                    : "rgba(220, 38, 38, 0.1)"
+                  : isSpectatorMsg
+                    ? "rgba(124, 58, 237, 0.1)"
+                    : undefined,
+                padding: isTeamMsg || isSpectatorMsg ? "0 6px" : undefined,
+                borderRadius: isTeamMsg || isSpectatorMsg ? 4 : undefined,
               }}
             >
+              {isTeamMsg && (
+                <span
+                  style={{
+                    fontSize: 11,
+                    fontWeight: 900,
+                    marginRight: 5,
+                    color: m.team === "blue" ? "#1d4ed8" : "#b91c1c",
+                  }}
+                >
+                  [팀]
+                </span>
+              )}
+              {isSpectatorMsg && (
+                <span
+                  style={{
+                    fontSize: 11,
+                    fontWeight: 900,
+                    marginRight: 5,
+                    color: "#6d28d9",
+                  }}
+                >
+                  [관전]
+                </span>
+              )}
               <span
                 style={{
                   display: "inline-flex",
@@ -173,17 +217,42 @@ export const ChatPanel: React.FC<Props> = ({
           padding: "8px 10px",
           borderTop: "1.5px solid #d3bc98",
           display: "flex",
-          gap: 7,
+          gap: 6,
           background: "#f7eedb",
           flexShrink: 0,
         }}
       >
+        {teamMode && myTeam && (
+          <button
+            type="button"
+            onClick={() => setChannel((c) => (c === "all" ? "team" : "all"))}
+            style={{
+              padding: "0 8px",
+              borderRadius: 4,
+              border: "1.5px solid #bfa680",
+              background:
+                channel === "team"
+                  ? myTeam === "blue"
+                    ? "#1d4ed8"
+                    : "#b91c1c"
+                  : "#efe2c6",
+              color: channel === "team" ? "#fff" : "#3d2d22",
+              fontSize: 12,
+              fontWeight: 900,
+              flexShrink: 0,
+              cursor: "pointer",
+            }}
+            title="전체 채팅 / 팀 전용 채팅 전환"
+          >
+            {channel === "team" ? "팀" : "전체"}
+          </button>
+        )}
         <input
           type="text"
           className="studio-input"
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="메모 / 채팅 입력..."
+          placeholder={channel === "team" ? "팀원에게만 메시지..." : "메모 / 채팅 입력..."}
           maxLength={200}
           disabled={disabled}
           style={{

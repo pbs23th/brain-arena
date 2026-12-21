@@ -14,6 +14,19 @@ export const AudioControlDock: React.FC<Props> = ({ voiceActive = false }) => {
     return soundEngine.subscribe(setSettings);
   }, []);
 
+  // Close audio popover on Escape (F4)
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
+
   return (
     <div
       data-no-sfx="true"
@@ -150,6 +163,8 @@ export const AudioControlDock: React.FC<Props> = ({ voiceActive = false }) => {
             soundEngine.playSfx("switch");
           }}
           title={settings.bgmEnabled ? "배경음악 끄기" : "배경음악 켜기"}
+          aria-label={settings.bgmEnabled ? "배경음악 끄기" : "배경음악 켜기"}
+          aria-pressed={settings.bgmEnabled}
           style={{
             display: "inline-flex",
             alignItems: "center",
@@ -178,6 +193,8 @@ export const AudioControlDock: React.FC<Props> = ({ voiceActive = false }) => {
             if (next) soundEngine.playSfx("click");
           }}
           title={settings.sfxEnabled ? "효과음 끄기" : "효과음 켜기"}
+          aria-label={settings.sfxEnabled ? "효과음 끄기" : "효과음 켜기"}
+          aria-pressed={settings.sfxEnabled}
           style={{
             display: "inline-flex",
             alignItems: "center",

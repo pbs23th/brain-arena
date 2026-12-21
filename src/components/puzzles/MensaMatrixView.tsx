@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import type { MensaCell, MensaMatrixData, PuzzleSubmission } from "../../../shared/puzzles/types";
 
 interface Props {
@@ -152,6 +152,32 @@ export const MensaMatrixView: React.FC<Props> = ({
   const solvedPatternMask =
     isReveal && isPattern && data.patternOptions ? data.patternOptions[correctIdx] : null;
   const solvedCell = isReveal && !isPattern && data.options ? data.options[correctIdx] : null;
+  const optionCount = isPattern ? (data.patternOptions?.length ?? 0) : (data.options?.length ?? 0);
+
+  // Number keys 1..6 quick selection (F4)
+  useEffect(() => {
+    if (disabled || isReveal || optionCount === 0) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      const num = Number(e.key);
+      if (Number.isInteger(num) && num >= 1 && num <= optionCount) {
+        e.preventDefault();
+        onSubmit({ choice: num - 1 });
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [disabled, isReveal, optionCount, onSubmit]);
 
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 18 }}>

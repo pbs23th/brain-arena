@@ -1,5 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
-import type { RoomPhase, ScoringMode } from "../shared/protocol";
+import type { MatchFormat, RoomPhase, ScoringMode } from "../shared/protocol";
 import type { Difficulty } from "../shared/puzzles/types";
 import type { Env } from "./room";
 
@@ -160,13 +160,24 @@ export class RoomDirectory extends DurableObject<Env> {
         detail TEXT NOT NULL
       );
     `);
+
+    try {
+      ctx.storage.sql.exec("ALTER TABLE rooms ADD COLUMN match_format TEXT NOT NULL DEFAULT 'ffa'");
+    } catch {
+      // column already exists
+    }
   }
 
   // ---------- Public Lobby Directory (existing API preserved) ----------
 
-  update(code: string, players: number) {
+  update(code: string, players: number, matchFormat: MatchFormat = "ffa") {
     if (players > 0) {
-      this.ctx.storage.sql.exec("INSERT OR REPLACE INTO rooms VALUES (?, ?)", code, players);
+      this.ctx.storage.sql.exec(
+        "INSERT OR REPLACE INTO rooms (code, players, match_format) VALUES (?, ?, ?)",
+        code,
+        players,
+        matchFormat
+      );
     } else {
       this.ctx.storage.sql.exec("DELETE FROM rooms WHERE code = ?", code);
     }
@@ -174,8 +185,8 @@ export class RoomDirectory extends DurableObject<Env> {
 
   list() {
     return this.ctx.storage.sql
-      .exec<{ code: string; players: number }>(
-        "SELECT code, players FROM rooms ORDER BY players DESC, code"
+      .exec<{ code: string; players: number; matchFormat: MatchFormat }>(
+        "SELECT code, players, COALESCE(match_format, 'ffa') AS matchFormat FROM rooms ORDER BY players DESC, code"
       )
       .toArray();
   }

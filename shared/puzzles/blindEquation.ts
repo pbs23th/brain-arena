@@ -99,7 +99,9 @@ export function generateBlindEquationPuzzle(seed: number, difficulty: Difficulty
         difficulty,
         title: "블라인드 수식 추론",
         instruction: `가려진 연산 기호([?]: +, -, ×)와 서로 다른 자연수(★, ●, ▲: 2~${maxVal})를 모두 추론해 [★]의 값을 구하세요!`,
-        hint: `첫 번째 식의 가려진 기호는 '${v.op1}'이고, ● = ${v.circle} 입니다!`,
+        hint: hideOp1
+          ? `첫 번째 식의 가려진 연산 기호([?])는 '${v.op1}' 입니다! 이를 바탕으로 ● 후보를 먼저 좁혀 보세요.`
+          : `세 번째 식의 가려진 연산 기호([?])는 '${v.op3}' 입니다! 첫 번째 식과 합 식을 함께 활용해 보세요.`,
         payload,
         secret: {
           sampleAnswer: String(star),

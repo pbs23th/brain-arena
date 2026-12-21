@@ -97,7 +97,7 @@ export function generateTenMadePuzzle(seed: number, difficulty: Difficulty): Puz
     difficulty,
     title: `텐메이드 (합 10 묶음 ${requiredRects}개)`,
     instruction: `숫자 격자에서 직사각형 영역(2칸 이상)의 합이 정확히 [10]이 되는 묶음을 겹치지 않게 총 ${requiredRects}개 찾아 완성하세요!`,
-    hint: `첫 번째 합=10 영역 중 하나는 (${sampleRects[0].r1 + 1}행 ${sampleRects[0].c1 + 1}열) ~ (${sampleRects[0].r2 + 1}행 ${sampleRects[0].c2 + 1}열) 입니다!`,
+    hint: `${sampleRects[0].r1 + 1}행 부근에 합이 10이 되는 직사각형이 숨어 있습니다! 큰 숫자(7~9) 옆의 작은 숫자부터 묶어보면 빠릅니다.`,
     payload,
     secret: {
       sampleAnswer: `${requiredRects}개 영역 완성`,

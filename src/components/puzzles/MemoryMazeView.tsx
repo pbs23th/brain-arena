@@ -35,12 +35,13 @@ export const MemoryMazeView: React.FC<Props> = ({
   }, [puzzleId, data]);
 
   useEffect(() => {
-    if (memLeft <= 0 || isReveal) return;
+    // Pause 5-second wall preview countdown while board is locked in pre-round briefing!
+    if (memLeft <= 0 || isReveal || disabled) return;
     const t = window.setInterval(() => {
       setMemLeft((prev) => Math.max(0, Number((prev - 0.2).toFixed(1))));
     }, 200);
     return () => window.clearInterval(t);
-  }, [memLeft > 0, isReveal, puzzleId]);
+  }, [memLeft > 0, isReveal, disabled, puzzleId]);
 
   useEffect(() => {
     if (stunnedUntil <= Date.now()) return;

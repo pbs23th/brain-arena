@@ -1,11 +1,16 @@
 import { describe, expect, it } from "vitest";
+import { getRoundArcSpec } from "../../roundArc";
 import {
+  ALL_CATEGORIES,
   ALL_PUZZLE_TYPES,
   DIGIT_MASKS,
   OP_EMPTY,
   OP_MINUS,
   OP_PLUS,
+  PUZZLE_METAS,
+  buildRoundQueue,
   generatePuzzle,
+  stripPuzzleSecrets,
   verifyPuzzleAnswer,
   type Difficulty,
   type PuzzleSubmission,
@@ -87,14 +92,21 @@ describe("All 18 Global High-Combination Puzzle Engines", () => {
     });
   }
 
-  it("Cipher never generates holes subkind", () => {
+  it("Cipher never generates holes subkind and binary_dots uses varied non-fixed dot weights", () => {
+    const seenWeightStrings = new Set<string>();
     for (let seed = 1; seed <= 80; seed++) {
       const p = generatePuzzle("cipher", seed, "normal");
       expect(p.payload.type).toBe("cipher");
       if (p.payload.type === "cipher") {
-        expect(["baseball", "symbol_code", "binary_dots"]).toContain(p.payload.subkind);
+        const cipherPayload = p.payload;
+        expect(["baseball", "symbol_code", "binary_dots"]).toContain(cipherPayload.subkind);
+        if (cipherPayload.subkind === "binary_dots") {
+          seenWeightStrings.add(p.secret.solutionText.split("에서")[0]);
+          expect(cipherPayload.clues.some((c) => c.raw === cipherPayload.targetRaw)).toBe(false);
+        }
       }
     }
+    expect(seenWeightStrings.size).toBeGreaterThan(5);
   });
 
   it("Gyul! Hap! generates both valid Hap boards and zero-Hap Gyul boards", () => {
@@ -161,5 +173,103 @@ describe("All 18 Global High-Combination Puzzle Engines", () => {
         matchstickMasks: [DIGIT_MASKS[0], OP_PLUS, DIGIT_MASKS[4], DIGIT_MASKS[4]],
       }).correct
     ).toBe(true);
+  });
+
+  it("balance_scale Hard never equals any printed scale weight across 200 seeds", () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const p = generatePuzzle("balance_scale", seed * 17, "hard");
+      expect(p.payload.type).toBe("balance_scale");
+      if (p.payload.type !== "balance_scale") continue;
+      const ans = Number(p.secret.canonical);
+      for (const scale of p.payload.scales) {
+        if (typeof scale.rightWeight === "number") {
+          expect(ans).not.toBe(scale.rightWeight);
+        }
+      }
+      expect(verifyPuzzleAnswer(p, { text: String(ans) }).correct).toBe(true);
+    }
+  });
+
+  it("lights_out refunds mod-2 duplicate undo clicks and computes true minimal parMoves", () => {
+    for (const diff of DIFFICULTIES) {
+      const p = generatePuzzle("lights_out", 9001, diff);
+      expect(p.payload.type).toBe("lights_out");
+      if (p.payload.type !== "lights_out") continue;
+      const canonical = p.secret.canonical as number[];
+      expect(p.payload.parMoves).toBe(canonical.length);
+      // Toggling an extra cell twice (undo) must still pass even when maxMoves === parMoves (Hard)
+      const spareCell = canonical.includes(0) ? 1 : 0;
+      const withUndo = [spareCell, spareCell, ...canonical];
+      expect(verifyPuzzleAnswer(p, { lightsClicks: withUndo }).correct).toBe(true);
+    }
+  });
+
+  it("stripPuzzleSecrets omits hint when includeHint=false and gyul_hap does not leak remaining hap count", () => {
+    const p = generatePuzzle("gyul_hap", 4242, "normal");
+    const hidden = stripPuzzleSecrets(p, false);
+    expect(hidden.hint).toBe("");
+    const shown = stripPuzzleSecrets(p, true);
+    expect(shown.hint.length).toBeGreaterThan(0);
+    expect(shown.hint).not.toContain("과감하게 [결!]");
+
+    // Find a non-gyul gyul_hap puzzle and confirm false [결!] does not leak remaining count digits
+    for (let s = 1; s <= 50; s++) {
+      const gh = generatePuzzle("gyul_hap", s * 31, "normal");
+      const can = gh.secret.canonical as { gyul?: boolean };
+      if (!can.gyul) {
+        const res = verifyPuzzleAnswer(gh, { gyul: true });
+        expect(res.correct).toBe(false);
+        expect(res.reason ?? "").not.toMatch(/\d+개/);
+        break;
+      }
+    }
+  });
+
+  it("getRoundArcSpec produces 3-act escalating 7-round arc (warm-up -> 1.5x -> 2x finale)", () => {
+    expect(getRoundArcSpec(1, 7, "normal")).toEqual({
+      effectiveDifficulty: "easy",
+      multiplier: 1,
+      stageLabel: "워밍업",
+    });
+    expect(getRoundArcSpec(4, 7, "normal")).toEqual({
+      effectiveDifficulty: "normal",
+      multiplier: 1,
+      stageLabel: null,
+    });
+    expect(getRoundArcSpec(6, 7, "normal")).toEqual({
+      effectiveDifficulty: "hard",
+      multiplier: 1.5,
+      stageLabel: "⚡ 압박 ×1.5",
+    });
+    expect(getRoundArcSpec(7, 7, "normal")).toEqual({
+      effectiveDifficulty: "hard",
+      multiplier: 2,
+      stageLabel: "🔥 파이널 ×2",
+    });
+    // Short 3-round matches stay flat 1x
+    expect(getRoundArcSpec(3, 3, "normal").multiplier).toBe(1);
+  });
+
+  it("G14 & G17: buildRoundQueue avoids consecutive same categories and memory_maze rejects revisited cells", () => {
+    for (let seed = 1; seed <= 30; seed++) {
+      const q = buildRoundQueue(ALL_CATEGORIES, 10, seed * 97);
+      expect(q.length).toBe(10);
+      for (let i = 1; i < q.length; i++) {
+        expect(PUZZLE_METAS[q[i]].category).not.toBe(PUZZLE_METAS[q[i - 1]].category);
+      }
+    }
+
+    const mm = generatePuzzle("memory_maze", 777, "normal");
+    const validPath = mm.secret.canonical as Array<[number, number]>;
+    // Loop back to the first cell and forward again -> must be rejected as revisited cell
+    if (validPath.length >= 2) {
+      const looped: Array<[number, number]> = [
+        validPath[0],
+        validPath[1],
+        validPath[0],
+        ...validPath.slice(1),
+      ];
+      expect(verifyPuzzleAnswer(mm, { mazePath: looped }).correct).toBe(false);
+    }
   });
 });

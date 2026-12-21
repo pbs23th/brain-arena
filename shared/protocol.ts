@@ -1,3 +1,4 @@
+import type { DuelAction, DuelGameChoice, PublicDuelState } from "./duel/types";
 import type {
   Difficulty,
   PublicPuzzle,
@@ -8,23 +9,44 @@ import type {
 
 export type ScoringMode = "race" | "buzzer";
 
+export type MatchFormat = "ffa" | "team" | "duel";
+
+export type TeamId = "red" | "blue";
+
+export type RoomVisibility = "private" | "public";
+
+export type MidGameJoinPolicy = "spectator" | "deny" | "play";
+
 export type RoomPhase = "lobby" | "playing" | "reveal" | "finished";
 
 export interface RoomSettings {
+  matchFormat: MatchFormat;
+  duelGame: DuelGameChoice;
   scoringMode: ScoringMode;
   totalRounds: number;
   roundTimeSec: number;
   difficulty: Difficulty;
   enabledCategories: PuzzleCategory[];
+  /** Private rooms only joinable via invite code; public rooms appear in waiting-room list */
+  visibility?: RoomVisibility;
+  /** Policy for brand-new players joining after a match has already started */
+  midGameJoin?: MidGameJoinPolicy;
+  /** Broadcast Spectator Mode for 1v1 duels: reveals hidden duel info to spectators & isolates their chat/voice */
+  broadcastSpectator?: boolean;
 }
 
 export interface RoomPlayer {
   id: string;
   name: string;
   avatarColor: string;
+  portrait?: number;
   score: number;
   connected: boolean;
   isHost: boolean;
+  /** Team assignment for team match mode */
+  team?: TeamId;
+  /** Spectator flag (3rd+ players in 1v1 duel mode) */
+  spectator?: boolean;
   /** Solved order in current round (1 = first, etc.) */
   solvedRank?: number;
   solvedTimeMs?: number;
@@ -57,6 +79,8 @@ export interface ChatMessage {
   senderColor: string;
   text: string;
   kind: "user" | "system" | "highlight";
+  channel?: "all" | "team" | "spectator";
+  team?: TeamId;
   timestamp: number;
 }
 
@@ -88,6 +112,11 @@ export interface RoomSnapshot {
   players: RoomPlayer[];
   roundNumber: number;
   totalRounds: number;
+  /** Pre-round 4s curtain-up briefing deadline (board locked until this timestamp) */
+  briefingEndsAt?: number;
+  /** Score multiplier for 3-act escalating arc (1, 1.5, or 2 on Final Round) */
+  roundMultiplier?: number;
+  roundStageLabel?: string | null;
   roundStartedAt?: number;
   roundEndsAt?: number;
   graceEndsAt?: number;
@@ -95,19 +124,37 @@ export interface RoomSnapshot {
   puzzle?: PublicPuzzle | null;
   hintRevealed?: boolean;
   reveal?: RoundRevealInfo | null;
+  /** True when host paused the reveal screen countdown to inspect the explanation */
+  revealPaused?: boolean;
+  /** Selected [P1, P2] pair for 1v1 duel mode when 3+ players are in the room */
+  duelPairIds?: [string, string];
+  /** Active 1v1 deathmatch state (personalized per viewer to keep secrets hidden) */
+  duel?: PublicDuelState | null;
+  /** Team total scores in team match mode */
+  teamScores?: { red: number; blue: number };
   chat: ChatMessage[];
   serverTime: number;
 }
 
 // ---------- Client -> Server WS Messages ----------
 export type ClientMessage =
-  | { type: "join"; playerId: string; name: string }
-  | { type: "chat"; text: string }
+  | { type: "join"; playerId: string; name: string; portrait?: number }
+  | { type: "leave" }
+  | { type: "transfer_host"; targetPlayerId: string }
+  | { type: "kick_player"; targetPlayerId: string }
+  | { type: "chat"; text: string; channel?: "all" | "team" }
   | { type: "update_settings"; settings: Partial<RoomSettings> }
+  | { type: "set_team"; team: TeamId; targetPlayerId?: string }
+  | { type: "balance_teams" }
   | { type: "start_game" }
   | { type: "buzz" }
   | { type: "submit_answer"; submission: PuzzleSubmission }
+  | { type: "duel_action"; action: DuelAction }
   | { type: "request_hint" }
+  | { type: "toggle_reveal_pause" }
+  | { type: "set_duelists"; p1Id: string; p2Id: string }
+  | { type: "next_challenger" }
+  | { type: "start_finale_duel"; duelGame?: DuelGameChoice }
   | { type: "next_round" }
   | { type: "return_lobby" }
   | { type: "voice_join"; muted: boolean }
@@ -126,10 +173,15 @@ export type ServerMessage =
   | { type: "pong"; t: number; serverTime: number };
 
 export const DEFAULT_ROOM_SETTINGS: RoomSettings = {
+  matchFormat: "ffa",
+  duelGame: "black_white",
   scoringMode: "race",
   totalRounds: 7,
   roundTimeSec: 60,
   difficulty: "normal",
+  visibility: "private",
+  midGameJoin: "spectator",
+  broadcastSpectator: false,
   enabledCategories: [
     "matchstick",
     "math",
@@ -145,11 +197,15 @@ export interface RoomCreateResponse {
   roomCode: string;
 }
 
+export const MAX_ROOM_PLAYERS = 8;
+export const MAX_TEAM_SIZE = 4;
+
 export interface RoomInfoResponse {
   exists: boolean;
   roomCode: string;
   phase?: RoomPhase;
   playerCount?: number;
+  maxPlayers?: number;
 }
 
 export type SelectedTypes = PuzzleType[];

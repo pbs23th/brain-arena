@@ -1,39 +1,64 @@
 import { SolveTimeSelect } from "./SolveTimeSelect";
 import { PortraitMic, type LocalMic } from "./PortraitMic";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import "./RoomLobby.css";
-import type { RoomSettings, RoomSnapshot } from "../../shared/protocol";
+import { DUEL_GAME_METAS, type DuelGameChoice } from "../../shared/duel/types";
+import type { MatchFormat, RoomSettings, RoomSnapshot, TeamId } from "../../shared/protocol";
 import { ALL_CATEGORIES, CATEGORY_LABELS, type PuzzleCategory } from "../../shared/puzzles/types";
 
 import { ChatPanel } from "./ChatPanel";
+import { ConfirmModal } from "./ConfirmModal";
 
 
 interface Props {
   snapshot: RoomSnapshot;
   playerId: string;
   connected: boolean;
+  roomError?: string | null;
   localMic: LocalMic;
   speakingIds?: ReadonlySet<string>;
   onUpdateSettings: (patch: Partial<RoomSettings>) => void;
+  onSetTeam: (team: TeamId, targetPlayerId?: string) => void;
+  onBalanceTeams: () => void;
   onStartGame: () => void;
-  onSendChat: (text: string) => void;
+  onTransferHost?: (targetPlayerId: string) => void;
+  onKickPlayer?: (targetPlayerId: string) => void;
+  onSetDuelists?: (p1Id: string, p2Id: string) => void;
+  onSendChat: (text: string, channel?: "all" | "team") => void;
   onLeave: () => void;
 }
 
 const POLAROID_TILTS = [-2.4, 1.7, -1.3, 2.2, -1.9, 1.4, -2.0, 1.8];
 
+const DUEL_GAME_OPTIONS: Array<{ value: DuelGameChoice; label: string }> = [
+  { value: "black_white", label: "흑과 백 (심리 전략전)" },
+  { value: "wall_go", label: "벽바둑 (영역 전략전)" },
+  { value: "blind_omok", label: "블라인드 오목 (기억 수싸움)" },
+  { value: "monorail", label: "모노레일 (경로 추리전)" },
+  { value: "random_deathmatch", label: "🎲 1:1 데스매치 4종 랜덤" },
+  { value: "speed_puzzles", label: "⚡ 기존 18종 퍼즐 1:1 스피드전" },
+];
+
 export const RoomLobby: React.FC<Props> = ({
   snapshot,
   playerId,
   connected,
+  roomError,
   speakingIds,
   localMic,
   onUpdateSettings,
+  onSetTeam,
+  onBalanceTeams,
   onStartGame,
+  onTransferHost,
+  onKickPlayer,
+  onSetDuelists,
   onSendChat,
   onLeave,
 }) => {
   const [copied, setCopied] = useState<"code" | "link" | null>(null);
+  const [copyFallback, setCopyFallback] = useState<string | null>(null);
+  const [leaveConfirmOpen, setLeaveConfirmOpen] = useState(false);
   const me = snapshot.players.find((p) => p.id === playerId);
   const isHost = Boolean(me?.isHost);
 
@@ -43,9 +68,11 @@ export const RoomLobby: React.FC<Props> = ({
     try {
       await navigator.clipboard.writeText(text);
       setCopied(kind);
+      setCopyFallback(null);
       window.setTimeout(() => setCopied(null), 1800);
     } catch {
-      // ignore clipboard errors
+      // Clipboard API blocked/unavailable fallback (F22)
+      setCopyFallback(text);
     }
   };
 
@@ -59,41 +86,221 @@ export const RoomLobby: React.FC<Props> = ({
   };
 
   const [settingsOpen, setSettingsOpen] = useState(false);
+
+  // Close settings sheet or fallback toast on Escape (F4)
+  useEffect(() => {
+    if (!settingsOpen && !copyFallback) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        if (copyFallback) setCopyFallback(null);
+        else setSettingsOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [settingsOpen, copyFallback]);
+
   const settings = snapshot.settings;
-  const seats = Array.from({ length: Math.max(4, snapshot.players.length) }, (_, i) => snapshot.players[i]);
+  const matchFormat: MatchFormat = settings.matchFormat ?? "ffa";
+  const duelGame: DuelGameChoice = settings.duelGame ?? "black_white";
+  const formatBadge =
+    matchFormat === "team"
+      ? "⚔️ 팀전"
+      : matchFormat === "duel"
+        ? duelGame === "speed_puzzles"
+          ? "⚡ 1:1 스피드"
+          : duelGame === "random_deathmatch"
+            ? "🎲 1:1 랜덤"
+            : `⚔️ 1:1 ${DUEL_GAME_METAS[duelGame].title}`
+        : "👤 개인전";
+  const active = snapshot.players.filter(p => p.connected);
+  const host = active.find(p => p.isHost) ?? active[0];
+  const pairedP1 = snapshot.duelPairIds
+    ? active.find((p) => p.id === snapshot.duelPairIds![0])
+    : undefined;
+  const pairedP2 = snapshot.duelPairIds
+    ? active.find((p) => p.id === snapshot.duelPairIds![1])
+    : undefined;
+  const duelP1 = pairedP1 && pairedP2 && pairedP1.id !== pairedP2.id ? pairedP1 : host;
+  const duelP2 =
+    pairedP1 && pairedP2 && pairedP1.id !== pairedP2.id
+      ? pairedP2
+      : active.find((p) => p.id !== duelP1?.id);
+  const duelBench = active.filter((p) => p.id !== duelP1?.id && p.id !== duelP2?.id);
+  const deathmatch = matchFormat === "duel" && duelGame !== "speed_puzzles";
+  const redCount = active.filter((p) => p.team === "red").length;
+  const blueCount = active.filter((p) => p.team === "blue").length;
+  const startBlockReason =
+    deathmatch && active.length < 2
+      ? "1:1 데스매치는 2명 이상 필요합니다"
+      : matchFormat === "team" && (redCount === 0 || blueCount === 0)
+        ? "레드·블루 팀에 최소 1명씩 필요합니다"
+        : null;
+  const canStart = isHost && !startBlockReason;
+
+  const requestLeave = () => {
+    if (active.length >= 2) {
+      setLeaveConfirmOpen(true);
+    } else {
+      onLeave();
+    }
+  };
+  const renderSeat = (p: RoomSnapshot["players"][number] | undefined, i: number) => {
+    const mine = p?.id === playerId;
+    const speaking = Boolean(p && speakingIds?.has(p.id));
+    const destination = p?.team === "red" ? "blue" : "red";
+    const canMove = active.filter(other => other.team === destination).length < 4;
+    return (
+      <article className="ink-card" key={p?.id ?? i} data-speaking={speaking}
+        data-empty={!p} style={{ transform: `rotate(${POLAROID_TILTS[i] * (matchFormat === "duel" ? 1 : .35)}deg)` }}>
+        <div className="ink-photo portrait-anchor">
+          {p ? <img src={`/lobby-art/portrait-${p.portrait ?? snapshot.players.indexOf(p) % 4}.png`} alt="" /> :
+            <span aria-hidden="true">＋</span>}
+          {p && <PortraitMic local={mine ? localMic : undefined} speaking={speaking} />}
+        </div>
+        <strong title={p?.name}>{p ? (p.isHost ? "♛ " : "") + p.name : "초대 대기"}</strong>
+        {p && <small>{mine ? "✓ 나" : "READY"}</small>}
+        {p && matchFormat === "team" && canMove && (isHost || mine) &&
+          <button className="ink-move" type="button" title={p.name + " 팀 변경"}
+            aria-label={p.name + " 팀 변경"} onClick={() => onSetTeam(destination, p.id)}>⇄</button>}
+      </article>
+    );
+  };
+  const vs = <b className="ink-versus">VS</b>;
   return (
     <main className="ink-lobby" aria-label="Brain Arena 멀티 로비">
       <div className="ink-desk">
         <header className="ink-tools">
           <span>{connected ? "● 연결됨" : "○ 재연결 중"}</span>
+          <button
+            type="button"
+            onClick={() => setSettingsOpen(true)}
+            style={{
+              background: "rgba(212, 160, 60, 0.22)",
+              border: "1px solid #c59b57",
+              borderRadius: 4,
+              padding: "1px 7px",
+              fontWeight: 800,
+              color: "#fde68a",
+            }}
+            title="대전 방식 및 세부 설정 열기"
+          >
+            {formatBadge}
+          </button>
           <button onClick={() => copyText(inviteUrl, "link")}>{copied === "link" ? "복사됨" : "초대 링크"}</button>
-          <button onClick={onLeave}>나가기</button>
+          <button onClick={requestLeave}>← 방 나가기</button>
         </header>
+        {roomError && (
+          <div
+            role="alert"
+            style={{
+              position: "absolute",
+              top: "8.2%",
+              left: "50%",
+              transform: "translateX(-50%)",
+              zIndex: 25,
+              padding: "6px 14px",
+              borderRadius: 6,
+              background: "rgba(153, 27, 27, 0.94)",
+              border: "1.5px solid #fca5a5",
+              color: "#fff5f5",
+              fontSize: 12.5,
+              fontWeight: 800,
+              boxShadow: "0 8px 20px rgba(0,0,0,0.45)",
+              whiteSpace: "nowrap",
+            }}
+          >
+            ⚠️ {roomError}
+          </div>
+        )}
+        {copyFallback && (
+          <div
+            role="dialog"
+            aria-label="초대 코드 직접 복사"
+            style={{
+              position: "absolute",
+              top: "14%",
+              left: "50%",
+              transform: "translateX(-50%)",
+              zIndex: 28,
+              padding: "10px 14px",
+              borderRadius: 8,
+              background: "rgba(35, 22, 13, 0.96)",
+              border: "2px solid #d4a03c",
+              color: "#fef3c7",
+              display: "flex",
+              alignItems: "center",
+              gap: 8,
+              boxShadow: "0 12px 28px rgba(0,0,0,0.6)",
+            }}
+          >
+            <span style={{ fontSize: 12, fontWeight: 800 }}>직접 복사 (Ctrl+C):</span>
+            <input
+              type="text"
+              readOnly
+              value={copyFallback}
+              onFocus={(e) => e.currentTarget.select()}
+              style={{
+                padding: "4px 8px",
+                borderRadius: 4,
+                border: "1px solid #c59b57",
+                background: "#fffdf6",
+                color: "#231812",
+                fontSize: 12.5,
+                width: 240,
+              }}
+            />
+            <button
+              type="button"
+              onClick={() => setCopyFallback(null)}
+              style={{
+                padding: "4px 8px",
+                borderRadius: 4,
+                border: "1px solid #c59b57",
+                background: "#5e3d1e",
+                color: "#fef3c7",
+                fontSize: 12,
+                fontWeight: 800,
+                cursor: "pointer",
+              }}
+            >
+              닫기
+            </button>
+          </div>
+        )}
         <button className="ink-code" title="방 코드 복사" onClick={() => copyText(snapshot.roomCode, "code")}>
           {copied === "code" ? "복사됨" : "ROOM: " + snapshot.roomCode}
         </button>
-        <section className="ink-seats" aria-label="참가자">
-          {seats.map((p, i) => (
-            <article
-              className="ink-card"
-              key={p?.id ?? i}
-              style={{
-                transform: 'rotate(' + POLAROID_TILTS[i % 8] + 'deg)',
-                boxShadow: p && speakingIds?.has(p.id) ? "0 0 0 2.5px #22c55e, 0 0 14px #22c55e99" : undefined,
-              }}
-            >
-              <div className="ink-photo portrait-anchor">{p ? <img src={'/lobby-art/portrait-' + i % 4 + '.png'} alt="" /> : <span>빈자리</span>}{p && <PortraitMic local={p.id === playerId ? localMic : undefined} speaking={Boolean(p.connected && speakingIds?.has(p.id))} />}</div>
-              <strong title={p?.name}>
-                {p
-                  ? (p.isHost ? "♛ " : "") +
-                    p.name +
-                    (p.voiceJoined ? (speakingIds?.has(p.id) ? " 🎙️" : p.voiceMuted ? " 🔇" : " 🎧") : "")
-                  : "초대 대기"}
-              </strong>
-              {p && <small>{p.connected ? "READY" : "OFFLINE"}{p.id === playerId ? " · 나" : ""}</small>}
-            </article>
-          ))}
+        <section className="ink-seats" data-format={matchFormat} aria-label="참가자">
+          {matchFormat === "duel" ? <>
+            {renderSeat(duelP1, 0)}{vs}{renderSeat(duelP2, 1)}
+          </> : matchFormat === "team" ? (
+            (["red", "blue"] as const).map(team => {
+              const members = active.filter(p => p.team === team);
+              const label = team === "red" ? "RED" : "BLUE";
+              return <React.Fragment key={team}>
+                {team === "blue" && vs}
+                <div className="ink-team" data-team={team}>
+                  <button type="button" aria-pressed={me?.team === team}
+                    disabled={me?.team === team || members.length >= 4}
+                    onClick={() => onSetTeam(team)}>
+                    {label} · {members.length}/4 {me?.team === team ? "✓ 내 팀" : members.length === 4 ? "정원 마감" : "팀 선택"}
+                  </button>
+                  {Array.from({length:4}, (_,i) => renderSeat(members[i], i))}
+                </div>
+              </React.Fragment>;
+            })
+          ) : Array.from({length:8}, (_,i) => renderSeat(active[i], i))}
         </section>
+        {matchFormat === "duel" && <section className="ink-duel-games" aria-label="1대1 종목">
+          {DUEL_GAME_OPTIONS.map(({value}) => <button type="button" key={value}
+            disabled={!isHost} aria-pressed={duelGame === value}
+            onClick={() => onUpdateSettings({duelGame:value})}>
+            {value === "speed_puzzles" ? "18종 스피드전" : value === "random_deathmatch" ? "랜덤 대결" : DUEL_GAME_METAS[value].title.split(" (")[0]}
+          </button>)}
+        </section>}
+        {matchFormat !== "duel" && <>
         <section className="ink-console" aria-label="게임 설정">
           {(["race","buzzer"] as const).map(mode => <button key={mode} aria-label={mode === "race" ? "선착순 레이스" : "부저 독점"} aria-pressed={settings.scoringMode === mode} disabled={!isHost} onClick={() => onUpdateSettings({scoringMode:mode})}><span>{mode.toUpperCase()}</span><i /></button>)}
           <label className="ink-round-setting"><span aria-hidden="true">{settings.totalRounds}</span><select aria-label="라운드 수" disabled={!isHost} value={settings.totalRounds} onChange={e => onUpdateSettings({totalRounds:Number(e.target.value)})}>
@@ -101,16 +308,310 @@ export const RoomLobby: React.FC<Props> = ({
           </select></label>
         </section>
         <div className="ink-solve-time"><SolveTimeSelect seconds={settings.roundTimeSec} disabled={!isHost} onChange={roundTimeSec => onUpdateSettings({ roundTimeSec })} /></div>
-        <button className="ink-options" aria-expanded={settingsOpen} onClick={() => setSettingsOpen(!settingsOpen)}>세부 설정</button>
-        {settingsOpen && <section className="ink-sheet" aria-label="세부 설정">
+        </>}
+        <button className="ink-options" aria-expanded={settingsOpen} onClick={() => setSettingsOpen(!settingsOpen)}>모드 / 설정</button>
+        {settingsOpen && <section className="ink-sheet" aria-label="세부 설정" style={{ maxHeight: "52%", overflowY: "auto" }}>
           <button className="ink-close" onClick={() => setSettingsOpen(false)}>닫기 ×</button>
-          <label>난이도 <select disabled={!isHost} value={settings.difficulty} onChange={e => onUpdateSettings({difficulty:e.target.value as RoomSettings["difficulty"]})}>{(["easy","normal","hard"] as const).map((d,i) => <option key={d} value={d}>{["쉬움","보통","어려움"][i]}</option>)}</select></label>
 
-          <fieldset><legend>출제 분야</legend>{ALL_CATEGORIES.map(c => <label key={c}><input type="checkbox" checked={settings.enabledCategories.includes(c)} disabled={!isHost} onChange={() => toggleCategory(c)} />{CATEGORY_LABELS[c]}</label>)}</fieldset>
+          {/* Match Format Selector: FFA / Team / 1v1 Duel */}
+          <div style={{ marginBottom: 8 }}>
+            <strong style={{ display: "block", marginBottom: 4 }}>대전 방식</strong>
+            <div style={{ display: "flex", gap: 6 }}>
+              {(
+                [
+                  ["ffa", "개인전"],
+                  ["team", "팀전 (레드 vs 블루)"],
+                  ["duel", "1대1 데스매치"],
+                ] as const
+              ).map(([fmt, label]) => (
+                <button
+                  key={fmt}
+                  type="button"
+                  disabled={!isHost}
+                  onClick={() => onUpdateSettings({ matchFormat: fmt })}
+                  style={{
+                    flex: 1,
+                    padding: "5px 6px",
+                    borderRadius: 4,
+                    border: `1.5px solid ${matchFormat === fmt ? "#7c2d12" : "#9d8766"}`,
+                    background: matchFormat === fmt ? "#d9a441" : "#efe1be",
+                    fontWeight: 900,
+                    fontSize: "0.9em",
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {matchFormat === "team" && (
+            <div style={{ marginBottom: 8, padding: "6px 8px", borderRadius: 5, background: "#ebd9b3", border: "1px solid #b59a72" }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, flexWrap: "wrap" }}>
+                <span style={{ fontWeight: 800 }}>내 팀 선택:</span>
+                <div style={{ display: "flex", gap: 6 }}>
+                  <button
+                    type="button"
+                    onClick={() => onSetTeam("red")}
+                    style={{
+                      padding: "3px 10px",
+                      borderRadius: 4,
+                      border: "1.5px solid #991b1b",
+                      background: me?.team === "red" ? "#dc2626" : "#fee2e2",
+                      color: me?.team === "red" ? "#fff" : "#991b1b",
+                      fontWeight: 900,
+                    }}
+                  >
+                    레드 팀
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onSetTeam("blue")}
+                    style={{
+                      padding: "3px 10px",
+                      borderRadius: 4,
+                      border: "1.5px solid #1e40af",
+                      background: me?.team === "blue" ? "#2563eb" : "#dbeafe",
+                      color: me?.team === "blue" ? "#fff" : "#1e40af",
+                      fontWeight: 900,
+                    }}
+                  >
+                    블루 팀
+                  </button>
+                  {isHost && (
+                    <button
+                      type="button"
+                      onClick={onBalanceTeams}
+                      style={{
+                        padding: "3px 8px",
+                        borderRadius: 4,
+                        border: "1px solid #785535",
+                        background: "#f7ecd2",
+                        fontWeight: 800,
+                      }}
+                    >
+                      ⚖️ 자동 배정
+                    </button>
+                  )}
+                </div>
+              </div>
+              <div style={{ fontSize: "0.82em", color: "#5e4933", marginTop: 4 }}>
+                팀 이름을 누르면 내 팀을 선택하고, 사진의 ⇄ 버튼으로 팀을 바꿀 수 있습니다.
+              </div>
+            </div>
+          )}
+
+          {matchFormat === "duel" && (
+            <div style={{ marginBottom: 8, padding: "6px 8px", borderRadius: 5, background: "#ebd9b3", border: "1px solid #b59a72" }}>
+              <label style={{ display: "block", margin: 0, fontWeight: 800 }}>
+                1대1 종목{" "}
+                <select
+                  disabled={!isHost}
+                  value={duelGame}
+                  onChange={(e) => onUpdateSettings({ duelGame: e.target.value as DuelGameChoice })}
+                  style={{ marginLeft: 4, padding: "3px 6px", fontWeight: 800 }}
+                >
+                  {DUEL_GAME_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div style={{ fontSize: "0.82em", color: "#4e3b2e", marginTop: 5, lineHeight: 1.4 }}>
+                {duelGame === "speed_puzzles"
+                  ? "기존 18종 퍼즐로 1:1 속도 대결을 진행합니다."
+                  : duelGame === "random_deathmatch"
+                    ? "흑과 백 · 벽바둑 · 블라인드 오목 · 모노레일 중 1종이 랜덤 선택됩니다. (2명 필수)"
+                    : DUEL_GAME_METAS[duelGame].shortRule}
+              </div>
+              {duelGame !== "speed_puzzles" && (
+                <label style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 7, fontSize: "0.85em", fontWeight: 800 }}>
+                  <input
+                    type="checkbox"
+                    disabled={!isHost}
+                    checked={Boolean(settings.broadcastSpectator)}
+                    onChange={(e) => onUpdateSettings({ broadcastSpectator: e.target.checked })}
+                  />
+                  📺 방송 관전 모드 (관전자에게 패·오목판 공개 · 대전자와 채팅/음성 격리)
+                </label>
+              )}
+              {active.length >= 3 && (
+                <div style={{ marginTop: 8, paddingTop: 6, borderTop: "1px dashed #b59a72" }}>
+                  <div style={{ fontSize: "0.84em", fontWeight: 900, marginBottom: 4 }}>
+                    ⚔️ 1:1 출전 대전자 선택 (대기 관전자 {duelBench.length}명:{" "}
+                    {duelBench.map((p) => p.name).join(", ")})
+                  </div>
+                  {isHost && onSetDuelists && duelP1 && duelP2 && (
+                    <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                      <select
+                        value={duelP1.id}
+                        onChange={(e) => {
+                          const next1 = e.target.value;
+                          const next2 =
+                            next1 === duelP2.id
+                              ? active.find((p) => p.id !== next1)?.id ?? duelP2.id
+                              : duelP2.id;
+                          onSetDuelists(next1, next2);
+                        }}
+                        style={{ padding: "2px 6px", fontWeight: 800 }}
+                      >
+                        {active.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            P1: {p.name}
+                          </option>
+                        ))}
+                      </select>
+                      <strong>VS</strong>
+                      <select
+                        value={duelP2.id}
+                        onChange={(e) => {
+                          const next2 = e.target.value;
+                          const next1 =
+                            next2 === duelP1.id
+                              ? active.find((p) => p.id !== next2)?.id ?? duelP1.id
+                              : duelP1.id;
+                          onSetDuelists(next1, next2);
+                        }}
+                        style={{ padding: "2px 6px", fontWeight: 800 }}
+                      >
+                        {active.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            P2: {p.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
+          {matchFormat === "duel" && !deathmatch && <div className="ink-speed-options">
+            <SolveTimeSelect seconds={settings.roundTimeSec} disabled={!isHost} onChange={roundTimeSec => onUpdateSettings({roundTimeSec})} />
+            <label>라운드 <select disabled={!isHost} value={settings.totalRounds} onChange={e => onUpdateSettings({totalRounds:Number(e.target.value)})}>
+              {[...new Set([3,5,7,10,settings.totalRounds])].map(n => <option key={n}>{n}</option>)}
+            </select></label>
+            <label>채점 <select disabled={!isHost} value={settings.scoringMode} onChange={e => onUpdateSettings({scoringMode:e.target.value as RoomSettings["scoringMode"]})}>
+              <option value="race">레이스</option><option value="buzzer">부저</option>
+            </select></label>
+          </div>}
+          {!deathmatch && (
+            <>
+              <label>난이도 <select disabled={!isHost} value={settings.difficulty} onChange={e => onUpdateSettings({difficulty:e.target.value as RoomSettings["difficulty"]})}>{(["easy","normal","hard"] as const).map((d,i) => <option key={d} value={d}>{["쉬움","보통","어려움"][i]}</option>)}</select></label>
+              <fieldset><legend>출제 분야</legend>{ALL_CATEGORIES.map(c => <label key={c}><input type="checkbox" checked={settings.enabledCategories.includes(c)} disabled={!isHost} onChange={() => toggleCategory(c)} />{CATEGORY_LABELS[c]}</label>)}</fieldset>
+            </>
+          )}
+
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8, paddingTop: 6, borderTop: "1px dashed #b59a72" }}>
+            <label style={{ fontSize: "0.9em" }}>
+              방 공개
+              <select
+                disabled={!isHost}
+                value={settings.visibility ?? "private"}
+                onChange={(e) =>
+                  onUpdateSettings({ visibility: e.target.value as RoomSettings["visibility"] })
+                }
+              >
+                <option value="private">🔒 비공개 (초대코드 전용)</option>
+                <option value="public">🌐 공개 (방 목록 노출)</option>
+              </select>
+            </label>
+            <label style={{ fontSize: "0.9em" }}>
+              중간 난입
+              <select
+                disabled={!isHost}
+                value={settings.midGameJoin ?? "spectator"}
+                onChange={(e) =>
+                  onUpdateSettings({ midGameJoin: e.target.value as RoomSettings["midGameJoin"] })
+                }
+              >
+                <option value="spectator">👀 관전자로 입장</option>
+                <option value="deny">🚫 진행 중 입장 차단</option>
+                <option value="play">⚡ 즉시 참전 허용</option>
+              </select>
+            </label>
+          </div>
+
+          {isHost && (onKickPlayer || onTransferHost) && active.filter((p) => p.id !== playerId).length > 0 && (
+            <div style={{ marginTop: 8, paddingTop: 6, borderTop: "1px dashed #b59a72" }}>
+              <strong style={{ display: "block", marginBottom: 4, fontSize: "0.88em" }}>참가자 관리 (방장 위임 · 강퇴)</strong>
+              <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+                {active
+                  .filter((p) => p.id !== playerId)
+                  .map((p) => (
+                    <div key={p.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
+                      <span style={{ fontSize: "0.86em", fontWeight: 800 }}>{p.name}</span>
+                      <div style={{ display: "flex", gap: 5 }}>
+                        {onTransferHost && (
+                          <button
+                            type="button"
+                            onClick={() => onTransferHost(p.id)}
+                            style={{
+                              padding: "3px 8px",
+                              borderRadius: 4,
+                              border: "1px solid #92400e",
+                              background: "#fef3c7",
+                              color: "#78350f",
+                              fontSize: "0.82em",
+                              fontWeight: 800,
+                            }}
+                          >
+                            👑 방장 위임
+                          </button>
+                        )}
+                        {onKickPlayer && (
+                          <button
+                            type="button"
+                            onClick={() => onKickPlayer(p.id)}
+                            style={{
+                              padding: "3px 8px",
+                              borderRadius: 4,
+                              border: "1px solid #b91c1c",
+                              background: "#fee2e2",
+                              color: "#991b1b",
+                              fontSize: "0.82em",
+                              fontWeight: 800,
+                            }}
+                          >
+                            🚫 강퇴
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+              </div>
+            </div>
+          )}
         </section>}
-        <button className="ink-start" disabled={!isHost} onClick={onStartGame} aria-label={isHost ? "게임 시작" : "방장 시작 대기"}>{!isHost && <span>방장 시작 대기</span>}</button>
-        <aside className="ink-chat"><ChatPanel messages={snapshot.chat} onSend={onSendChat} disabled={!connected} title="NOTES & CHAT" /></aside>
+        <button
+          className="ink-start"
+          disabled={!canStart}
+          onClick={onStartGame}
+          title={startBlockReason ?? (isHost ? "게임 시작" : "방장 시작 대기")}
+          aria-label={startBlockReason ?? (isHost ? "게임 시작" : "방장 시작 대기")}
+        >
+          {!isHost ? <span>방장 시작 대기</span> : startBlockReason ? <span>{startBlockReason}</span> : null}
+        </button>
+        <aside className="ink-chat"><ChatPanel messages={snapshot.chat} onSend={onSendChat} disabled={!connected} title="NOTES & CHAT" teamMode={matchFormat === "team"} myTeam={me?.team} /></aside>
       </div>
+      <ConfirmModal
+        open={leaveConfirmOpen}
+        title="방 나가기"
+        message={
+          isHost
+            ? "방장이 나가면 다른 참가자에게 방장 권한이 이관됩니다. 대기실에서 나가시겠습니까?"
+            : "현재 대기실에서 나가시겠습니까?"
+        }
+        confirmLabel="방 나가기"
+        danger
+        onCancel={() => setLeaveConfirmOpen(false)}
+        onConfirm={() => {
+          setLeaveConfirmOpen(false);
+          onLeave();
+        }}
+      />
     </main>
   );
 };

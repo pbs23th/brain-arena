@@ -12,7 +12,12 @@ export type SfxName =
   | "chat"
   | "reveal"
   | "victory"
-  | "join";
+  | "join"
+  | "tileFlip"
+  | "wallPlace"
+  | "stonePlace"
+  | "foul"
+  | "railPlace";
 
 export type BgmMode = "off" | "lobby" | "arena" | "urgent";
 
@@ -588,6 +593,69 @@ class TabletopSoundEngine {
         // Welcoming soft two-note wood chime
         this.playTone(ctx, dest, 440, now, 0.16, "triangle", 0.16);
         this.playTone(ctx, dest, 659.25, now + 0.09, 0.24, "triangle", 0.18);
+        break;
+      }
+
+      case "tileFlip": {
+        // Ivory/ceramic tile flip clack + subtle suspense chime (Black & White)
+        this.playNoiseBurst(ctx, dest, now, 0.045, 1950, 4.5, 0.28);
+        this.playTone(ctx, dest, 540, now, 0.06, "triangle", 0.2);
+        this.playTone(ctx, dest, 760, now + 0.055, 0.14, "sine", 0.14);
+        break;
+      }
+
+      case "wallPlace": {
+        // Heavy wooden/brass wall barrier thud (Wall Go)
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.exponentialRampToValueAtTime(52, now + 0.14);
+        g.gain.setValueAtTime(0.46, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.connect(g);
+        g.connect(dest);
+        osc.start(now);
+        osc.stop(now + 0.17);
+        this.playNoiseBurst(ctx, dest, now, 0.07, 620, 2.2, 0.26);
+        break;
+      }
+
+      case "stonePlace": {
+        // Crisp Go/Omok slate stone snap on hardwood board (Blind Omok)
+        this.playNoiseBurst(ctx, dest, now, 0.03, 3100, 3.2, 0.36);
+        this.playTone(ctx, dest, 980, now, 0.04, "triangle", 0.24);
+        this.playTone(ctx, dest, 310, now + 0.006, 0.065, "sine", 0.18);
+        break;
+      }
+
+      case "foul": {
+        // Sharp low-mid warning buzz when bumping a hidden stone
+        [0, 0.1].forEach((offset) => {
+          const osc = ctx.createOscillator();
+          const lp = ctx.createBiquadFilter();
+          const g = ctx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(220, now + offset);
+          osc.frequency.exponentialRampToValueAtTime(135, now + offset + 0.12);
+          lp.type = "lowpass";
+          lp.frequency.setValueAtTime(680, now + offset);
+          g.gain.setValueAtTime(0.28, now + offset);
+          g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.13);
+          osc.connect(lp);
+          lp.connect(g);
+          g.connect(dest);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.14);
+        });
+        break;
+      }
+
+      case "railPlace": {
+        // Metallic miniature brass rail clink (Monorail)
+        this.playTone(ctx, dest, 1320, now, 0.09, "triangle", 0.18);
+        this.playTone(ctx, dest, 1980, now + 0.02, 0.12, "sine", 0.12);
+        this.playNoiseBurst(ctx, dest, now, 0.03, 2800, 6, 0.16);
         break;
       }
     }

@@ -143,12 +143,26 @@ export function buildRoundQueue(
   while (queue.length < totalRounds) {
     if (bag.length === 0) {
       bag = rng.shuffle(pool);
-      if (pool.length > 1 && queue.length > 0 && bag[0] === queue[queue.length - 1]) {
-        const swapIdx = bag.length - 1;
-        [bag[0], bag[swapIdx]] = [bag[swapIdx], bag[0]];
+    }
+    const lastType = queue.length > 0 ? queue[queue.length - 1] : null;
+    const lastCat = lastType ? PUZZLE_METAS[lastType].category : null;
+
+    // Prefer a puzzle from a DIFFERENT category (and different type) to prevent cognitive clustering
+    let pickIdx = 0;
+    if (lastCat) {
+      const diffCatIdx = bag.findIndex(
+        (t) => PUZZLE_METAS[t].category !== lastCat && t !== lastType
+      );
+      if (diffCatIdx !== -1) {
+        pickIdx = diffCatIdx;
+      } else {
+        const diffTypeIdx = bag.findIndex((t) => t !== lastType);
+        if (diffTypeIdx !== -1) pickIdx = diffTypeIdx;
       }
     }
-    queue.push(bag.shift()!);
+
+    const [chosen] = bag.splice(pickIdx, 1);
+    queue.push(chosen);
   }
   return queue;
 }
