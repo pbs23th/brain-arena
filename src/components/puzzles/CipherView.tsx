@@ -54,9 +54,9 @@ export const CipherView: React.FC<Props> = ({ data, puzzleId, disabled, onSubmit
               fontWeight: 700,
             }}
           >
-            <span style={{ color: "#e2e8f0" }}>{c.raw}</span>
-            <ArrowRight size={18} color="#94a3b8" />
-            <span style={{ color: "#38bdf8" }}>{c.encoded}</span>
+            <span style={{ color: "#eae0c8" }}>{c.raw}</span>
+            <ArrowRight size={18} color="#b5a98c" />
+            <span style={{ color: "#7fb3c8" }}>{c.encoded}</span>
           </div>
         ))}
       </div>
@@ -72,15 +72,15 @@ export const CipherView: React.FC<Props> = ({ data, puzzleId, disabled, onSubmit
           maxWidth: 460,
           padding: "16px 24px",
           borderRadius: 16,
-          background: "rgba(245, 158, 11, 0.14)",
-          border: "2px solid rgba(245, 158, 11, 0.55)",
+          background: "rgba(224, 166, 60, 0.14)",
+          border: "2px solid rgba(224, 166, 60, 0.55)",
           fontSize: 24,
           fontWeight: 900,
         }}
       >
         <span style={{ color: "#fff" }}>{data.targetRaw}</span>
-        <ArrowRight size={22} color="#f59e0b" />
-        <span style={{ color: "#fcd34d" }}>?</span>
+        <ArrowRight size={22} color="#e0a63c" />
+        <span style={{ color: "#f2d184" }}>?</span>
       </div>
 
       <PuzzleActions>

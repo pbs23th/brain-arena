@@ -1,3 +1,4 @@
+import { GameIcon } from "../GameIcon";
 import { PuzzleNotice } from "../BoardNote";
 import { PuzzleActions } from "../PuzzleActions";
 import React, { useEffect, useState } from "react";
@@ -113,7 +114,7 @@ export const LightsOutView: React.FC<Props> = ({
 
       {outOfMoves && (
         <PuzzleNotice>
-          ⚠️ 클릭 횟수를 모두 사용했습니다! 이미 누른 칸을 다시 눌러 취소하거나 [초기화]를 누르세요.
+          <GameIcon e="⚠" />클릭 횟수를 모두 사용했습니다! 이미 누른 칸을 다시 눌러 취소하거나 [초기화]를 누르세요.
         </PuzzleNotice>
       )}
 
@@ -128,7 +129,7 @@ export const LightsOutView: React.FC<Props> = ({
           padding: 14,
           borderRadius: 18,
           background: "rgba(29, 25, 19, 0.7)",
-          border: isReveal ? "1.5px solid rgba(52, 211, 153, 0.5)" : "1px solid var(--border)",
+          border: isReveal ? "1.5px solid rgba(141, 187, 116, 0.5)" : "1px solid var(--border)",
         }}
       >
         {displayBoard.map((isOn, idx) => {
@@ -151,21 +152,21 @@ export const LightsOutView: React.FC<Props> = ({
                 padding: 0,
                 borderRadius: 12,
                 border: justPressed
-                  ? "3px solid #34d399"
+                  ? "3px solid #8dbb74"
                   : isSolTarget
-                    ? "2.5px dashed #34d399"
+                    ? "2.5px dashed #8dbb74"
                     : isOn
-                      ? "2px solid #fbbf24"
+                      ? "2px solid #ecc063"
                       : "1.5px solid rgba(190, 173, 134, 0.2)",
                 background: isOn
-                  ? "radial-gradient(circle at 50% 40%, #fef08a, #f59e0b 85%)"
+                  ? "radial-gradient(circle at 50% 40%, #f7e3a1, #e0a63c 85%)"
                   : "rgba(50, 54, 44, 0.7)",
                 boxShadow: justPressed
-                  ? "0 0 22px rgba(52, 211, 153, 0.85)"
+                  ? "0 0 22px rgba(141, 187, 116, 0.85)"
                   : isOn
-                    ? "0 0 18px rgba(251, 191, 36, 0.5)"
+                    ? "0 0 18px rgba(236, 192, 99, 0.5)"
                     : "inset 0 2px 6px rgba(0,0,0,0.45)",
-                color: isOn ? "#0f172a" : "#64748b",
+                color: isOn ? "#1d1912" : "#857a63",
                 cursor: cellDisabled ? "default" : "pointer",
                 display: "flex",
                 alignItems: "center",
@@ -184,14 +185,14 @@ export const LightsOutView: React.FC<Props> = ({
                     width: 22,
                     height: 22,
                     borderRadius: "50%",
-                    background: solOrder < replayStep ? "#10b981" : "#0284c7",
+                    background: solOrder < replayStep ? "#6fa257" : "#0284c7",
                     color: "#fff",
                     fontSize: 11.5,
                     fontWeight: 900,
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    border: "2px solid #0f172a",
+                    border: "2px solid #1d1912",
                   }}
                 >
                   {solOrder + 1}

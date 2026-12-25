@@ -6,7 +6,7 @@ interface Props {
   resetKey: string;
 }
 
-const PEN_COLORS = ["#facc15", "#38bdf8", "#fb7185", "#34d399", "#ffffff"];
+const PEN_COLORS = ["#ecc34f", "#7fb3c8", "#eba390", "#8dbb74", "#ffffff"];
 
 export const WhiteboardOverlay: React.FC<Props> = ({ active, resetKey }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -134,7 +134,7 @@ export const WhiteboardOverlay: React.FC<Props> = ({ active, resetKey }) => {
             padding: "5px 11px",
             borderRadius: 999,
             background: "rgba(120, 53, 15, 0.92)",
-            border: "1px solid #facc15",
+            border: "1px solid #ecc34f",
             color: "#fef3c7",
             fontSize: 12,
             fontWeight: 800,
@@ -155,12 +155,12 @@ export const WhiteboardOverlay: React.FC<Props> = ({ active, resetKey }) => {
             gap: 6,
             padding: "6px 10px",
             borderRadius: 999,
-            background: "rgba(15, 23, 42, 0.92)",
-            border: "1px solid rgba(250, 204, 21, 0.45)",
+            background: "rgba(35, 36, 30, 0.92)",
+            border: "1px solid rgba(236, 195, 79, 0.45)",
             boxShadow: "0 8px 20px rgba(0,0,0,0.45)",
           }}
         >
-          <PenTool size={14} color="#facc15" />
+          <PenTool size={14} color="#ecc34f" />
           {PEN_COLORS.map((c) => (
             <button
               key={c}
@@ -188,8 +188,8 @@ export const WhiteboardOverlay: React.FC<Props> = ({ active, resetKey }) => {
             style={{
               padding: "4px 8px",
               fontSize: 12,
-              borderColor: eraser ? "#38bdf8" : undefined,
-              color: eraser ? "#38bdf8" : undefined,
+              borderColor: eraser ? "#7fb3c8" : undefined,
+              color: eraser ? "#7fb3c8" : undefined,
             }}
             title="지우개"
           >

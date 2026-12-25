@@ -1,3 +1,4 @@
+import { GameIcon } from "../GameIcon";
 import { PuzzleActions } from "../PuzzleActions";
 import React, { useEffect, useState } from "react";
 import { RotateCcw } from "lucide-react";
@@ -67,7 +68,7 @@ export const HexagonSumView: React.FC<Props> = ({
       ) : (
         <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", justifyContent: "center" }}>
           <span className="studio-pill amber" style={{ fontSize: 15, padding: "7px 16px" }}>
-            🎯 목표 합: {data.target}
+            <GameIcon e="🎯" />목표 합: {data.target}
           </span>
           <span className="studio-pill cyan mono">
             선택 합계: {curSum} ({selected.length}/3칸)
@@ -80,7 +81,7 @@ export const HexagonSumView: React.FC<Props> = ({
           padding: 8,
           borderRadius: 16,
           background: "rgba(29, 25, 19, 0.72)",
-          border: isReveal ? "1.5px solid rgba(52, 211, 153, 0.5)" : "1px solid var(--border)",
+          border: isReveal ? "1.5px solid rgba(141, 187, 116, 0.5)" : "1px solid var(--border)",
           width: "100%",
           maxWidth: 380,
         }}
@@ -102,19 +103,19 @@ export const HexagonSumView: React.FC<Props> = ({
                   points={hexPolygonPoints(x, y, R - 2.5)}
                   fill={
                     isReveal && isSel
-                      ? "rgba(52, 211, 153, 0.36)"
+                      ? "rgba(141, 187, 116, 0.36)"
                       : isSel
-                        ? "rgba(245, 158, 11, 0.34)"
+                        ? "rgba(224, 166, 60, 0.34)"
                         : "rgba(50, 54, 44, 0.85)"
                   }
-                  stroke={isReveal && isSel ? "#34d399" : isSel ? "#fbbf24" : "rgba(56, 189, 248, 0.45)"}
+                  stroke={isReveal && isSel ? "#8dbb74" : isSel ? "#ecc063" : "rgba(127, 179, 200, 0.45)"}
                   strokeWidth={isSel ? 3.4 : 1.8}
                 />
                 <text
                   x={x}
                   y={y + 7}
                   textAnchor="middle"
-                  fill={isReveal && isSel ? "#ffffff" : isSel ? "#fde68a" : "#f8fafc"}
+                  fill={isReveal && isSel ? "#ffffff" : isSel ? "#f5dda0" : "#fbf4e1"}
                   fontSize={20}
                   fontWeight={900}
                   style={{ userSelect: "none" }}
@@ -135,7 +136,7 @@ export const HexagonSumView: React.FC<Props> = ({
                 y1={p0.y}
                 x2={p2.x}
                 y2={p2.y}
-                stroke="#34d399"
+                stroke="#8dbb74"
                 strokeWidth={5}
                 strokeLinecap="round"
                 opacity={0.5}

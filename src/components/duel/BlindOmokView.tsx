@@ -1,3 +1,4 @@
+import { withIcons } from "../GameIcon";
 import React, { useEffect, useState } from "react";
 import type { BlindOmokPublicState, DuelAction } from "../../../shared/duel/types";
 
@@ -54,8 +55,8 @@ export const BlindOmokView: React.FC<Props> = ({ duel, playerId, clockOffsetMs, 
               gap: 7,
               padding: "5px 12px",
               borderRadius: 8,
-              background: duel.turnIndex === idx && !isFinished ? "rgba(245,158,11,0.2)" : "rgba(15,23,42,0.55)",
-              border: `2px solid ${duel.turnIndex === idx && !isFinished ? "#f59e0b" : "rgba(148,163,184,0.28)"}`,
+              background: duel.turnIndex === idx && !isFinished ? "rgba(224, 166, 60,0.2)" : "rgba(35, 36, 30,0.55)",
+              border: `2px solid ${duel.turnIndex === idx && !isFinished ? "#e0a63c" : "rgba(181, 169, 140,0.28)"}`,
               fontSize: 13,
               fontWeight: 800,
             }}
@@ -65,19 +66,19 @@ export const BlindOmokView: React.FC<Props> = ({ duel, playerId, clockOffsetMs, 
                 width: 13,
                 height: 13,
                 borderRadius: "50%",
-                background: idx === 0 ? "#111827" : "#f8fafc",
-                border: "1.5px solid #94a3b8",
+                background: idx === 0 ? "#111827" : "#fbf4e1",
+                border: "1.5px solid #b5a98c",
               }}
             />
             <span>{duel.players[idx].name}</span>
-            <span style={{ fontSize: 11, color: "#94a3b8" }}>{idx === 0 ? "흑" : "백"}</span>
+            <span style={{ fontSize: 11, color: "#b5a98c" }}>{idx === 0 ? "흑" : "백"}</span>
           </div>
         ))}
         <span className="studio-pill mono">총 {duel.moveCount}수</span>
       </div>
 
       <div style={{ fontSize: 13, fontWeight: 700, color: "#fef3c7", textAlign: "center" }}>
-        {duel.lastMessage}
+        {withIcons(duel.lastMessage)}
       </div>
 
       <svg
@@ -158,8 +159,8 @@ export const BlindOmokView: React.FC<Props> = ({ duel, playerId, clockOffsetMs, 
                       cx={cx}
                       cy={cy}
                       r={13.5}
-                      fill={stone === 0 ? "#18181b" : "#fafaf9"}
-                      stroke={isWin ? "#facc15" : isFoul ? "#ef4444" : isRev ? "#d97706" : "#3f2a15"}
+                      fill={stone === 0 ? "#18181b" : "#fbf4e1"}
+                      stroke={isWin ? "#ecc34f" : isFoul ? "#cf4a35" : isRev ? "#d97706" : "#3f2a15"}
                       strokeWidth={isWin || isFoul ? 3 : 1.6}
                     />
                     {stone === 0 && <circle cx={cx - 4} cy={cy - 4} r={3} fill="#ffffff" opacity={0.22} />}

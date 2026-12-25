@@ -42,10 +42,10 @@ const IsometricCubeSvg: React.FC<{ cube: DiceCubeChoice }> = ({ cube }) => {
       <text x={55} y={40} textAnchor="middle" fill="#ffffff" fontSize={19} fontWeight={900}>
         {cube.top}
       </text>
-      <text x={32} y={76} textAnchor="middle" fill="#f8fafc" fontSize={19} fontWeight={900}>
+      <text x={32} y={76} textAnchor="middle" fill="#fbf4e1" fontSize={19} fontWeight={900}>
         {cube.front}
       </text>
-      <text x={78} y={76} textAnchor="middle" fill="#e2e8f0" fontSize={19} fontWeight={900}>
+      <text x={78} y={76} textAnchor="middle" fill="#eae0c8" fontSize={19} fontWeight={900}>
         {cube.right}
       </text>
     </svg>
@@ -115,7 +115,7 @@ export const DiceNetView: React.FC<Props> = ({ data, disabled, revealCanonical, 
           padding: 14,
           borderRadius: 16,
           background: "rgba(29, 25, 19, 0.65)",
-          border: isReveal ? "1.5px solid rgba(52, 211, 153, 0.5)" : "1px solid var(--border)",
+          border: isReveal ? "1.5px solid rgba(141, 187, 116, 0.5)" : "1px solid var(--border)",
         }}
       >
         <svg
@@ -139,19 +139,19 @@ export const DiceNetView: React.FC<Props> = ({ data, disabled, revealCanonical, 
                   rx={10}
                   fill={
                     isSolvedFace
-                      ? "rgba(52, 211, 153, 0.36)"
+                      ? "rgba(141, 187, 116, 0.36)"
                       : isStartTop
-                        ? "rgba(245, 158, 11, 0.25)"
+                        ? "rgba(224, 166, 60, 0.25)"
                         : "rgba(50, 54, 44, 0.88)"
                   }
-                  stroke={isSolvedFace ? "#34d399" : isStartTop ? "#fbbf24" : cell.color}
+                  stroke={isSolvedFace ? "#8dbb74" : isStartTop ? "#ecc063" : cell.color}
                   strokeWidth={isSolvedFace ? 3.5 : isStartTop ? 3 : 2}
                 />
                 <text
                   x={x + tile / 2}
                   y={y + tile / 2 + 8}
                   textAnchor="middle"
-                  fill="#f8fafc"
+                  fill="#fbf4e1"
                   fontSize={24}
                   fontWeight={900}
                 >
@@ -188,13 +188,13 @@ export const DiceNetView: React.FC<Props> = ({ data, disabled, revealCanonical, 
                   alignItems: "center",
                   gap: 2,
                   padding: "8px 6px",
-                  borderColor: isWinner ? "#34d399" : undefined,
-                  background: isWinner ? "rgba(52, 211, 153, 0.24)" : undefined,
-                  boxShadow: isWinner ? "0 0 18px rgba(52, 211, 153, 0.45)" : undefined,
+                  borderColor: isWinner ? "#8dbb74" : undefined,
+                  background: isWinner ? "rgba(141, 187, 116, 0.24)" : undefined,
+                  boxShadow: isWinner ? "0 0 18px rgba(141, 187, 116, 0.45)" : undefined,
                   opacity: isReveal && !isWinner ? 0.32 : 1,
                 }}
               >
-                <span style={{ fontSize: 11.5, color: isWinner ? "#6ee7b7" : "var(--muted)" }}>
+                <span style={{ fontSize: 11.5, color: isWinner ? "#b0d49b" : "var(--muted)" }}>
                   {idx + 1}번 {isWinner ? "✓ 정답" : ""}
                 </span>
                 <IsometricCubeSvg cube={cube} />
@@ -217,8 +217,8 @@ export const DiceNetView: React.FC<Props> = ({ data, disabled, revealCanonical, 
                   style={{
                     padding: "6px 11px",
                     borderRadius: 10,
-                    background: "rgba(56, 189, 248, 0.14)",
-                    border: "1px solid rgba(56, 189, 248, 0.45)",
+                    background: "rgba(127, 179, 200, 0.14)",
+                    border: "1px solid rgba(127, 179, 200, 0.45)",
                     color: "#e0f2fe",
                     fontWeight: 800,
                     fontSize: 14,
@@ -241,8 +241,8 @@ export const DiceNetView: React.FC<Props> = ({ data, disabled, revealCanonical, 
                   style={{
                     minWidth: 64,
                     fontSize: 20,
-                    borderColor: isWinner ? "#34d399" : undefined,
-                    background: isWinner ? "rgba(52, 211, 153, 0.25)" : undefined,
+                    borderColor: isWinner ? "#8dbb74" : undefined,
+                    background: isWinner ? "rgba(141, 187, 116, 0.25)" : undefined,
                     opacity: isReveal && !isWinner ? 0.32 : 1,
                   }}
                   disabled={disabled || isReveal}

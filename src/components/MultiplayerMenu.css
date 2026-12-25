@@ -1,8 +1,14 @@
 .tabletop-scene:has(.register-screen) { padding:0; }
-.register-screen { flex:1; min-height:0; display:grid; place-items:center; overflow:auto; background:#2d2017 url("/arena-art/match-desk.jpg") center/cover; }
+.register-screen { flex:1; min-height:0; display:grid; place-items:center; overflow:clip; background:var(--desk-edge); }
 .register-book {
   position:relative; width:min(100%,177.78dvh,1680px); aspect-ratio:16/9; container-type:inline-size;
-  background:url("/menu-art/register.jpg") center/100% 100% no-repeat; color:#352517;
+  isolation:isolate; color:#352517;
+}
+/* The painting carries a 400px margin on every side of its 1672x941 frame */
+.register-book::before {
+  content:""; position:absolute; z-index:-1; pointer-events:none;
+  inset:calc(-100% * 400 / 941) calc(-100% * 400 / 1672);
+  background:url("/menu-art/register.jpg") center/100% 100% no-repeat;
 }
 .register-screen button { cursor:pointer; font:inherit; }
 .register-screen button:disabled { opacity:.55; cursor:default; }
@@ -10,11 +16,17 @@
   border:3px double #bf9b5c; background:linear-gradient(#435040,#23342b); color:#fff1cd;
   box-shadow:0 3px 5px #3d291944; border-radius:5px; font-weight:800;
 }
+.register-page .register-minor {
+  padding:.42em 1em; border:1.5px solid #9e8052; border-radius:5px; background:#fff6deb0; color:#352517;
+  font-weight:800; font-size:clamp(12px,1cqw,15px);
+}
+.register-page .register-minor:hover:enabled { background:#ead29e; }
+.register-page .register-minor[aria-pressed="true"] { background:linear-gradient(#435040,#23342b); border-color:#bf9b5c; color:#fff1cd; }
 .register-back { position:absolute; top:2%; left:3%; padding:6px 12px; }
 .register-page { position:absolute; top:41%; bottom:13%; display:flex; flex-direction:column; gap:clamp(5px,1cqw,15px); }
 .register-host { left:17%; width:28%; justify-content:center; align-items:center; }
 .register-guest { left:54.5%; width:27%; }
-.register-page h1,.register-page h2 { margin:0; font-family:Georgia,"Batang",serif; }
+.register-page h1,.register-page h2 { margin:0; font-family:var(--font-ui); }
 .register-page h1 { font-size:clamp(26px,3.1cqw,46px); }
 .register-page h2 { font-size:clamp(19px,2cqw,32px); }
 .register-name { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:.6em; font-weight:700; }
@@ -55,7 +67,8 @@
 .register-page form button { padding:.4em .9em; }
 .register-error { color:#882e27; }
 @media (max-width:730px), (max-height:520px) {
-  .register-screen { display:block; padding:12px; }
+  .register-screen { display:block; padding:12px; overflow:auto; background:#2d2017 url("/arena-art/match-desk.jpg") center/cover; }
+  .register-book::before { display:none; }
   .register-book { width:min(100%,560px); margin:auto; aspect-ratio:auto; display:grid; gap:12px; padding:14px; background:#304033; border:4px double #ac8953; }
   .register-back { position:static; justify-self:start; }
   .register-page { position:static; width:auto; padding:18px; border:1px solid #b49a73; background:#f0e1c0; gap:12px; }

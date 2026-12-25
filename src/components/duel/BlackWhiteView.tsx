@@ -1,3 +1,4 @@
+import { GameIcon, withIcons } from "../GameIcon";
 import React from "react";
 import type { BlackWhitePublicState, DuelAction } from "../../../shared/duel/types";
 
@@ -25,7 +26,7 @@ export const BlackWhiteView: React.FC<Props> = ({ duel, playerId, onAction }) =>
           return (
             <React.Fragment key={p.id}>
               {idx === 1 && (
-                <div className="mono" style={{ textAlign: "center", fontWeight: 900, fontSize: 18, color: "#fde68a" }}>
+                <div className="mono" style={{ textAlign: "center", fontWeight: 900, fontSize: 18, color: "#f5dda0" }}>
                   R{duel.round}/9
                 </div>
               )}
@@ -33,24 +34,24 @@ export const BlackWhiteView: React.FC<Props> = ({ duel, playerId, onAction }) =>
                 style={{
                   padding: "10px 12px",
                   borderRadius: 10,
-                  background: isTurn ? "rgba(245, 158, 11, 0.18)" : "rgba(15, 23, 42, 0.55)",
-                  border: `2px solid ${isTurn ? "#f59e0b" : "rgba(148, 163, 184, 0.28)"}`,
+                  background: isTurn ? "rgba(224, 166, 60, 0.18)" : "rgba(35, 36, 30, 0.55)",
+                  border: `2px solid ${isTurn ? "#e0a63c" : "rgba(181, 169, 140, 0.28)"}`,
                   textAlign: "center",
                 }}
               >
                 <div style={{ fontSize: 13, fontWeight: 900, marginBottom: 4 }}>
-                  {isLead && <span style={{ color: "#fcd34d", marginRight: 4 }}>★선공</span>}
+                  {isLead && <span style={{ color: "#f2d184", marginRight: 4 }}>★선공</span>}
                   {p.name}
-                  {myIndex === idx && <span style={{ fontSize: 11, color: "#94a3b8" }}> (나)</span>}
+                  {myIndex === idx && <span style={{ fontSize: 11, color: "#b5a98c" }}> (나)</span>}
                 </div>
                 <div className="mono" style={{ fontSize: 28, fontWeight: 900, color: "#fffbeb", lineHeight: 1.1 }}>
                   {duel.scores[idx]}
                 </div>
                 <div style={{ display: "flex", justifyContent: "center", gap: 8, marginTop: 6, fontSize: 11.5 }}>
-                  <span style={{ padding: "1px 7px", borderRadius: 4, background: "#111827", border: "1px solid #64748b", color: "#e2e8f0" }}>
+                  <span style={{ padding: "1px 7px", borderRadius: 4, background: "#111827", border: "1px solid #857a63", color: "#eae0c8" }}>
                     흑 {blk}
                   </span>
-                  <span style={{ padding: "1px 7px", borderRadius: 4, background: "#f8fafc", color: "#0f172a", fontWeight: 800 }}>
+                  <span style={{ padding: "1px 7px", borderRadius: 4, background: "#fbf4e1", color: "#1d1912", fontWeight: 800 }}>
                     백 {wht}
                   </span>
                 </div>
@@ -63,8 +64,8 @@ export const BlackWhiteView: React.FC<Props> = ({ duel, playerId, onAction }) =>
                       borderRadius: 6,
                       fontSize: 12,
                       fontWeight: 900,
-                      background: submitted === "black" ? "#09090b" : "#fafaf9",
-                      color: submitted === "black" ? "#fde68a" : "#18181b",
+                      background: submitted === "black" ? "#09090b" : "#fbf4e1",
+                      color: submitted === "black" ? "#f5dda0" : "#18181b",
                       border: "1.5px solid #d4a03c",
                     }}
                   >
@@ -83,20 +84,20 @@ export const BlackWhiteView: React.FC<Props> = ({ duel, playerId, onAction }) =>
           textAlign: "center",
           padding: "8px 12px",
           borderRadius: 8,
-          background: "rgba(30, 41, 59, 0.72)",
+          background: "rgba(35, 36, 30, 0.72)",
           border: "1px solid rgba(212, 160, 60, 0.35)",
           fontSize: 13.5,
           fontWeight: 700,
           color: "#fef3c7",
         }}
       >
-        {duel.lastMessage}
+        {withIcons(duel.lastMessage)}
       </div>
 
       {/* My 0..8 Tile Hand */}
       {myIndex !== -1 && duel.winnerIndex === null && (
         <div>
-          <div style={{ fontSize: 12, fontWeight: 800, color: "#cbd5e1", marginBottom: 8, textAlign: "center" }}>
+          <div style={{ fontSize: 12, fontWeight: 800, color: "#d8ccb0", marginBottom: 8, textAlign: "center" }}>
             {isMyTurn
               ? "낼 타일을 선택하세요 (짝수=흑, 홀수=백)"
               : duel.myCurrentPick !== null
@@ -120,9 +121,9 @@ export const BlackWhiteView: React.FC<Props> = ({ duel, playerId, onAction }) =>
                     height: 74,
                     borderRadius: 9,
                     border: isPicked
-                      ? "3px solid #f59e0b"
+                      ? "3px solid #e0a63c"
                       : isBlack
-                        ? "2px solid #94a3b8"
+                        ? "2px solid #b5a98c"
                         : "2px solid #334155",
                     background: isBlack
                       ? "linear-gradient(180deg, #27272a, #09090b)"
@@ -151,15 +152,15 @@ export const BlackWhiteView: React.FC<Props> = ({ duel, playerId, onAction }) =>
           style={{
             padding: "10px 12px",
             borderRadius: 10,
-            background: "rgba(88, 28, 135, 0.22)",
-            border: "1.5px solid rgba(192, 132, 252, 0.45)",
+            background: "rgba(90, 58, 92, 0.22)",
+            border: "1.5px solid rgba(183, 154, 200, 0.45)",
             display: "flex",
             flexDirection: "column",
             gap: 8,
           }}
         >
           <div style={{ fontSize: 11.5, fontWeight: 900, color: "#e9d5ff", textAlign: "center" }}>
-            📺 방송 관전 시점 (양측 패 실시간 공개 · 대전자와 채팅/음성 격리 중)
+            <GameIcon e="📺" />방송 관전 시점 (양측 패 실시간 공개 · 출전자와 채팅/음성 격리 중)
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
             {[0, 1].map((idx) => {
@@ -172,14 +173,14 @@ export const BlackWhiteView: React.FC<Props> = ({ duel, playerId, onAction }) =>
                   style={{
                     padding: "7px 9px",
                     borderRadius: 8,
-                    background: "rgba(15, 23, 42, 0.65)",
-                    border: "1px solid rgba(192, 132, 252, 0.25)",
+                    background: "rgba(35, 36, 30, 0.65)",
+                    border: "1px solid rgba(183, 154, 200, 0.25)",
                   }}
                 >
                   <div style={{ fontSize: 11.5, fontWeight: 800, color: "#f3e8ff", marginBottom: 5 }}>
                     {p.name}
                     {curPick !== null && (
-                      <span style={{ marginLeft: 6, color: "#fde68a" }}>· 이번 패 [{curPick}]</span>
+                      <span style={{ marginLeft: 6, color: "#f5dda0" }}>· 이번 패 [{curPick}]</span>
                     )}
                   </div>
                   <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
@@ -200,9 +201,9 @@ export const BlackWhiteView: React.FC<Props> = ({ duel, playerId, onAction }) =>
                             justifyContent: "center",
                             fontSize: 13,
                             fontWeight: 900,
-                            background: isBlack ? "#09090b" : "#fafaf9",
+                            background: isBlack ? "#09090b" : "#fbf4e1",
                             color: isBlack ? "#fef3c7" : "#18181b",
-                            border: picked ? "2px solid #f59e0b" : "1px solid #64748b",
+                            border: picked ? "2px solid #e0a63c" : "1px solid #857a63",
                             opacity: has ? 1 : 0.16,
                           }}
                         >
@@ -227,7 +228,7 @@ export const BlackWhiteView: React.FC<Props> = ({ duel, playerId, onAction }) =>
             justifyContent: "center",
             flexWrap: "wrap",
             paddingTop: 6,
-            borderTop: "1px dashed rgba(148, 163, 184, 0.25)",
+            borderTop: "1px dashed rgba(181, 169, 140, 0.25)",
           }}
         >
           {duel.history.map((h) => (
@@ -236,14 +237,14 @@ export const BlackWhiteView: React.FC<Props> = ({ duel, playerId, onAction }) =>
               style={{
                 padding: "5px 8px",
                 borderRadius: 7,
-                background: "rgba(15, 23, 42, 0.72)",
-                border: "1px solid rgba(148, 163, 184, 0.25)",
+                background: "rgba(35, 36, 30, 0.72)",
+                border: "1px solid rgba(181, 169, 140, 0.25)",
                 fontSize: 11.5,
                 textAlign: "center",
                 minWidth: 66,
               }}
             >
-              <div className="mono" style={{ fontSize: 10, color: "#94a3b8", marginBottom: 3 }}>
+              <div className="mono" style={{ fontSize: 10, color: "#b5a98c", marginBottom: 3 }}>
                 R{h.round}
               </div>
               <div style={{ display: "flex", justifyContent: "center", gap: 4, marginBottom: 3 }}>
@@ -259,16 +260,16 @@ export const BlackWhiteView: React.FC<Props> = ({ duel, playerId, onAction }) =>
                       alignItems: "center",
                       justifyContent: "center",
                       fontWeight: 900,
-                      background: sh === "black" ? "#09090b" : "#fafaf9",
+                      background: sh === "black" ? "#09090b" : "#fbf4e1",
                       color: sh === "black" ? "#fef3c7" : "#18181b",
-                      border: h.winnerIndex === i ? "2px solid #22c55e" : "1px solid #64748b",
+                      border: h.winnerIndex === i ? "2px solid #6fa257" : "1px solid #857a63",
                     }}
                   >
                     {h.numbers ? h.numbers[i] : sh === "black" ? "흑" : "백"}
                   </span>
                 ))}
               </div>
-              <div style={{ fontSize: 10, fontWeight: 800, color: h.winnerIndex === "draw" ? "#94a3b8" : "#6ee7b7" }}>
+              <div style={{ fontSize: 10, fontWeight: 800, color: h.winnerIndex === "draw" ? "#b5a98c" : "#b0d49b" }}>
                 {h.winnerIndex === "draw" ? "무승부" : duel.players[h.winnerIndex].name.slice(0, 4)}
               </div>
             </div>

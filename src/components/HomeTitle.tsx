@@ -1,3 +1,4 @@
+import { withIcons } from "./GameIcon";
 import React, { useEffect, useState } from "react";
 import { BookOpen, Power, Settings, X } from "lucide-react";
 import { ALL_DUEL_GAMES, DUEL_GAME_METAS } from "../../shared/duel";
@@ -163,7 +164,7 @@ export const HomeTitle: React.FC<Props> = ({
               whiteSpace: "nowrap",
             }}
           >
-            {t.nicknameRequired}
+            {withIcons(t.nicknameRequired)}
           </div>
         )}
         <PortraitPicker portrait={portrait} onPortrait={onPortrait} />
@@ -207,7 +208,7 @@ export const HomeTitle: React.FC<Props> = ({
           >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1.5px solid #c4aa82", paddingBottom: 10 }}>
               <h2 className="serif-title" style={{ margin: 0, fontSize: 22, fontWeight: 900 }}>
-                {modal === "guide" ? t.guideModalTitle : t.settingsModalTitle}
+                {withIcons(modal === "guide" ? t.guideModalTitle : t.settingsModalTitle)}
               </h2>
               <button type="button" className="btn btn-ghost" onClick={() => setModal(null)} aria-label={t.closeEsc} style={{ padding: "5px 10px" }}>
                 <X size={16} /> {t.closeEsc}
@@ -218,7 +219,7 @@ export const HomeTitle: React.FC<Props> = ({
               <>
                 <div>
                   <h3 style={{ margin: "0 0 8px", fontSize: 15, fontWeight: 900, color: "#7c2d12" }}>
-                    {t.duelSectionTitle}
+                    {withIcons(t.duelSectionTitle)}
                   </h3>
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 8 }}>
                     {ALL_DUEL_GAMES.map((g) => {
@@ -234,7 +235,7 @@ export const HomeTitle: React.FC<Props> = ({
                 </div>
                 <div>
                   <h3 style={{ margin: "0 0 8px", fontSize: 15, fontWeight: 900, color: "#1e5642" }}>
-                    {t.puzzleSectionTitle}
+                    {withIcons(t.puzzleSectionTitle)}
                   </h3>
                   <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                     {ALL_CATEGORIES.map((cat) => (
@@ -258,7 +259,7 @@ export const HomeTitle: React.FC<Props> = ({
             ) : (
               <>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "10px 12px", borderRadius: 8, background: "#f5e8cc", border: "1px solid #bfa680" }}>
-                  <strong style={{ fontSize: 14 }}>{t.languageLabel}</strong>
+                  <strong style={{ fontSize: 14 }}>{withIcons(t.languageLabel)}</strong>
                   <div style={{ display: "flex", gap: 6 }}>
                     {(["ko", "en", "ja"] as Locale[]).map((loc) => (
                       <button
@@ -284,7 +285,7 @@ export const HomeTitle: React.FC<Props> = ({
                 </div>
 
                 <div style={{ display: "flex", flexDirection: "column", gap: 10, padding: "10px 12px", borderRadius: 8, background: "#f5e8cc", border: "1px solid #bfa680" }}>
-                  <strong style={{ fontSize: 14 }}>{t.audioVolume}</strong>
+                  <strong style={{ fontSize: 14 }}>{withIcons(t.audioVolume)}</strong>
                   <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, fontSize: 13, fontWeight: 700 }}>
                     <span>{t.bgm}</span>
                     <input
@@ -325,10 +326,10 @@ export const HomeTitle: React.FC<Props> = ({
                 </div>
 
                 <div style={{ display: "flex", flexDirection: "column", gap: 6, padding: "10px 12px", borderRadius: 8, background: "#fff9ec", border: "1px solid #d4bf98" }}>
-                  <strong style={{ fontSize: 14, marginBottom: 2 }}>{t.shortcutsTitle}</strong>
+                  <strong style={{ fontSize: 14, marginBottom: 2 }}>{withIcons(t.shortcutsTitle)}</strong>
                   {t.shortcuts.map(([key, desc]) => (
                     <div key={key} style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 12.5 }}>
-                      <kbd style={{ minWidth: 66, textAlign: "center", padding: "2px 6px", borderRadius: 4, background: "#332215", color: "#fde68a", fontWeight: 900, fontSize: 11.5 }}>
+                      <kbd style={{ minWidth: 66, textAlign: "center", padding: "2px 6px", borderRadius: 4, background: "#332215", color: "#f5dda0", fontWeight: 900, fontSize: 11.5 }}>
                         {key}
                       </kbd>
                       <span style={{ color: "#3d2d22", fontWeight: 600 }}>{desc}</span>

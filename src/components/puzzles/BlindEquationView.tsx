@@ -10,10 +10,10 @@ interface Props {
 }
 
 const TOKEN_COLORS: Record<string, string> = {
-  "★": "#fbbf24",
-  "●": "#38bdf8",
-  "▲": "#f43f5e",
-  "?": "#a78bfa",
+  "★": "#ecc063",
+  "●": "#7fb3c8",
+  "▲": "#d8573f",
+  "?": "#b79ac8",
 };
 
 export const BlindEquationView: React.FC<Props> = ({ data, puzzleId, disabled, onSubmit }) => {
@@ -64,11 +64,11 @@ export const BlindEquationView: React.FC<Props> = ({ data, puzzleId, disabled, o
                       ? {
                           padding: "2px 10px",
                           borderRadius: 8,
-                          background: "rgba(167, 139, 250, 0.2)",
-                          border: "1.5px dashed #a78bfa",
-                          color: "#c4b5fd",
+                          background: "rgba(183, 154, 200, 0.2)",
+                          border: "1.5px dashed #b79ac8",
+                          color: "#d0bbdc",
                         }
-                      : { color: color ?? (tok === "=" ? "#94a3b8" : "#f8fafc") }
+                      : { color: color ?? (tok === "=" ? "#b5a98c" : "#fbf4e1") }
                   }
                 >
                   {tok}
@@ -84,11 +84,11 @@ export const BlindEquationView: React.FC<Props> = ({ data, puzzleId, disabled, o
         style={{
           padding: "10px 26px",
           borderRadius: 14,
-          background: "rgba(245, 158, 11, 0.14)",
-          border: "2px solid rgba(245, 158, 11, 0.55)",
+          background: "rgba(224, 166, 60, 0.14)",
+          border: "2px solid rgba(224, 166, 60, 0.55)",
           fontSize: 24,
           fontWeight: 900,
-          color: "#fcd34d",
+          color: "#f2d184",
         }}
       >
         {data.questionLabel}

@@ -1,3 +1,4 @@
+import { GameIcon } from "../GameIcon";
 import { PuzzleActions } from "../PuzzleActions";
 import React, { useEffect, useMemo, useState } from "react";
 import { RotateCcw, Sparkles } from "lucide-react";
@@ -12,9 +13,9 @@ interface Props {
   onSubmit: (submission: PuzzleSubmission) => void;
 }
 
-const SHAPE_COLORS = ["#0ea5e9", "#f59e0b", "#f43f5e"];
-const BG_COLORS = ["#0f172a", "#64748b", "#f8fafc"];
-const BG_TEXT = ["#cbd5e1", "#ffffff", "#0f172a"];
+const SHAPE_COLORS = ["#3f8fb5", "#e0a63c", "#d8573f"];
+const BG_COLORS = ["#1d1912", "#8b8984", "#fbf4e1"];
+const BG_TEXT = ["#d8ccb0", "#ffffff", "#1d1912"];
 
 const CardShapeSvg: React.FC<{ card: GyulHapCard }> = ({ card }) => {
   const fill = SHAPE_COLORS[card.color];
@@ -66,7 +67,7 @@ export const GyulHapView: React.FC<Props> = ({
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center", alignItems: "center" }}>
           {allHaps.length === 0 ? (
             <span className="studio-pill emerald" style={{ fontSize: 15, padding: "7px 18px" }}>
-              🔔 정답: 결! (유효한 합이 0개입니다!)
+              <GameIcon e="🔔" />정답: 결! (유효한 합이 0개입니다!)
             </span>
           ) : (
             <>
@@ -102,7 +103,7 @@ export const GyulHapView: React.FC<Props> = ({
           padding: 12,
           borderRadius: 16,
           background: "rgba(29, 25, 19, 0.72)",
-          border: isReveal ? "1.5px solid rgba(52, 211, 153, 0.5)" : "1px solid var(--border)",
+          border: isReveal ? "1.5px solid rgba(141, 187, 116, 0.5)" : "1px solid var(--border)",
         }}
       >
         {data.cards.map((card) => {
@@ -118,8 +119,8 @@ export const GyulHapView: React.FC<Props> = ({
                 aspectRatio: "1",
                 borderRadius: 14,
                 background: BG_COLORS[card.bg],
-                border: isSel ? "3.5px solid #22c55e" : "2px solid rgba(190, 173, 134, 0.35)",
-                boxShadow: isSel ? "0 0 22px rgba(34, 197, 94, 0.75)" : "none",
+                border: isSel ? "3.5px solid #6fa257" : "2px solid rgba(190, 173, 134, 0.35)",
+                boxShadow: isSel ? "0 0 22px rgba(111, 162, 87, 0.75)" : "none",
                 transform: isSel ? "scale(1.05)" : "scale(1)",
                 opacity: isReveal && allHaps.length > 0 && !isSel ? 0.32 : 1,
                 cursor: disabled || isReveal ? "default" : "pointer",
@@ -166,7 +167,7 @@ export const GyulHapView: React.FC<Props> = ({
               disabled={disabled}
               onClick={() => onSubmit({ gyul: true })}
             >
-              🔔 결! (합 없음)
+              <GameIcon e="🔔" />결! (합 없음)
             </button>
             <button type="button" className="btn btn-ghost" disabled={disabled} onClick={() => setSelected([])}>
               <RotateCcw size={15} /> 선택 초기화

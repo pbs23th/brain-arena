@@ -63,13 +63,14 @@ Poki는 웹 독점 계약을 선호한다(기본 5년, 다른 웹 포털 게시 
 | :---: | :--- | :--- |
 | 0 | `fix/puzzle-engine-blockers` | 완료 |
 | 1 | `portal/web-build` | 완료 |
-| 2 | `portal/i18n-en` | 영어화와 타이틀 이미지 |
-| 3 | `portal/small-screen` | 640×360까지 퍼즐 18종과 대결 4종 |
-| 4 | `portal/crazygames` | SDK 연동 후 제출 |
-| 5 | `portal/poki` | 계약 조건 확인 후 |
-| 6 | `roblox/core-luau` 이후 | 로블록스 검토서 순서대로 |
+| 2 | `portal/ui-polish` | 완료: 배경, 글꼴, 아이콘, 색, 용어 통일 |
+| 3 | `portal/i18n-en` | 영어화와 타이틀 이미지 |
+| 4 | `portal/small-screen` | 640×360까지 퍼즐 18종과 대결 4종 |
+| 5 | `portal/crazygames` | SDK 연동 후 제출 |
+| 6 | `portal/poki` | 계약 조건 확인 후 |
+| 7 | `roblox/core-luau` 이후 | 로블록스 검토서 순서대로 |
 
-2번에서 엔진 문장을 메시지 키로 분리하면 로블록스 이식에도 그대로 쓴다.
+3번에서 엔진 문장을 메시지 키로 분리하면 로블록스 이식에도 그대로 쓴다.
 
 ## 5. 출처
 

@@ -13,7 +13,7 @@
   margin:0; color:#ffe5ab; text-align:center; border-radius:5px;
   background:linear-gradient(#694126,#392114); border:1px solid #452913;
   box-shadow:inset 0 0 0 1px var(--gold),0 2px 2px #492a1766;
-  font:bold 16px Georgia,"Malgun Gothic",serif; font-variant-numeric:tabular-nums;
+  font:bold 16px var(--font-ui); font-variant-numeric:tabular-nums;
 }
 .mp-heading h2 { padding:5px; font-size:clamp(17px,6cqw,21px); border:3px double #d1a660; outline:1px solid #472917; }
 .mp-heading small { display:block; margin-top:5px; font-size:12px; font-weight:700; }
@@ -40,7 +40,7 @@
 .mp-teams,.mp-duel { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .mp-teams section { min-height:0; display:grid; grid-template-rows:auto; grid-auto-rows:minmax(0,1fr); gap:3px; background:#913e31; border-radius:6px; padding:3px; }
 .mp-teams section[data-team=blue] { background:#294868; }
-.mp-teams h3 { margin:0; padding:3px 0; text-align:center; color:#ffe4a5; font:bold clamp(13px,5cqw,18px) Georgia,serif; border:1px solid #e3b974; border-radius:4px; background:linear-gradient(#ffffff19,#0003); text-shadow:0 1px 2px #24150e; }
+.mp-teams h3 { margin:0; padding:3px 0; text-align:center; color:#ffe4a5; font:bold clamp(13px,5cqw,18px) var(--font-ui); border:1px solid #e3b974; border-radius:4px; background:linear-gradient(#ffffff19,#0003); text-shadow:0 1px 2px #24150e; }
 .mp-teams h3 b { margin-left:4px; font-size:1.2em; }
 .mp-teams .mp-card { grid-template-columns:minmax(0,1fr) 24px minmax(3.1em,36%); grid-template-rows:1fr 1fr; gap:0 3px; padding:2px; }
 .mp-teams img { grid-row:1/3; }

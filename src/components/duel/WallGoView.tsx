@@ -1,3 +1,4 @@
+import { withIcons } from "../GameIcon";
 import React, { useEffect, useMemo, useState } from "react";
 import {
   getReachableWallGoCells,
@@ -41,7 +42,7 @@ export const WallGoView: React.FC<Props> = ({ duel, playerId, onAction }) => {
       : [];
 
   const boardPx = duel.size * CELL + PAD * 2;
-  const pColors: [string, string] = ["#f59e0b", "#38bdf8"];
+  const pColors: [string, string] = ["#e0a63c", "#7fb3c8"];
 
   const handleCellClick = (r: number, c: number) => {
     if (!isMyTurn) return;
@@ -74,8 +75,8 @@ export const WallGoView: React.FC<Props> = ({ duel, playerId, onAction }) => {
               gap: 8,
               padding: "5px 12px",
               borderRadius: 8,
-              background: duel.turnIndex === idx && duel.winnerIndex === null ? "rgba(245,158,11,0.2)" : "rgba(15,23,42,0.55)",
-              border: `2px solid ${duel.turnIndex === idx && duel.winnerIndex === null ? pColors[idx] : "rgba(148,163,184,0.28)"}`,
+              background: duel.turnIndex === idx && duel.winnerIndex === null ? "rgba(224, 166, 60,0.2)" : "rgba(35, 36, 30,0.55)",
+              border: `2px solid ${duel.turnIndex === idx && duel.winnerIndex === null ? pColors[idx] : "rgba(181, 169, 140,0.28)"}`,
               fontSize: 13,
               fontWeight: 800,
             }}
@@ -83,7 +84,7 @@ export const WallGoView: React.FC<Props> = ({ duel, playerId, onAction }) => {
             <span style={{ width: 12, height: 12, borderRadius: "50%", background: pColors[idx], border: "1.5px solid #fff" }} />
             <span>{duel.players[idx].name}</span>
             {duel.scores[idx] > 0 && (
-              <span className="mono" style={{ color: "#fde68a" }}>
+              <span className="mono" style={{ color: "#f5dda0" }}>
                 {duel.scores[idx]}칸
               </span>
             )}
@@ -92,7 +93,7 @@ export const WallGoView: React.FC<Props> = ({ duel, playerId, onAction }) => {
       </div>
 
       <div style={{ fontSize: 13, fontWeight: 700, color: "#fef3c7", textAlign: "center" }}>
-        {duel.lastMessage}
+        {withIcons(duel.lastMessage)}
         {isMyTurn && duel.subPhase === "move" && !selectedPieceId && " (먼저 내 말을 클릭하세요)"}
       </div>
 
@@ -124,11 +125,11 @@ export const WallGoView: React.FC<Props> = ({ duel, playerId, onAction }) => {
             const territory = duel.territoryMap?.[r]?.[c] ?? -1;
             const fill =
               territory === 0
-                ? "rgba(245, 158, 11, 0.34)"
+                ? "rgba(224, 166, 60, 0.34)"
                 : territory === 1
-                  ? "rgba(56, 189, 248, 0.34)"
+                  ? "rgba(127, 179, 200, 0.34)"
                   : isReach
-                    ? "rgba(52, 211, 153, 0.28)"
+                    ? "rgba(141, 187, 116, 0.28)"
                     : (r + c) % 2 === 0
                       ? "#1f352d"
                       : "#192c25";
@@ -163,7 +164,7 @@ export const WallGoView: React.FC<Props> = ({ duel, playerId, onAction }) => {
                     cx={x + CELL / 2}
                     cy={y + CELL / 2}
                     r={6}
-                    fill="#34d399"
+                    fill="#8dbb74"
                     opacity={0.85}
                   />
                 )}
@@ -231,7 +232,7 @@ export const WallGoView: React.FC<Props> = ({ duel, playerId, onAction }) => {
                 <line {...coords} stroke="transparent" strokeWidth={18} />
                 <line
                   {...coords}
-                  stroke="#fb7185"
+                  stroke="#eba390"
                   strokeWidth={6}
                   strokeDasharray="6 4"
                   strokeLinecap="round"
@@ -252,7 +253,7 @@ export const WallGoView: React.FC<Props> = ({ duel, playerId, onAction }) => {
               style={{ cursor: isMyTurn && duel.subPhase === "move" && p.owner === myIndex ? "pointer" : "default" }}
             >
               {isSel && (
-                <circle cx={cx} cy={cy} r={19} fill="none" stroke="#fde047" strokeWidth={3} />
+                <circle cx={cx} cy={cy} r={19} fill="none" stroke="#f3d56b" strokeWidth={3} />
               )}
               <circle
                 cx={cx}

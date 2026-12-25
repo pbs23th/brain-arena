@@ -6,15 +6,21 @@
   min-height: 0;
   display: grid;
   place-items: center;
-  overflow: hidden;
-  background: #291b10;
+  overflow: clip;
+  background: var(--desk-edge);
 }
 .title-folio {
   position: relative;
   width: min(100vw, 177.6833dvh);
   aspect-ratio: 1672 / 941;
   container-type: inline-size;
-  background: url("/title-art/title-desk.jpg") center / 100% 100% no-repeat;
+  isolation: isolate;
+}
+/* The painting carries a 400px margin on every side of its 1672x941 frame */
+.title-folio::before {
+  content:""; position:absolute; z-index:-1; pointer-events:none;
+  inset:calc(-100% * 400 / 941) calc(-100% * 400 / 1672);
+  background:url("/title-art/title-desk.jpg") center/100% 100% no-repeat;
 }
 .title-key, .title-signature {
   position: absolute;
@@ -55,7 +61,7 @@
   padding: 0 0 0 1.1cqw;
   background: transparent;
   color: #28190d;
-  font: bold 1.75cqw "Malgun Gothic", sans-serif;
+  font: bold 1.75cqw var(--font-ui);
 }
 @media (max-aspect-ratio: 1/1) {
   .title-folio { width: min(170vw, 177.6833dvh); }

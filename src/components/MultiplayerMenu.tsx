@@ -1,3 +1,4 @@
+import { GameIcon, withIcons } from "./GameIcon";
 import { apiUrl } from "../platform/env";
 import React, { useEffect, useState } from "react";
 import type { MatchFormat } from "../../shared/protocol";
@@ -144,7 +145,7 @@ export const MultiplayerMenu: React.FC<Props> = ({
             <input value={playerName} onChange={e => setPlayerName(e.target.value)} maxLength={16} placeholder="이름 입력" />
           </label>
         <PortraitPicker portrait={portrait} onPortrait={onPortrait} />
-          <div className="register-formats" role="group" aria-label="방 대전 방식 선택">
+          <div className="register-formats" role="group" aria-label="방 대결 방식 선택">
             {FORMAT_OPTIONS.map((opt) => (
               <button
                 key={opt.value}
@@ -170,7 +171,7 @@ export const MultiplayerMenu: React.FC<Props> = ({
           >
             {(
               [
-                ["private", "🔒 비공개 (초대코드)"],
+                ["private", "🔒 비공개 (초대 코드)"],
                 ["public", "🌐 공개 (방 목록 노출)"],
               ] as const
             ).map(([vis, label]) => (
@@ -180,18 +181,10 @@ export const MultiplayerMenu: React.FC<Props> = ({
                 disabled={busy}
                 aria-pressed={visibility === vis}
                 onClick={() => setVisibility(vis)}
-                style={{
-                  flex: 1,
-                  padding: "4px 6px",
-                  borderRadius: 4,
-                  fontSize: "clamp(11px, 0.9cqw, 13px)",
-                  fontWeight: 800,
-                  border: `1.5px solid ${visibility === vis ? "#bf9b5c" : "#9e8052"}`,
-                  background: visibility === vis ? "#354437" : "#fff6de77",
-                  color: visibility === vis ? "#fff1cd" : "#352517",
-                }}
+                className="register-minor"
+                style={{ flex: 1, paddingInline: 4 }}
               >
-                {label}
+                {withIcons(label)}
               </button>
             ))}
           </div>
@@ -217,7 +210,7 @@ export const MultiplayerMenu: React.FC<Props> = ({
               }}
             >
               <span style={{ fontSize: 12.5, fontWeight: 900, color: "#78350f" }}>
-                🔗 초대/이전 방 [{initialRoomCode}]
+                <GameIcon e="🔗" />초대/이전 방 [{initialRoomCode}]
               </span>
               <button
                 type="button"
@@ -262,18 +255,10 @@ export const MultiplayerMenu: React.FC<Props> = ({
                       type="button"
                       disabled={busy}
                       onClick={() => void handleCreateRoom()}
-                      style={{
-                        padding: "5px 12px",
-                        borderRadius: 5,
-                        border: "1.5px solid #8a6436",
-                        background: "#efe1be",
-                        color: "#2b1d14",
-                        fontSize: 12,
-                        fontWeight: 800,
-                        cursor: "pointer",
-                      }}
+                      className="register-minor"
+                      style={{ width: "auto", marginInline: "auto" }}
                     >
-                      + 지금 바로 새 방 만들기
+                      새 방 만들기
                     </button>
                   )}
                 </div>

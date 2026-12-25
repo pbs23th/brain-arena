@@ -1,3 +1,4 @@
+import { GameIcon } from "../GameIcon";
 import { PuzzleActions } from "../PuzzleActions";
 import React, { useEffect, useState } from "react";
 import { Eye, RotateCcw } from "lucide-react";
@@ -147,14 +148,14 @@ export const MatchstickView: React.FC<Props> = ({
               y1={y1}
               x2={x2}
               y2={y2}
-              stroke={isNewlyAddedInReveal ? "#34d399" : isPicked ? "#38bdf8" : "#f59e0b"}
+              stroke={isNewlyAddedInReveal ? "#8dbb74" : isPicked ? "#7fb3c8" : "#e0a63c"}
               strokeWidth={isNewlyAddedInReveal ? 9 : 8}
               strokeLinecap="round"
               style={{
                 filter: isNewlyAddedInReveal
-                  ? "drop-shadow(0 0 10px #34d399)"
+                  ? "drop-shadow(0 0 10px #8dbb74)"
                   : isPicked
-                    ? "drop-shadow(0 0 8px #38bdf8)"
+                    ? "drop-shadow(0 0 8px #7fb3c8)"
                     : "drop-shadow(0 2px 4px rgba(0,0,0,0.6))",
               }}
             />
@@ -162,7 +163,7 @@ export const MatchstickView: React.FC<Props> = ({
               cx={isHoriz ? x2 - 2 : x1}
               cy={isHoriz ? y1 : y1 + 2}
               r={5.2}
-              fill={isNewlyAddedInReveal ? "#a7f3d0" : isPicked ? "#7dd3fc" : "#ef4444"}
+              fill={isNewlyAddedInReveal ? "#cbe3bb" : isPicked ? "#a9cfdd" : "#cf4a35"}
             />
           </>
         ) : isRemovedGhostInReveal ? (
@@ -171,7 +172,7 @@ export const MatchstickView: React.FC<Props> = ({
             y1={y1}
             x2={x2}
             y2={y2}
-            stroke="#fb7185"
+            stroke="#eba390"
             strokeWidth={6}
             strokeDasharray="6 5"
             strokeLinecap="round"
@@ -183,7 +184,7 @@ export const MatchstickView: React.FC<Props> = ({
             y1={y1}
             x2={x2}
             y2={y2}
-            stroke={canPlaceHere ? "rgba(56, 189, 248, 0.65)" : "rgba(190, 173, 134, 0.17)"}
+            stroke={canPlaceHere ? "rgba(127, 179, 200, 0.65)" : "rgba(190, 173, 134, 0.17)"}
             strokeWidth={canPlaceHere ? 6 : 4}
             strokeDasharray={canPlaceHere ? "5 4" : "3 5"}
             strokeLinecap="round"
@@ -224,12 +225,12 @@ export const MatchstickView: React.FC<Props> = ({
       ) : (
         <>
           <div className="studio-pill amber" style={{ fontSize: 13.5, padding: "6px 14px" }}>
-            🎯 {badgeText}
+            <GameIcon e="🎯" />{badgeText}
           </div>
           <div
             style={{
               fontSize: 13,
-              color: picked ? "#7dd3fc" : "var(--muted)",
+              color: picked ? "#a9cfdd" : "var(--muted)",
               fontWeight: 600,
               textAlign: "center",
             }}
@@ -249,7 +250,7 @@ export const MatchstickView: React.FC<Props> = ({
           padding: "18px 10px 14px",
           borderRadius: 16,
           background: "rgba(29, 25, 19, 0.65)",
-          border: isReveal ? "1.5px solid rgba(52, 211, 153, 0.5)" : "1px solid var(--border)",
+          border: isReveal ? "1.5px solid rgba(141, 187, 116, 0.5)" : "1px solid var(--border)",
           width: "100%",
         }}
       >
@@ -274,8 +275,8 @@ export const MatchstickView: React.FC<Props> = ({
                 if (it.kind === "eq") {
                   return (
                     <g key={`eq_${i}`} transform={`translate(${x}, 0)`}>
-                      <line x1={8} y1={50} x2={40} y2={50} stroke="#cbd5e1" strokeWidth={7} strokeLinecap="round" />
-                      <line x1={8} y1={70} x2={40} y2={70} stroke="#cbd5e1" strokeWidth={7} strokeLinecap="round" />
+                      <line x1={8} y1={50} x2={40} y2={50} stroke="#d8ccb0" strokeWidth={7} strokeLinecap="round" />
+                      <line x1={8} y1={70} x2={40} y2={70} stroke="#d8ccb0" strokeWidth={7} strokeLinecap="round" />
                     </g>
                   );
                 }
@@ -290,8 +291,8 @@ export const MatchstickView: React.FC<Props> = ({
                         width={66}
                         height={116}
                         rx={8}
-                        fill="rgba(56, 189, 248, 0.04)"
-                        stroke="rgba(56, 189, 248, 0.22)"
+                        fill="rgba(127, 179, 200, 0.04)"
+                        stroke="rgba(127, 179, 200, 0.22)"
                         strokeDasharray="4 4"
                       />
                     )}
@@ -303,7 +304,7 @@ export const MatchstickView: React.FC<Props> = ({
                         x={it.w / 2}
                         y={132}
                         textAnchor="middle"
-                        fill="#64748b"
+                        fill="#857a63"
                         fontSize={10}
                         fontWeight={700}
                       >

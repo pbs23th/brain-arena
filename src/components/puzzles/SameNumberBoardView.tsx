@@ -1,3 +1,4 @@
+import { GameIcon } from "../GameIcon";
 import { PuzzleActions } from "../PuzzleActions";
 import React, { useEffect, useState } from "react";
 import { RotateCcw, Undo2 } from "lucide-react";
@@ -61,7 +62,7 @@ export const SameNumberBoardView: React.FC<Props> = ({
       ) : (
         <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", justifyContent: "center" }}>
           <span className="studio-pill amber" style={{ fontSize: 15, padding: "7px 16px" }}>
-            🎯 목표 숫자: {data.target}
+            <GameIcon e="🎯" />목표 숫자: {data.target}
           </span>
           <span className="studio-pill cyan mono">
             수식: {exprDisplay || "숫자 타일부터 선택"} ({selected.length}/{data.pathLength})
@@ -77,7 +78,7 @@ export const SameNumberBoardView: React.FC<Props> = ({
           padding: 14,
           borderRadius: 16,
           background: "rgba(29, 25, 19, 0.72)",
-          border: isReveal ? "1.5px solid rgba(52, 211, 153, 0.5)" : "1px solid var(--border)",
+          border: isReveal ? "1.5px solid rgba(141, 187, 116, 0.5)" : "1px solid var(--border)",
         }}
       >
         {data.cells.map((cell, idx) => {
@@ -100,23 +101,23 @@ export const SameNumberBoardView: React.FC<Props> = ({
                 borderRadius: 13,
                 background:
                   isReveal && isSel
-                    ? "rgba(52, 211, 153, 0.36)"
+                    ? "rgba(141, 187, 116, 0.36)"
                     : isSel
-                      ? "rgba(245, 158, 11, 0.3)"
+                      ? "rgba(224, 166, 60, 0.3)"
                       : isOp
-                        ? "rgba(56, 189, 248, 0.14)"
+                        ? "rgba(127, 179, 200, 0.14)"
                         : "rgba(50, 54, 44, 0.85)",
                 border:
                   isReveal && isSel
-                    ? "2.5px solid #34d399"
+                    ? "2.5px solid #8dbb74"
                     : isSel
-                      ? "2.5px solid #fbbf24"
+                      ? "2.5px solid #ecc063"
                       : nextOk
-                        ? "2px dashed rgba(250, 204, 21, 0.65)"
+                        ? "2px dashed rgba(236, 195, 79, 0.65)"
                         : isOp
-                          ? "1.5px solid rgba(56, 189, 248, 0.35)"
+                          ? "1.5px solid rgba(127, 179, 200, 0.35)"
                           : "1.5px solid rgba(190, 173, 134, 0.25)",
-                color: isReveal && isSel ? "#ffffff" : isSel ? "#fde68a" : isOp ? "#7dd3fc" : "#f8fafc",
+                color: isReveal && isSel ? "#ffffff" : isSel ? "#f5dda0" : isOp ? "#a9cfdd" : "#fbf4e1",
                 fontSize: 24,
                 fontWeight: 900,
                 opacity: isReveal && !isSel ? 0.32 : 1,
@@ -131,7 +132,7 @@ export const SameNumberBoardView: React.FC<Props> = ({
                     top: 3,
                     right: 6,
                     fontSize: 11,
-                    color: isReveal ? "#a7f3d0" : "#fcd34d",
+                    color: isReveal ? "#cbe3bb" : "#f2d184",
                   }}
                 >
                   {order + 1}

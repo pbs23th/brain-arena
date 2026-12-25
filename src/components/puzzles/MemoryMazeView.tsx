@@ -1,3 +1,4 @@
+import { GameIcon } from "../GameIcon";
 import { PuzzleActions } from "../PuzzleActions";
 import React, { useEffect, useState } from "react";
 import { Eye, RotateCcw, Undo2 } from "lucide-react";
@@ -92,11 +93,11 @@ export const MemoryMazeView: React.FC<Props> = ({
         </div>
       ) : isStunned ? (
         <div className="studio-pill rose" style={{ fontSize: 14, padding: "7px 16px" }}>
-          💥 숨겨진 벽에 부딪혔습니다! (잠시 대기...)
+          <GameIcon e="💥" />숨겨진 벽에 부딪혔습니다! (잠시 대기...)
         </div>
       ) : (
         <div className="studio-pill emerald" style={{ fontSize: 13.5 }}>
-          🚀 기억을 떠올려 S → G 까지 안전하게 탈출하세요! (최단 {data.minSteps}보)
+          <GameIcon e="🚀" />기억을 떠올려 S → G 까지 안전하게 탈출하세요! (최단 {data.minSteps}보)
         </div>
       )}
 
@@ -111,9 +112,9 @@ export const MemoryMazeView: React.FC<Props> = ({
           borderRadius: 16,
           background: "rgba(29, 25, 19, 0.72)",
           border: isReveal
-            ? "1.5px solid rgba(52, 211, 153, 0.5)"
+            ? "1.5px solid rgba(141, 187, 116, 0.5)"
             : isStunned
-              ? "2px solid #f43f5e"
+              ? "2px solid #d8573f"
               : "1px solid var(--border)",
         }}
       >
@@ -140,24 +141,24 @@ export const MemoryMazeView: React.FC<Props> = ({
                 aspectRatio: "1", padding: 0,
                 borderRadius: 10,
                 background: showWall
-                  ? "rgba(244, 63, 94, 0.42)"
+                  ? "rgba(216, 87, 63, 0.42)"
                   : isHead
-                    ? "rgba(245, 158, 11, 0.35)"
+                    ? "rgba(224, 166, 60, 0.35)"
                     : inPath
-                      ? "rgba(52, 211, 153, 0.34)"
+                      ? "rgba(141, 187, 116, 0.34)"
                       : isEnd
-                        ? "rgba(245, 158, 11, 0.18)"
+                        ? "rgba(224, 166, 60, 0.18)"
                         : "rgba(50, 54, 44, 0.8)",
                 border: showWall
-                  ? "2px solid #f43f5e"
+                  ? "2px solid #d8573f"
                   : isReveal && inPath
-                    ? "2px solid #34d399"
+                    ? "2px solid #8dbb74"
                     : isHead
-                      ? "2.5px solid #fbbf24"
+                      ? "2.5px solid #ecc063"
                       : isAdj
                         ? "2px dashed rgba(255, 255, 255, 0.5)"
                         : "1.5px solid rgba(190, 173, 134, 0.22)",
-                color: showWall ? "#fda4af" : isStart ? "#34d399" : isEnd ? "#fcd34d" : "#f8fafc",
+                color: showWall ? "#f0b8a8" : isStart ? "#8dbb74" : isEnd ? "#f2d184" : "#fbf4e1",
                 fontWeight: 900,
                 fontSize: 17,
                 cursor: disabled || isReveal || memorizing || isStunned ? "default" : isAdj || inPath ? "pointer" : "default",

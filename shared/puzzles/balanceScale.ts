@@ -12,9 +12,9 @@ export function generateBalanceScalePuzzle(seed: number, difficulty: Difficulty)
   const rng = new SeededRNG(seed);
 
   const items: BalanceScaleData["items"] = [
-    { id: "A", label: "●", color: "#38bdf8", shape: "circle" },
-    { id: "B", label: "▲", color: "#f59e0b", shape: "triangle" },
-    { id: "C", label: "■", color: "#f43f5e", shape: "square" },
+    { id: "A", label: "●", color: "#7fb3c8", shape: "circle" },
+    { id: "B", label: "▲", color: "#e0a63c", shape: "triangle" },
+    { id: "C", label: "■", color: "#d8573f", shape: "square" },
   ];
 
   // Pick distinct integer weights

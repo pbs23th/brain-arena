@@ -131,7 +131,7 @@ const MensaCellSvg: React.FC<{ cell: MensaCell; size?: number; uid: string }> = 
       </defs>
       {positions.map(([cx, cy, s], idx) => renderShape(cx, cy, s, idx))}
       {cell.dotPos !== undefined && (
-        <circle cx={DOT_COORDS[cell.dotPos][0]} cy={DOT_COORDS[cell.dotPos][1]} r={5.5} fill="#fcd34d" />
+        <circle cx={DOT_COORDS[cell.dotPos][0]} cy={DOT_COORDS[cell.dotPos][1]} r={5.5} fill="#f2d184" />
       )}
     </svg>
   );
@@ -145,7 +145,7 @@ export const MensaMatrixView: React.FC<Props> = ({
   onSubmit,
 }) => {
   const isPattern = data.subkind === "pattern_logic";
-  const color = data.patternColor ?? "#38bdf8";
+  const color = data.patternColor ?? "#7fb3c8";
   const correctIdx = typeof revealCanonical === "number" ? revealCanonical : null;
   const isReveal = correctIdx !== null;
 
@@ -196,7 +196,7 @@ export const MensaMatrixView: React.FC<Props> = ({
           padding: 12,
           borderRadius: 16,
           background: "rgba(29, 25, 19, 0.7)",
-          border: isReveal ? "1.5px solid rgba(52, 211, 153, 0.5)" : "1px solid var(--border)",
+          border: isReveal ? "1.5px solid rgba(141, 187, 116, 0.5)" : "1px solid var(--border)",
         }}
       >
         {isPattern
@@ -240,20 +240,20 @@ export const MensaMatrixView: React.FC<Props> = ({
           style={{
             aspectRatio: "1",
             borderRadius: 12,
-            background: isReveal ? "rgba(52, 211, 153, 0.2)" : "rgba(245, 158, 11, 0.14)",
-            border: isReveal ? "2.5px solid #34d399" : "2px dashed rgba(245, 158, 11, 0.65)",
-            boxShadow: isReveal ? "0 0 18px rgba(52, 211, 153, 0.45)" : "none",
+            background: isReveal ? "rgba(141, 187, 116, 0.2)" : "rgba(224, 166, 60, 0.14)",
+            border: isReveal ? "2.5px solid #8dbb74" : "2px dashed rgba(224, 166, 60, 0.65)",
+            boxShadow: isReveal ? "0 0 18px rgba(141, 187, 116, 0.45)" : "none",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
             fontSize: 34,
             fontWeight: 900,
-            color: "#fcd34d",
+            color: "#f2d184",
             padding: 4,
           }}
         >
           {solvedPatternMask !== null ? (
-            <Pattern3x3Svg mask={solvedPatternMask} color="#34d399" size={76} />
+            <Pattern3x3Svg mask={solvedPatternMask} color="#8dbb74" size={76} />
           ) : solvedCell ? (
             <MensaCellSvg cell={solvedCell} size={78} uid={`${puzzleId}_sol`} />
           ) : (
@@ -288,15 +288,15 @@ export const MensaMatrixView: React.FC<Props> = ({
                     alignItems: "center",
                     gap: 4,
                     padding: "8px 6px",
-                    borderColor: isWinner ? "#34d399" : undefined,
-                    background: isWinner ? "rgba(52, 211, 153, 0.22)" : undefined,
+                    borderColor: isWinner ? "#8dbb74" : undefined,
+                    background: isWinner ? "rgba(141, 187, 116, 0.22)" : undefined,
                     opacity: isReveal && !isWinner ? 0.35 : 1,
                   }}
                 >
-                  <span style={{ fontSize: 11, color: isWinner ? "#6ee7b7" : "var(--muted)" }}>
+                  <span style={{ fontSize: 11, color: isWinner ? "#b0d49b" : "var(--muted)" }}>
                     {idx + 1}번 {isWinner ? "✓" : ""}
                   </span>
-                  <Pattern3x3Svg mask={mask} color={isWinner ? "#34d399" : color} size={64} />
+                  <Pattern3x3Svg mask={mask} color={isWinner ? "#8dbb74" : color} size={64} />
                 </button>
               );
             })
@@ -315,12 +315,12 @@ export const MensaMatrixView: React.FC<Props> = ({
                     alignItems: "center",
                     gap: 4,
                     padding: "8px 6px",
-                    borderColor: isWinner ? "#34d399" : undefined,
-                    background: isWinner ? "rgba(52, 211, 153, 0.22)" : undefined,
+                    borderColor: isWinner ? "#8dbb74" : undefined,
+                    background: isWinner ? "rgba(141, 187, 116, 0.22)" : undefined,
                     opacity: isReveal && !isWinner ? 0.35 : 1,
                   }}
                 >
-                  <span style={{ fontSize: 11, color: isWinner ? "#6ee7b7" : "var(--muted)" }}>
+                  <span style={{ fontSize: 11, color: isWinner ? "#b0d49b" : "var(--muted)" }}>
                     {idx + 1}번 {isWinner ? "✓" : ""}
                   </span>
                   <MensaCellSvg cell={opt} size={66} uid={`${puzzleId}_o_${idx}`} />

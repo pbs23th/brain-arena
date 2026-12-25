@@ -1,3 +1,4 @@
+import { withIcons } from "./GameIcon";
 import { assetUrl } from "../platform/env";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, Bot } from "lucide-react";
@@ -39,8 +40,8 @@ function buildLocalDuel(
   playerName: string,
   humanFirst: boolean
 ): DuelServerState {
-  const humanRef: DuelPlayerRef = { id: HUMAN_ID, name: playerName, color: "#f59e0b" };
-  const aiRef: DuelPlayerRef = { id: AI_ID, name: "전략가 AI", color: "#38bdf8" };
+  const humanRef: DuelPlayerRef = { id: HUMAN_ID, name: playerName, color: "#e0a63c" };
+  const aiRef: DuelPlayerRef = { id: AI_ID, name: "전략가 AI", color: "#7fb3c8" };
   const refs: [DuelPlayerRef, DuelPlayerRef] = humanFirst ? [humanRef, aiRef] : [aiRef, humanRef];
   return createDuel(gameType, refs, Date.now(), 0);
 }
@@ -60,7 +61,7 @@ export const SoloDuelArena: React.FC<Props> = ({
   const [notice, setNotice] = useState<string | null>(null);
   const [exitConfirmOpen, setExitConfirmOpen] = useState(false);
   const [logs, setLogs] = useState<string[]>(() => [
-    `⚔️ 1:1 솔로 데스매치 [${DUEL_GAME_METAS[initialGameType].title}] 시작!`,
+    `⚔️ 1:1 AI 대결 [${DUEL_GAME_METAS[initialGameType].title}] 시작!`,
   ]);
   const recordedWinRef = useRef(false);
   const logEndRef = useRef<HTMLDivElement | null>(null);
@@ -172,7 +173,7 @@ export const SoloDuelArena: React.FC<Props> = ({
         <header className="match-heading">
           <div className="match-brand">BRAIN ARENA</div>
           <div className="match-round">
-            솔로 1:1 데스매치 · {DUEL_GAME_METAS[gameType].title}
+            1:1 AI 대결 · {DUEL_GAME_METAS[gameType].title}
           </div>
           <button
             type="button"
@@ -194,7 +195,7 @@ export const SoloDuelArena: React.FC<Props> = ({
             />
             <div>
               <h2>1:1 AI 대결</h2>
-              <span>{serverState.turnIndex === humanIndex ? "내 차례" : "🤖 AI 차례"}</span>
+              <span>{serverState.turnIndex === humanIndex ? "내 차례" : withIcons("🤖 AI 차례")}</span>
             </div>
           </div>
 
@@ -210,7 +211,7 @@ export const SoloDuelArena: React.FC<Props> = ({
                     gap: 8,
                     padding: "8px 10px",
                     borderRadius: 7,
-                    background: activeTurn ? "rgba(245, 158, 11, 0.2)" : "rgba(255, 250, 236, 0.72)",
+                    background: activeTurn ? "rgba(224, 166, 60, 0.2)" : "rgba(255, 250, 236, 0.72)",
                     border: `2px solid ${activeTurn ? "#b45309" : "#bfa680"}`,
                   }}
                 >
@@ -243,7 +244,7 @@ export const SoloDuelArena: React.FC<Props> = ({
                     <div style={{ fontSize: 11.5, color: activeTurn ? "#92400e" : "#6b543d", fontWeight: 700 }}>
                       {isFinished
                         ? serverState.winnerIndex === idx
-                          ? "👑 승리!"
+                          ? withIcons("👑 승리!")
                           : serverState.winnerIndex === "draw"
                             ? "무승부"
                             : "패배"
@@ -264,7 +265,7 @@ export const SoloDuelArena: React.FC<Props> = ({
               </label>
               <select
                 className="studio-input"
-                aria-label="솔로 데스매치 종목"
+                aria-label="1:1 AI 대결 종목"
                 value={gameType}
                 onChange={(e) => startMatch(e.target.value as DuelGameType, true)}
                 style={{ width: "100%", padding: "6px 8px", fontSize: 13 }}
@@ -347,7 +348,7 @@ export const SoloDuelArena: React.FC<Props> = ({
           >
             {logs.map((line, i) => (
               <div key={i} style={{ padding: "4px 8px", borderLeft: "2px solid #c9a77c", fontWeight: 700 }}>
-                {line}
+                {withIcons(line)}
               </div>
             ))}
             <div ref={logEndRef} />

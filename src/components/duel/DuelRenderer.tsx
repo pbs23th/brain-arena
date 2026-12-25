@@ -1,3 +1,4 @@
+import { GameIcon } from "../GameIcon";
 import React, { useEffect, useRef, useState } from "react";
 import { Flag, RotateCcw, Swords, Trophy, Users } from "lucide-react";
 import { DUEL_GAME_METAS, type DuelAction, type PublicDuelState } from "../../../shared/duel/types";
@@ -39,7 +40,7 @@ export const DuelRenderer: React.FC<Props> = ({
     return () => window.clearInterval(id);
   }, [duel.disconnectForfeitAt, duel.winnerIndex, clockOffsetMs]);
   const dcPlayerName = duel.disconnectedPlayerId
-    ? duel.players.find((p) => p.id === duel.disconnectedPlayerId)?.name ?? "대전자"
+    ? duel.players.find((p) => p.id === duel.disconnectedPlayerId)?.name ?? "출전자"
     : null;
   const dcLeftSec =
     duel.disconnectForfeitAt && duel.winnerIndex === null
@@ -131,14 +132,14 @@ export const DuelRenderer: React.FC<Props> = ({
             <Swords size={13} /> 1:1 데스매치 · {meta.source}
           </span>
           <strong style={{ fontSize: 18, color: "#fffbeb" }}>{meta.title}</strong>
-          {!isDuelist && <span className="studio-pill cyan">👀 관전 중</span>}
+          {!isDuelist && <span className="studio-pill cyan"><GameIcon e="👀" />관전 중</span>}
         </div>
 
         {isDuelist && !isFinished && (
           <button
             type="button"
             className="btn btn-ghost"
-            style={{ padding: "5px 10px", fontSize: 12, color: "#fda4af", borderColor: "rgba(244,63,94,0.45)" }}
+            style={{ padding: "5px 10px", fontSize: 12, color: "#f0b8a8", borderColor: "rgba(216, 87, 63,0.45)" }}
             onClick={() => setResignConfirmOpen(true)}
           >
             <Flag size={13} /> 기권
@@ -147,7 +148,7 @@ export const DuelRenderer: React.FC<Props> = ({
       </div>
 
       {/* Concise Rule Hint */}
-      <div style={{ fontSize: 12.5, color: "#cbd5e1", lineHeight: 1.45 }}>
+      <div style={{ fontSize: 12.5, color: "#d8ccb0", lineHeight: 1.45 }}>
         {meta.shortRule}
       </div>
 
@@ -159,14 +160,14 @@ export const DuelRenderer: React.FC<Props> = ({
             padding: "9px 12px",
             borderRadius: 8,
             background: "rgba(185, 28, 28, 0.25)",
-            border: "1.5px solid #f87171",
+            border: "1.5px solid #e07a63",
             color: "#fecaca",
             fontSize: 13,
             fontWeight: 800,
             textAlign: "center",
           }}
         >
-          ⚠️ {dcPlayerName}님 연결 끊김 — {dcLeftSec}초 내 미복귀 시 자동 기권 처리됩니다.
+          <GameIcon e="⚠" />{dcPlayerName}님 연결 끊김 — {dcLeftSec}초 내 미복귀 시 자동 기권 처리됩니다.
         </div>
       )}
 
@@ -196,7 +197,7 @@ export const DuelRenderer: React.FC<Props> = ({
             marginTop: 6,
             padding: "14px 16px",
             borderRadius: 10,
-            background: "rgba(245, 158, 11, 0.16)",
+            background: "rgba(224, 166, 60, 0.16)",
             border: "2px solid #d4a03c",
             display: "flex",
             alignItems: "center",
@@ -206,12 +207,12 @@ export const DuelRenderer: React.FC<Props> = ({
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <Trophy size={26} color="#fbbf24" />
+            <Trophy size={26} color="#ecc063" />
             <div>
               <div style={{ fontSize: 16, fontWeight: 900, color: "#fef3c7" }}>
-                {duel.winReason ?? "1대1 데스매치 종료!"}
+                {duel.winReason ?? "1:1 데스매치 종료!"}
               </div>
-              <div style={{ fontSize: 12, color: "#cbd5e1" }}>
+              <div style={{ fontSize: 12, color: "#d8ccb0" }}>
                 위 보드에서 최종 결과와 전체 기록을 확인할 수 있습니다.
               </div>
             </div>
@@ -226,7 +227,7 @@ export const DuelRenderer: React.FC<Props> = ({
                   onClick={onNextChallenger}
                   style={{ padding: "8px 14px", fontSize: 13 }}
                 >
-                  <Users size={14} /> 🏆 승자 유지 · 다음 도전자
+                  <Users size={14} /> <GameIcon e="🏆" />승자 유지 · 다음 도전자
                 </button>
               )}
               <button type="button" className="btn btn-primary" onClick={onRematch} style={{ padding: "8px 14px", fontSize: 13 }}>
@@ -237,7 +238,7 @@ export const DuelRenderer: React.FC<Props> = ({
               </button>
             </div>
           ) : (
-            <span style={{ fontSize: 12.5, color: "#cbd5e1" }}>방장의 다음 선택을 기다리는 중...</span>
+            <span style={{ fontSize: 12.5, color: "#d8ccb0" }}>방장의 다음 선택을 기다리는 중...</span>
           )}
         </div>
       )}

@@ -118,7 +118,7 @@ const LABEL_SETS = [
   ["1", "2", "3", "4", "5", "6"],
   ["★", "●", "▲", "■", "◆", "♥"],
 ];
-const FACE_COLORS = ["#38bdf8", "#f59e0b", "#f43f5e", "#34d399", "#a78bfa", "#fb7185"];
+const FACE_COLORS = ["#7fb3c8", "#e0a63c", "#d8573f", "#8dbb74", "#b79ac8", "#eba390"];
 
 function generateRandomNet(rng: SeededRNG, difficulty: Difficulty): {
   cells: DiceNetCell[];

@@ -1,6 +1,12 @@
-@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@600;700;800&family=Playfair+Display:wght@700;900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@600;700;800&display=swap");
 
 :root {
+  /* One face for all interface text; --font-sign is only for the engraved BRAIN ARENA sign */
+  --font-ui: "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, Menlo, "Noto Sans KR", "Malgun Gothic", monospace;
+  --font-sign: Georgia, serif;
+  /* Colour the desk paintings fade to (art-source/extend-desks.mjs) */
+  --desk-edge: #1d120b;
   --wood-dark: #25170f;
   --wood-mid: #3e271a;
   --wood-light: #593926;
@@ -29,7 +35,7 @@
   --cyan-border: #2c8a80;
   --emerald-ink: #166534;
   --emerald-bg: #dcfce7;
-  --emerald-border: #22c55e;
+  --emerald-border: #6fa257;
   --rose-ink: #9f1239;
   --rose-bg: #ffe4e6;
   --rose-border: #e11d48;
@@ -49,7 +55,7 @@ body,
   min-height: 100vh;
   background-color: var(--wood-dark);
   color: var(--ink);
-  font-family: "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-ui);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -74,11 +80,11 @@ body {
 }
 
 .mono {
-  font-family: "JetBrains Mono", monospace;
+  font-family: var(--font-mono);
 }
 
 .serif-title {
-  font-family: "Playfair Display", "Noto Sans KR", serif;
+  font-family: var(--font-ui);
 }
 
 /* Tabletop Scene Shell — Full-Viewport 100vw x 100vh Steam Game Canvas */
@@ -282,7 +288,7 @@ body {
 }
 
 .toggle-option.active-buzzer {
-  background: linear-gradient(180deg, #ef4444, #b91c1c);
+  background: linear-gradient(180deg, #cf4a35, #b91c1c);
   color: #ffffff;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
@@ -296,7 +302,7 @@ body {
   background:
     radial-gradient(circle at 32% 28%, #e54349 0%, #b91c22 52%, #7f1216 100%);
   color: #fce7d2;
-  font-family: "Playfair Display", "Noto Sans KR", serif;
+  font-family: var(--font-ui);
   font-size: 20px;
   font-weight: 900;
   letter-spacing: 1px;
@@ -416,7 +422,7 @@ body {
   border: 1px solid #6b4e30;
   border-radius: 3px;
   color: #1c120c;
-  font-family: "JetBrains Mono", monospace;
+  font-family: var(--font-mono);
   font-size: 18px;
   font-weight: 900;
   display: flex;
@@ -451,30 +457,30 @@ body {
   box-shadow:
     inset 0 4px 18px rgba(0, 0, 0, 0.55),
     0 3px 10px rgba(0, 0, 0, 0.25);
-  color: #f8fafc;
-  --text: #f8fafc;
-  --muted: #94a3b8;
-  --border: rgba(148, 163, 184, 0.24);
+  color: #fbf4e1;
+  --text: #fbf4e1;
+  --muted: #b5a98c;
+  --border: rgba(181, 169, 140, 0.24);
   overflow-y: auto;
 }
 
 .puzzle-stage .studio-input {
   background: rgba(12, 22, 19, 0.92);
   border-color: rgba(212, 160, 60, 0.48);
-  color: #f8fafc;
+  color: #fbf4e1;
 }
 
 .puzzle-stage .btn-ghost {
   background: rgba(30, 48, 42, 0.9);
   border-color: rgba(212, 160, 60, 0.4);
-  color: #f8fafc;
+  color: #fbf4e1;
   box-shadow: none;
 }
 
 .puzzle-stage .choice-btn {
   background: rgba(26, 44, 38, 0.88);
   border-color: rgba(212, 160, 60, 0.35);
-  color: #f8fafc;
+  color: #fbf4e1;
 }
 
 .puzzle-stage .choice-btn:hover:not(:disabled) {
@@ -485,31 +491,31 @@ body {
 .puzzle-stage .studio-pill {
   background: rgba(20, 35, 30, 0.9);
   border-color: rgba(212, 160, 60, 0.38);
-  color: #f8fafc;
+  color: #fbf4e1;
 }
 
 .puzzle-stage .studio-pill.amber {
-  background: rgba(245, 158, 11, 0.22);
-  border-color: rgba(245, 158, 11, 0.58);
-  color: #fde68a;
+  background: rgba(224, 166, 60, 0.22);
+  border-color: rgba(224, 166, 60, 0.58);
+  color: #f5dda0;
 }
 
 .puzzle-stage .studio-pill.cyan {
-  background: rgba(56, 189, 248, 0.18);
-  border-color: rgba(56, 189, 248, 0.52);
-  color: #7dd3fc;
+  background: rgba(127, 179, 200, 0.18);
+  border-color: rgba(127, 179, 200, 0.52);
+  color: #a9cfdd;
 }
 
 .puzzle-stage .studio-pill.emerald {
-  background: rgba(52, 211, 153, 0.22);
-  border-color: rgba(52, 211, 153, 0.58);
-  color: #6ee7b7;
+  background: rgba(141, 187, 116, 0.22);
+  border-color: rgba(141, 187, 116, 0.58);
+  color: #b0d49b;
 }
 
 .puzzle-stage .studio-pill.rose {
-  background: rgba(244, 63, 94, 0.24);
-  border-color: rgba(244, 63, 94, 0.58);
-  color: #fda4af;
+  background: rgba(216, 87, 63, 0.24);
+  border-color: rgba(216, 87, 63, 0.58);
+  color: #f0b8a8;
 }
 
 /* Shared Cards, Pills, Buttons, Inputs */
@@ -639,7 +645,7 @@ body {
   }
   50% {
     transform: scale(1.04);
-    filter: drop-shadow(0 0 16px rgba(239, 68, 68, 0.72));
+    filter: drop-shadow(0 0 16px rgba(207, 74, 53, 0.72));
   }
 }
 
@@ -648,7 +654,7 @@ body {
 }
 
 .btn-buzzer {
-  background: radial-gradient(circle at 35% 28%, #f87171, #c81e1e 68%);
+  background: radial-gradient(circle at 35% 28%, #e07a63, #c81e1e 68%);
   color: #fff8eb;
   font-size: 18px;
   font-weight: 900;
@@ -664,7 +670,7 @@ body {
     box-shadow: 0 6px 0 #691010, 0 8px 20px rgba(185, 28, 28, 0.35);
   }
   50% {
-    box-shadow: 0 6px 0 #691010, 0 10px 32px rgba(239, 68, 68, 0.72);
+    box-shadow: 0 6px 0 #691010, 0 10px 32px rgba(207, 74, 53, 0.72);
   }
 }
 
@@ -707,7 +713,7 @@ body {
 
 .choice-btn.selected {
   border-color: #78350f;
-  background: linear-gradient(180deg, #fde68a, #f59e0b);
+  background: linear-gradient(180deg, #f5dda0, #e0a63c);
   color: #241405;
 }
 
@@ -801,3 +807,16 @@ textarea:focus-visible,
   outline: 2.5px solid #f6d584;
   outline-offset: 2px;
 }
+
+/* Line icon that replaces an emoji marker in running text */
+.game-icon {
+  display: inline-block;
+  width: 1.1em;
+  height: 1.1em;
+  margin-right: 0.32em;
+  vertical-align: -0.18em;
+  flex: none;
+}
+
+/* Browsers default to a bitmap font here on Korean Windows */
+kbd, code { font-family: var(--font-mono); }

@@ -1,3 +1,4 @@
+import { withIcons, withoutIcons } from "./GameIcon";
 import { assetUrl, IS_PORTAL } from "../platform/env";
 import React from "react";
 import { Mic, MicOff } from "lucide-react";
@@ -23,7 +24,7 @@ export function MultiplayerScores({ players, format, totals, turnId, localMic }:
     const MicIcon = p.voiceMuted || !p.voiceJoined ? MicOff : Mic;
     return (
       <div className="mp-card" key={p.id} data-mood={p.mood} data-turn={p.id === turnId}
-        data-me={p.isMe} data-speaking={speaking} title={[p.name, status].filter(Boolean).join(" · ")}>
+        data-me={p.isMe} data-speaking={speaking} title={withoutIcons([p.name, status].filter(Boolean).join(" · "))}>
         {rank !== undefined && <b className="mp-rank">{rank}</b>}
         <img alt="" src={assetUrl(`lobby-art/portrait-${p.seat % 4}.png`)} />
         <strong>{p.name}{p.isMe && " (나)"}</strong>
@@ -32,7 +33,7 @@ export function MultiplayerScores({ players, format, totals, turnId, localMic }:
             <span className="portrait-mic" aria-label={p.voiceMuted || !p.voiceJoined ? "음소거" : "마이크 켜짐"} role="img"><MicIcon /></span>}
         </div>}
         <b className="mp-points">{p.score}</b>
-        {status && <small>{status}</small>}
+        {status && <small>{withIcons(status)}</small>}
       </div>
     );
   }

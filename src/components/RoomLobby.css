@@ -1,12 +1,18 @@
 .tabletop-scene:has(.ink-lobby) { padding:0; }
-.ink-lobby { flex:1; display:grid; place-items:center; background:#271b12; color:#261b13; overflow:auto; }
-.ink-desk { position:relative; width:min(100%,179.1667dvh); aspect-ratio:1376/768; container-type:inline-size; background:url('/lobby-art/lobby-desk.jpg') center/100% 100%; font-family:"Arial Narrow","Malgun Gothic",sans-serif; }
+.ink-lobby { flex:1; display:grid; place-items:center; background:var(--desk-edge); color:#261b13; overflow:clip; }
+.ink-desk { position:relative; width:min(100%,179.1667dvh); aspect-ratio:1376/768; container-type:inline-size; isolation:isolate; font-family:var(--font-ui); }
+/* The painting carries a 330px margin on every side of its 1376x768 frame */
+.ink-desk::before {
+  content:""; position:absolute; z-index:-1; pointer-events:none;
+  inset:calc(-100% * 330 / 768) calc(-100% * 330 / 1376);
+  background:url("/lobby-art/lobby-desk.jpg") center/100% 100% no-repeat;
+}
 .ink-desk button,.ink-desk select { cursor:pointer; font:inherit; color:inherit; }
 .ink-desk :focus-visible { outline:3px solid #16618b; outline-offset:2px; }
 .ink-tools,.ink-code,.ink-seats,.ink-console,.ink-options,.ink-sheet,.ink-start,.ink-chat { position:absolute; }
 .ink-tools { right:2%; top:2%; display:flex; align-items:center; gap:.7em; background:#332417ee; color:#f8e7bc; border:1px solid #a78553; padding:.35em .7em; border-radius:4px; font-size:clamp(11px,1cqw,15px); }
 .ink-tools button,.ink-close { background:none; border:0; }
-.ink-desk .ink-code { left:42.4%; top:21.8%; width:15.4%; height:5.2%; border:0; background:#ead5ab; font:bold 1.83cqw Georgia,serif; white-space:nowrap; }
+.ink-desk .ink-code { left:42.4%; top:21.8%; width:15.4%; height:5.2%; border:0; background:#ead5ab; font:900 1.5cqw var(--font-ui); letter-spacing:-.01em; white-space:nowrap; }
 .ink-console { left:32.2%; top:61.5%; width:35.5%; height:13%; display:grid; grid-template-columns:repeat(3,1fr); align-items:stretch; }
 .ink-console button,.ink-console label { position:relative; background:transparent; border:0; }
 .ink-console button span { opacity:0; }
@@ -20,6 +26,10 @@
 .ink-desk .ink-options,.ink-start span { background:#efe1be; border:1px solid #9d8766; padding:.35em .8em; font-size:clamp(11px,1cqw,16px); }
 .ink-options { left:60%; top:78.3%; }
 .ink-sheet { z-index:5; left:32%; top:44%; width:36%; padding:1em; background:#f5e8c9; border:2px solid #87673c; box-shadow:0 5px 16px #35241477; font-size:clamp(12px,1cqw,16px); }
+.ink-sheet { box-shadow:0 0 0 100vmax #170e09a8,0 5px 16px #35241477; border-radius:6px; }
+.ink-sheet input[type=checkbox] { accent-color:#304a3a; width:1.15em; height:1.15em; vertical-align:-.2em; margin:0 .35em 0 0; }
+.ink-sheet select { padding:.25em .4em; border:1px solid #a38a60; border-radius:3px; background:#fbf2dc; color:#352717; }
+.ink-sheet fieldset { border:1px solid #b59a72; border-radius:5px; }
 .ink-sheet label { display:inline-block; margin:.3em; }
 .ink-close { display:block; margin-left:auto; }
 .ink-start { left:44.8%; top:78.3%; width:10.2%; height:16.8%; border:0; background:none; border-radius:50%; }
@@ -32,9 +42,9 @@
 .ink-chat form { padding:2px!important; }
 .ink-chat input { min-width:0; width:100%; }
 @media(max-width:720px) and (orientation:portrait) {
-  .ink-lobby { display:block; }
+  .ink-lobby { display:block; overflow:auto; }
   .ink-desk { width:100%; min-height:100%; aspect-ratio:auto; background:#48301f; padding:18px; display:flex; flex-direction:column; align-items:stretch; gap:14px; }
-  .ink-desk::before { content:"BRAIN ARENA"; color:#e6c182; text-align:center; font:bold 30px Georgia,serif; }
+  .ink-desk::before { content:"BRAIN ARENA"; position:static; background:none; color:#e6c182; text-align:center; font:bold 30px var(--font-sign); }
   .ink-desk > * { position:static; width:100%; }
   .ink-tools { justify-content:center; }
   .ink-desk .ink-code { width:100%; height:auto; padding:8px; font-size:20px; }
@@ -84,8 +94,8 @@
 .ink-card::before { content:""; position:absolute; z-index:1; width:16%; height:7%; top:-4%; left:42%; border:1px solid #3a3020; background:linear-gradient(#d0b079,#58442b,#c7ad77); }
 .ink-photo { height:100%; min-height:0; grid-row:1/3; display:grid; place-items:center; background:#efe2c3; border:1px solid #b39a70; }
 .ink-photo img { width:100%; height:100%; min-height:0; object-fit:contain; mix-blend-mode:multiply; }
-.ink-card strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; align-self:end; }
-.ink-card small { white-space:nowrap; justify-self:center; color:#46652f; font:bold .76em Georgia,serif; border:1px solid; padding:.12em .25em; transform:rotate(-5deg); }
+.ink-card strong { overflow:hidden; overflow-wrap:anywhere; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; font-size:.92em; line-height:1.2; align-self:end; }
+.ink-card small { white-space:nowrap; justify-self:center; color:#46652f; font:bold .76em var(--font-ui); border:1px solid; padding:.12em .25em; transform:rotate(-5deg); }
 .ink-card[data-empty=true] { border:1px dashed #aa9066; color:#846f50; background:#fffae660; box-shadow:none; }
 .ink-card[data-empty=true]::before { display:none; }
 .ink-card[data-empty=true] strong { grid-row:1/3; align-self:center; font-size:.88em; }
@@ -94,7 +104,7 @@
 .ink-photo > .portrait-mic { width:clamp(20px,1.9cqw,32px); height:clamp(20px,1.9cqw,32px); }
 .ink-photo .portrait-mic svg { width:70%; }
 .ink-seats[data-format=team],.ink-seats[data-format=duel] { grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); grid-template-rows:minmax(0,1fr); gap:.4cqw; }
-.ink-versus { place-self:center; border-radius:50%; color:#ffe4a2; border:3px double #e5bb69; background:linear-gradient(#724127,#321c10); box-shadow:0 2px 4px #39241199; font:bold 1.22em/2.2 Georgia,serif; width:2.2em; text-align:center; }
+.ink-versus { place-self:center; border-radius:50%; color:#ffe4a2; border:3px double #e5bb69; background:linear-gradient(#724127,#321c10); box-shadow:0 2px 4px #39241199; font:bold 1.22em/2.2 var(--font-ui); width:2.2em; text-align:center; }
 .ink-team { --team:#88382a; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:auto repeat(2,minmax(0,1fr)); padding:.28em; gap:.36em; border-radius:6px; background:var(--team); }
 .ink-team[data-team=blue] { --team:#294966; }
 .ink-team > button { grid-column:1/-1; border:1px solid #deb975; background:linear-gradient(#ffffff18,#0002); color:#ffe8ae; font-weight:bold; padding:.13em; }

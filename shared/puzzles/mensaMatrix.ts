@@ -10,7 +10,7 @@ import type {
 } from "./types";
 
 const SHAPES: MensaShape[] = ["circle", "square", "triangle", "diamond", "cross", "pentagon"];
-const COLORS = ["#38bdf8", "#f59e0b", "#f43f5e", "#34d399", "#a78bfa"];
+const COLORS = ["#7fb3c8", "#e0a63c", "#d8573f", "#8dbb74", "#b79ac8"];
 const FILLS: Array<"solid" | "outline" | "striped"> = ["solid", "outline", "striped"];
 
 function cellKey(c: MensaCell): string {
@@ -64,7 +64,7 @@ function generatePatternLogicMensa(
         ? ["xor_row", "xor_col", "rot_xor"]
         : ["rot_xor", "flip_xor", "xor_col"];
   const rule = rng.pick(rulePool);
-  const color = rng.pick(["#38bdf8", "#f59e0b", "#34d399", "#a78bfa"]);
+  const color = rng.pick(["#7fb3c8", "#e0a63c", "#8dbb74", "#b79ac8"]);
 
   const randMask = (minBits: number, maxBits: number): number => {
     for (let t = 0; t < 100; t++) {

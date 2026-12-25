@@ -1,3 +1,4 @@
+import { GameIcon } from "./GameIcon";
 import "./MultiplayerMenu.css";
 import "./SoloDesk.css";
 import { SolveTimeSelect } from "./SolveTimeSelect";
@@ -67,19 +68,9 @@ export const SingleplayerMenu: React.FC<Props> = ({
                 selectedType: "all",
               })
             }
-            style={{
-              marginTop: 4,
-              padding: "6px 12px",
-              borderRadius: 5,
-              border: "1.5px solid #92400e",
-              background: "#fef3c7",
-              color: "#78350f",
-              fontWeight: 900,
-              fontSize: "clamp(11.5px, 0.95cqw, 13.5px)",
-              cursor: "pointer",
-            }}
+            className="register-minor"
           >
-            📅 오늘의 챌린지 ({todayKey.slice(5)}){todayBest ? ` · 최고 ${todayBest.score}점` : ""}
+            <GameIcon e="📅" />오늘의 챌린지 ({todayKey.slice(5)}){todayBest ? ` · 최고 ${todayBest.score}점` : ""}
           </button>
         </section>
         <section className="register-page register-guest">
@@ -102,7 +93,7 @@ export const SingleplayerMenu: React.FC<Props> = ({
             }}
           >
             <div style={{ fontSize: "clamp(11.5px, 0.95cqw, 13.5px)", fontWeight: 900, color: "#4a3728" }}>
-              ⚔️ 1:1 데스매치 vs AI
+              <GameIcon e="⚔" />1:1 AI 대결
             </div>
             <div style={{ display: "flex", gap: 6 }}>
               <select
@@ -129,19 +120,9 @@ export const SingleplayerMenu: React.FC<Props> = ({
                     duelGame: soloDuelGame,
                   })
                 }
-                style={{
-                  padding: "4px 10px",
-                  borderRadius: 4,
-                  border: "1.5px solid #7c2d12",
-                  background: "#d9a441",
-                  color: "#231812",
-                  fontWeight: 900,
-                  fontSize: "clamp(11.5px, 0.9cqw, 13px)",
-                  cursor: "pointer",
-                  whiteSpace: "nowrap",
-                }}
+                className="register-minor"
               >
-                AI 대결
+                대결 시작
               </button>
             </div>
           </div>

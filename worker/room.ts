@@ -952,7 +952,7 @@ export class BrainRoom extends DurableObject<Env> {
     if (!p1 || !p2) return;
 
     this.room.duelPairIds = [p1.id, p2.id];
-    this.addSystemChat(`⚔️ 1:1 대전자 지정: ${p1.name} vs ${p2.name}`);
+    this.addSystemChat(`⚔️ 1:1 출전자 지정: ${p1.name} vs ${p2.name}`);
     this.persist();
     this.broadcastState();
   }
@@ -1158,9 +1158,9 @@ export class BrainRoom extends DurableObject<Env> {
       if (this.room.settings.duelGame !== "speed_puzzles" && duelists.length < 2) {
         this.sendTo(ws, {
           type: "error",
-          message: "1대1 데스매치는 2명 이상 접속해야 시작할 수 있습니다! (혼자 테스트하려면 18종 스피드전을 선택하세요)",
+          message: "1:1 데스매치는 2명 이상 접속해야 시작할 수 있습니다! (혼자 테스트하려면 18종 스피드전을 선택하세요)",
         });
-        this.addSystemChat("⚠️ 1대1 데스매치는 2명이 필요합니다! 친구를 초대해 주세요.");
+        this.addSystemChat("⚠️ 1:1 데스매치는 2명이 필요합니다! 친구를 초대해 주세요.");
         this.persist();
         this.broadcastState();
         return;
@@ -1210,7 +1210,7 @@ export class BrainRoom extends DurableObject<Env> {
 
         const meta = DUEL_GAME_METAS[chosen];
         this.addHighlightChat(
-          `⚔️ 1대1 데스매치 [${meta.title}] 시작! (${refs[0].name} vs ${refs[1].name})`
+          `⚔️ 1:1 데스매치 [${meta.title}] 시작! (${refs[0].name} vs ${refs[1].name})`
         );
         this.ctx.waitUntil(
           this.env.DIRECTORY.getByName("lobbies")
@@ -1292,12 +1292,12 @@ export class BrainRoom extends DurableObject<Env> {
         const p = this.room.players.find((pl) => pl.id === ref.id);
         if (p) p.score += 50;
       }
-      this.addHighlightChat(`🤝 1대1 데스매치 무승부! (${duel.winReason ?? ""})`);
+      this.addHighlightChat(`🤝 1:1 데스매치 무승부! (${duel.winReason ?? ""})`);
     } else {
       const winnerRef = duel.players[duel.winnerIndex];
       const winnerPlayer = this.room.players.find((pl) => pl.id === winnerRef.id);
       if (winnerPlayer) winnerPlayer.score += 100;
-      this.addHighlightChat(`👑 1대1 데스매치 우승: ${winnerRef.name}님! (${duel.winReason ?? ""})`);
+      this.addHighlightChat(`👑 1:1 데스매치 우승: ${winnerRef.name}님! (${duel.winReason ?? ""})`);
     }
 
     this.ctx.waitUntil(

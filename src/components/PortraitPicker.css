@@ -1,6 +1,6 @@
 button.portrait-choice,.portrait-album button {
   cursor:pointer; color:#3c2616; background:#fff2d3; border:1px solid #a7804b;
-  padding:4px; box-shadow:0 3px 6px #28150977; font:bold 14px "Malgun Gothic",sans-serif;
+  padding:4px; box-shadow:0 3px 6px #28150977; font:bold 14px var(--font-ui);
 }
 .title-folio .portrait-choice {
   position:absolute; left:63.8%; top:75%; width:7.5%; transform:rotate(5deg);

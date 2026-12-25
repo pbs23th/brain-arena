@@ -69,9 +69,9 @@ export const MakeTargetView: React.FC<Props> = ({ data, puzzleId, disabled, onSu
           style={{
             fontSize: 38,
             fontWeight: 900,
-            color: "#fcd34d",
-            background: "rgba(245, 158, 11, 0.14)",
-            border: "2px solid rgba(245, 158, 11, 0.5)",
+            color: "#f2d184",
+            background: "rgba(224, 166, 60, 0.14)",
+            border: "2px solid rgba(224, 166, 60, 0.5)",
             padding: "6px 24px",
             borderRadius: 16,
           }}
@@ -100,8 +100,8 @@ export const MakeTargetView: React.FC<Props> = ({ data, puzzleId, disabled, onSu
                 cursor: disabled || used ? "not-allowed" : "pointer",
                 background: used
                   ? "rgba(35, 36, 30, 0.4)"
-                  : "linear-gradient(145deg, rgba(56,189,248,0.22), rgba(37,99,235,0.22))",
-                border: used ? "1px dashed var(--border)" : "2px solid rgba(56, 189, 248, 0.6)",
+                  : "linear-gradient(145deg, rgba(127, 179, 200,0.22), rgba(37,99,235,0.22))",
+                border: used ? "1px dashed var(--border)" : "2px solid rgba(127, 179, 200, 0.6)",
                 color: used ? "var(--muted)" : "#fff",
                 opacity: used ? 0.4 : 1,
                 transition: "transform 0.12s ease",

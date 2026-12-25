@@ -104,14 +104,14 @@ export const BalanceScaleView: React.FC<Props> = ({ data, puzzleId, disabled, on
               </div>
             </div>
             {/* Visual beam + fulcrum */}
-            <div style={{ width: "86%", height: 4, borderRadius: 99, background: "#94a3b8", opacity: 0.5 }} />
+            <div style={{ width: "86%", height: 4, borderRadius: 99, background: "#b5a98c", opacity: 0.5 }} />
             <div
               style={{
                 width: 0,
                 height: 0,
                 borderLeft: "9px solid transparent",
                 borderRight: "9px solid transparent",
-                borderBottom: "11px solid #64748b",
+                borderBottom: "11px solid #857a63",
               }}
             />
           </div>
@@ -123,16 +123,16 @@ export const BalanceScaleView: React.FC<Props> = ({ data, puzzleId, disabled, on
         style={{
           padding: "16px 22px",
           borderRadius: 16,
-          background: "rgba(245, 158, 11, 0.12)",
-          border: "2px solid rgba(245, 158, 11, 0.5)",
+          background: "rgba(224, 166, 60, 0.12)",
+          border: "2px solid rgba(224, 166, 60, 0.5)",
           display: "flex",
           alignItems: "center",
           gap: 16,
         }}
       >
         <div style={{ display: "flex", gap: 8 }}>{renderTokens(data.questionItems)}</div>
-        <span style={{ fontSize: 22, fontWeight: 900, color: "#fcd34d" }}>=</span>
-        <span className="mono" style={{ fontSize: 24, fontWeight: 900, color: "#fcd34d" }}>
+        <span style={{ fontSize: 22, fontWeight: 900, color: "#f2d184" }}>=</span>
+        <span className="mono" style={{ fontSize: 24, fontWeight: 900, color: "#f2d184" }}>
           ? g
         </span>
       </div>

@@ -1,3 +1,4 @@
+import { withIcons } from "./GameIcon";
 import { assetUrl } from "../platform/env";
 import { BoardNote, PuzzleNoticeTarget } from "./BoardNote";
 import { MatchRoster } from "./MatchRoster";
@@ -86,7 +87,7 @@ const INITIAL_AI: AiPanelist[] = [
     id: "ai_architect",
     name: "건축가 아서 AI",
     role: "성냥개비·공간·물리 강세",
-    color: "#38bdf8",
+    color: "#7fb3c8",
     strongCats: ["matchstick", "physics", "spatial"],
     score: 0,
   },
@@ -94,7 +95,7 @@ const INITIAL_AI: AiPanelist[] = [
     id: "ai_analyst",
     name: "수리학자 클라라 AI",
     role: "수리·격자 논리 강세",
-    color: "#34d399",
+    color: "#8dbb74",
     strongCats: ["math", "grid"],
     score: 0,
   },
@@ -102,7 +103,7 @@ const INITIAL_AI: AiPanelist[] = [
     id: "ai_strategist",
     name: "추리가 레오 AI",
     role: "서바이벌·암호 강세",
-    color: "#a78bfa",
+    color: "#b79ac8",
     strongCats: ["survival", "cipher"],
     score: 0,
   },
@@ -178,7 +179,7 @@ export const SoloArena: React.FC<Props> = ({
     mode === "ai_duel"
       ? "AI 패널 3명과 대결을 시작합니다."
       : isDaily
-        ? `📅 오늘의 일일 챌린지 (${dailyDateKey} · 5라운드)를 시작합니다!`
+        ? `📅 오늘의 챌린지 (${dailyDateKey} · 5라운드)를 시작합니다!`
         : "자유 연습을 시작합니다.",
   ]);
   const aiSolvedCountRef = useRef(0);
@@ -440,7 +441,7 @@ export const SoloArena: React.FC<Props> = ({
     setAiList(INITIAL_AI.map((a) => ({ ...a })));
     setStudioLogs([
       isDaily
-        ? `📅 오늘의 일일 챌린지 (${dailyDateKey})에 다시 도전합니다!`
+        ? `📅 오늘의 챌린지 (${dailyDateKey})에 다시 도전합니다!`
         : "🎬 새 아레나 대결이 시작되었습니다!",
     ]);
     const firstArc = getRoundArcSpec(1, TOTAL_DUEL_ROUNDS, isDaily ? "normal" : difficulty);
@@ -451,7 +452,7 @@ export const SoloArena: React.FC<Props> = ({
 
   const scoreboard = useMemo(() => {
     return [
-      { id: "me", name: `${playerName} (나)`, color: "#fcd34d", score: playerScore, rank: playerRank },
+      { id: "me", name: `${playerName} (나)`, color: "#f2d184", score: playerScore, rank: playerRank },
       ...aiList.map((a) => ({
         id: a.id,
         name: a.name,
@@ -472,7 +473,7 @@ export const SoloArena: React.FC<Props> = ({
       {
         id: "solo_me",
         name: playerName,
-        avatarColor: "#f59e0b",
+        avatarColor: "#e0a63c",
         score: playerScore,
         isMe: true,
         mood: meMood,
@@ -546,11 +547,11 @@ export const SoloArena: React.FC<Props> = ({
       <div className="match-layout">
         <header className="match-heading"><div className="match-brand">BRAIN ARENA</div>
           <div className="match-round">
-            {isDaily
-              ? `📅 일일 챌린지 (${dailyDateKey}) · ROUND ${roundIdx + 1} / ${TOTAL_DUEL_ROUNDS}${currentArc.stageLabel ? ` · ${currentArc.stageLabel}` : ""}`
+            {withIcons(isDaily
+              ? `📅 오늘의 챌린지 (${dailyDateKey}) · ROUND ${roundIdx + 1} / ${TOTAL_DUEL_ROUNDS}${currentArc.stageLabel ? ` · ${currentArc.stageLabel}` : ""}`
               : mode === "ai_duel"
                 ? `ROUND ${roundIdx + 1} / ${TOTAL_DUEL_ROUNDS}${currentArc.stageLabel ? ` · ${currentArc.stageLabel}` : ""}`
-                : "자유 연습"}
+                : "자유 연습")}
           </div>
           <button className="match-exit" onClick={requestExit}>
             <ArrowLeft size={14} /> {(mode === "ai_duel" || isDaily) && roundPhase !== "finished" ? "경기 중단" : "메뉴로"}
@@ -562,7 +563,7 @@ export const SoloArena: React.FC<Props> = ({
               countUp={!timed} urgent={timed && roundPhase === "playing" && remainingSec <= 10}
               label={mode === "practice" ? solvedCount + "문제 해결" : "라운드 시간"} size={76} />
             <div>
-              <h2>{mode === "ai_duel" ? "점수표" : isDaily ? "일일 챌린지" : "연습 기록"}</h2>
+              <h2>{mode === "ai_duel" ? "점수표" : isDaily ? "오늘의 챌린지" : "연습 기록"}</h2>
               <span>{mode === "ai_duel" ? "AI 대결" : isDaily ? `${playerScore}점 · ${solvedCount}/5` : streak + "콤보"}</span>
             </div>
           </div>
@@ -592,7 +593,7 @@ export const SoloArena: React.FC<Props> = ({
                 loadNewPuzzle(nextType, difficulty);
               }}
             >
-              <option value="all">🎲 18종 랜덤 전체</option>
+              <option value="all">18종 랜덤 전체</option>
               {ALL_PUZZLE_TYPES.map((t) => (
                 <option key={t} value={t}>
                   {PUZZLE_METAS[t].categoryLabel} - {PUZZLE_METAS[t].title}
@@ -636,7 +637,7 @@ export const SoloArena: React.FC<Props> = ({
               <div style={{ margin: "auto", width: "100%", maxWidth: 500, textAlign: "center", padding: "12px 0" }}>
                 <Trophy size={54} color="#b45309" style={{ marginBottom: 10 }} />
                 <h2 className="serif-title" style={{ margin: "0 0 8px", fontSize: 32, fontWeight: 900 }}>
-                  {isDaily ? `📅 일일 챌린지 완료! (${dailyDateKey})` : "AI 대결 종료!"}
+                  {withIcons(isDaily ? `📅 오늘의 챌린지 완료! (${dailyDateKey})` : "AI 대결 종료!")}
                 </h2>
                 <p style={{ margin: "0 0 10px", color: "var(--muted)", fontWeight: 600 }}>
                   {isDaily
@@ -764,14 +765,14 @@ export const SoloArena: React.FC<Props> = ({
                       <strong>힌트</strong> {puzzle.hint}
                     </BoardNote>}
                     {feedback && <BoardNote label="풀이 결과" onClose={() => setFeedback(null)}>
-                      <span role="status">{feedback.msg}</span>
+                      <span role="status">{withIcons(feedback.msg)}</span>
                     </BoardNote>}
                     <div className="board-local-notes" ref={setNoticeTarget} />
                   </div>
                 <div
                   className="puzzle-stage scroll-thin"
                   style={{
-                    borderColor: whiteboardOn ? "#facc15" : undefined,
+                    borderColor: whiteboardOn ? "#ecc34f" : undefined,
                   }}
                 >
                   <div className="chalk-surface">
@@ -863,7 +864,7 @@ export const SoloArena: React.FC<Props> = ({
                     fontWeight: log.startsWith("💬") ? 600 : 800,
                   }}
                 >
-                  {log}
+                  {withIcons(log)}
                 </div>
               ))}
               <div ref={logEndRef} />

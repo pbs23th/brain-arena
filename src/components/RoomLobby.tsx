@@ -1,3 +1,4 @@
+import { GameIcon, withIcons } from "./GameIcon";
 import { assetUrl, IS_PORTAL } from "../platform/env";
 import { SolveTimeSelect } from "./SolveTimeSelect";
 import { PortraitMic, type LocalMic } from "./PortraitMic";
@@ -36,8 +37,8 @@ const DUEL_GAME_OPTIONS: Array<{ value: DuelGameChoice; label: string }> = [
   { value: "wall_go", label: "벽바둑 (영역 전략전)" },
   { value: "blind_omok", label: "블라인드 오목 (기억 수싸움)" },
   { value: "monorail", label: "모노레일 (경로 추리전)" },
-  { value: "random_deathmatch", label: "🎲 1:1 데스매치 4종 랜덤" },
-  { value: "speed_puzzles", label: "⚡ 기존 18종 퍼즐 1:1 스피드전" },
+  { value: "random_deathmatch", label: "1:1 데스매치 4종 랜덤" },
+  { value: "speed_puzzles", label: "기존 18종 퍼즐 1:1 스피드전" },
 ];
 
 export const RoomLobby: React.FC<Props> = ({
@@ -183,11 +184,11 @@ export const RoomLobby: React.FC<Props> = ({
               borderRadius: 4,
               padding: "1px 7px",
               fontWeight: 800,
-              color: "#fde68a",
+              color: "#f5dda0",
             }}
-            title="대전 방식 및 세부 설정 열기"
+            title="대결 방식 및 세부 설정 열기"
           >
-            {formatBadge}
+            {withIcons(formatBadge)}
           </button>
           {/* A portal page cannot be opened by our own link: players share the room code there */}
           {!IS_PORTAL && <button onClick={() => copyText(inviteUrl, "link")}>{copied === "link" ? "복사됨" : "초대 링크"}</button>}
@@ -213,7 +214,7 @@ export const RoomLobby: React.FC<Props> = ({
               whiteSpace: "nowrap",
             }}
           >
-            ⚠️ {roomError}
+            <GameIcon e="⚠" />{roomError}
           </div>
         )}
         {copyFallback && (
@@ -295,7 +296,7 @@ export const RoomLobby: React.FC<Props> = ({
             })
           ) : Array.from({length:8}, (_,i) => renderSeat(active[i], i))}
         </section>
-        {matchFormat === "duel" && <section className="ink-duel-games" aria-label="1대1 종목">
+        {matchFormat === "duel" && <section className="ink-duel-games" aria-label="1:1 종목">
           {DUEL_GAME_OPTIONS.map(({value}) => <button type="button" key={value}
             disabled={!isHost} aria-pressed={duelGame === value}
             onClick={() => onUpdateSettings({duelGame:value})}>
@@ -317,13 +318,13 @@ export const RoomLobby: React.FC<Props> = ({
 
           {/* Match Format Selector: FFA / Team / 1v1 Duel */}
           <div style={{ marginBottom: 8 }}>
-            <strong style={{ display: "block", marginBottom: 4 }}>대전 방식</strong>
+            <strong style={{ display: "block", marginBottom: 4 }}>대결 방식</strong>
             <div style={{ display: "flex", gap: 6 }}>
               {(
                 [
                   ["ffa", "개인전"],
                   ["team", "팀전 (레드 vs 블루)"],
-                  ["duel", "1대1 데스매치"],
+                  ["duel", "1:1 데스매치"],
                 ] as const
               ).map(([fmt, label]) => (
                 <button
@@ -392,7 +393,7 @@ export const RoomLobby: React.FC<Props> = ({
                         fontWeight: 800,
                       }}
                     >
-                      ⚖️ 자동 배정
+                      <GameIcon e="⚖" />자동 배정
                     </button>
                   )}
                 </div>
@@ -406,7 +407,7 @@ export const RoomLobby: React.FC<Props> = ({
           {matchFormat === "duel" && (
             <div style={{ marginBottom: 8, padding: "6px 8px", borderRadius: 5, background: "#ebd9b3", border: "1px solid #b59a72" }}>
               <label style={{ display: "block", margin: 0, fontWeight: 800 }}>
-                1대1 종목{" "}
+                1:1 종목{" "}
                 <select
                   disabled={!isHost}
                   value={duelGame}
@@ -435,13 +436,13 @@ export const RoomLobby: React.FC<Props> = ({
                     checked={Boolean(settings.broadcastSpectator)}
                     onChange={(e) => onUpdateSettings({ broadcastSpectator: e.target.checked })}
                   />
-                  📺 방송 관전 모드 (관전자에게 패·오목판 공개 · 대전자와 채팅/음성 격리)
+                  <GameIcon e="📺" />방송 관전 모드 (관전자에게 패·오목판 공개 · 출전자와 채팅/음성 격리)
                 </label>
               )}
               {active.length >= 3 && (
                 <div style={{ marginTop: 8, paddingTop: 6, borderTop: "1px dashed #b59a72" }}>
                   <div style={{ fontSize: "0.84em", fontWeight: 900, marginBottom: 4 }}>
-                    ⚔️ 1:1 출전 대전자 선택 (대기 관전자 {duelBench.length}명:{" "}
+                    <GameIcon e="⚔" />1:1 출전자 선택 (대기 관전자 {duelBench.length}명:{" "}
                     {duelBench.map((p) => p.name).join(", ")})
                   </div>
                   {isHost && onSetDuelists && duelP1 && duelP2 && (
@@ -516,8 +517,8 @@ export const RoomLobby: React.FC<Props> = ({
                   onUpdateSettings({ visibility: e.target.value as RoomSettings["visibility"] })
                 }
               >
-                <option value="private">🔒 비공개 (초대코드 전용)</option>
-                <option value="public">🌐 공개 (방 목록 노출)</option>
+                <option value="private">비공개 (초대 코드 전용)</option>
+                <option value="public">공개 (방 목록 노출)</option>
               </select>
             </label>
             <label style={{ fontSize: "0.9em" }}>
@@ -529,9 +530,9 @@ export const RoomLobby: React.FC<Props> = ({
                   onUpdateSettings({ midGameJoin: e.target.value as RoomSettings["midGameJoin"] })
                 }
               >
-                <option value="spectator">👀 관전자로 입장</option>
-                <option value="deny">🚫 진행 중 입장 차단</option>
-                <option value="play">⚡ 즉시 참전 허용</option>
+                <option value="spectator">관전자로 입장</option>
+                <option value="deny">진행 중 입장 차단</option>
+                <option value="play">즉시 참전 허용</option>
               </select>
             </label>
           </div>
@@ -560,7 +561,7 @@ export const RoomLobby: React.FC<Props> = ({
                               fontWeight: 800,
                             }}
                           >
-                            👑 방장 위임
+                            <GameIcon e="👑" />방장 위임
                           </button>
                         )}
                         {onKickPlayer && (
@@ -577,7 +578,7 @@ export const RoomLobby: React.FC<Props> = ({
                               fontWeight: 800,
                             }}
                           >
-                            🚫 강퇴
+                            <GameIcon e="🚫" />강퇴
                           </button>
                         )}
                       </div>

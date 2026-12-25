@@ -1,3 +1,4 @@
+import { GameIcon } from "../GameIcon";
 import { PuzzleNotice } from "../BoardNote";
 import { PuzzleActions } from "../PuzzleActions";
 import React, { useEffect, useState } from "react";
@@ -13,10 +14,10 @@ interface Props {
 }
 
 const RECT_COLORS = [
-  { bg: "rgba(56, 189, 248, 0.36)", border: "#38bdf8" },
-  { bg: "rgba(52, 211, 153, 0.36)", border: "#34d399" },
-  { bg: "rgba(167, 139, 250, 0.36)", border: "#a78bfa" },
-  { bg: "rgba(251, 113, 133, 0.36)", border: "#fb7185" },
+  { bg: "rgba(127, 179, 200, 0.36)", border: "#7fb3c8" },
+  { bg: "rgba(141, 187, 116, 0.36)", border: "#8dbb74" },
+  { bg: "rgba(183, 154, 200, 0.36)", border: "#b79ac8" },
+  { bg: "rgba(235, 163, 144, 0.36)", border: "#eba390" },
 ];
 
 function inRect(r: number, c: number, rect: TenMadeRect): boolean {
@@ -106,7 +107,7 @@ export const TenMadeView: React.FC<Props> = ({
       ) : (
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center" }}>
           <span className="studio-pill amber">
-            🎯 합 10 영역 찾기: {rects.length} / {data.requiredRects}개
+            <GameIcon e="🎯" />합 10 영역 찾기: {rects.length} / {data.requiredRects}개
           </span>
           <span className="studio-pill cyan">
             {anchor ? "✨ 직사각형의 반대쪽 모서리 칸을 클릭하세요!" : "1) 시작 모서리 클릭 → 2) 끝 모서리 클릭"}
@@ -116,7 +117,7 @@ export const TenMadeView: React.FC<Props> = ({
 
       {!isReveal && msg && (
         <PuzzleNotice>
-          ⚠️ {msg}
+          <GameIcon e="⚠" />{msg}
         </PuzzleNotice>
       )}
 
@@ -128,7 +129,7 @@ export const TenMadeView: React.FC<Props> = ({
           padding: 12,
           borderRadius: 16,
           background: "rgba(29, 25, 19, 0.72)",
-          border: isReveal ? "1.5px solid rgba(52, 211, 153, 0.5)" : "1px solid var(--border)",
+          border: isReveal ? "1.5px solid rgba(141, 187, 116, 0.5)" : "1px solid var(--border)",
         }}
       >
         {data.cells.map((val, idx) => {
@@ -152,14 +153,14 @@ export const TenMadeView: React.FC<Props> = ({
                 background: lockedColor
                   ? lockedColor.bg
                   : isAnchor
-                    ? "rgba(245, 158, 11, 0.34)"
+                    ? "rgba(224, 166, 60, 0.34)"
                     : "rgba(50, 54, 44, 0.85)",
                 border: lockedColor
                   ? `2.5px solid ${lockedColor.border}`
                   : isAnchor
-                    ? "2.5px solid #fbbf24"
+                    ? "2.5px solid #ecc063"
                     : "1.5px solid rgba(190, 173, 134, 0.22)",
-                color: lockedColor ? "#ffffff" : isAnchor ? "#fde68a" : "#f8fafc",
+                color: lockedColor ? "#ffffff" : isAnchor ? "#f5dda0" : "#fbf4e1",
                 fontSize: 20,
                 fontWeight: 900,
                 opacity: isReveal && !lockedColor ? 0.35 : 1,

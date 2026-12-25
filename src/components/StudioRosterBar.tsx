@@ -49,13 +49,13 @@ export const StudioRosterBar: React.FC<Props> = ({ contestants, localMic }) => {
           .split("");
 
         const plaqueBorder = p.isSpeaking
-          ? "#22c55e"
+          ? "#6fa257"
           : isBuzzing
-            ? "#f59e0b"
+            ? "#e0a63c"
             : isSolved
-              ? "#34d399"
+              ? "#8dbb74"
               : isWrong
-                ? "#fb7185"
+                ? "#eba390"
                 : p.isMe
                   ? "#e7b95a"
                   : "#7c522c";
@@ -109,7 +109,7 @@ export const StudioRosterBar: React.FC<Props> = ({ contestants, localMic }) => {
                   overflow: "hidden",
                   textOverflow: "ellipsis",
                   background: isBuzzing
-                    ? "#fde68a"
+                    ? "#f5dda0"
                     : isSolved
                       ? "#dcfce7"
                       : isWrong
@@ -180,9 +180,9 @@ export const StudioRosterBar: React.FC<Props> = ({ contestants, localMic }) => {
                 background: "linear-gradient(180deg, #684126 0%, #3d2413 100%)",
                 border: `2.5px solid ${plaqueBorder}`,
                 boxShadow: isBuzzing
-                  ? "0 0 18px rgba(245, 158, 11, 0.55), 0 6px 12px rgba(0,0,0,0.55)"
+                  ? "0 0 18px rgba(224, 166, 60, 0.55), 0 6px 12px rgba(0,0,0,0.55)"
                   : isSolved
-                    ? "0 0 16px rgba(52, 211, 153, 0.45), 0 6px 12px rgba(0,0,0,0.55)"
+                    ? "0 0 16px rgba(141, 187, 116, 0.45), 0 6px 12px rgba(0,0,0,0.55)"
                     : "0 6px 14px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 224, 175, 0.28)",
               }}
             >

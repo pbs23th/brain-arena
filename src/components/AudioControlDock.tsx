@@ -1,3 +1,4 @@
+import { GameIcon } from "./GameIcon";
 import React, { useEffect, useState } from "react";
 import { Music, SlidersHorizontal, Volume2, VolumeX, X } from "lucide-react";
 import { soundEngine, type AudioSettings } from "../audio/soundEngine";
@@ -68,7 +69,7 @@ export const AudioControlDock: React.FC<Props> = ({ voiceActive = false }) => {
               fontWeight: 900,
             }}
           >
-            <span>🎵 사운드 설정</span>
+            <span><GameIcon e="🎵" />사운드 설정</span>
             <button
               type="button"
               onClick={() => setOpen(false)}
@@ -133,8 +134,8 @@ export const AudioControlDock: React.FC<Props> = ({ voiceActive = false }) => {
           </div>
 
           {voiceActive && (
-            <div style={{ fontSize: 11, color: "#a7f3d0", lineHeight: 1.4 }}>
-              🎧 음성 채팅 중이라 BGM 볼륨이 자동으로 낮아져 있습니다.
+            <div style={{ fontSize: 11, color: "#cbe3bb", lineHeight: 1.4 }}>
+              <GameIcon e="🎧" />음성 채팅 중이라 BGM 볼륨이 자동으로 낮아져 있습니다.
             </div>
           )}
         </div>
@@ -173,7 +174,7 @@ export const AudioControlDock: React.FC<Props> = ({ voiceActive = false }) => {
             borderRadius: 999,
             border: "none",
             background: settings.bgmEnabled ? "#52351b" : "rgba(0,0,0,0.35)",
-            color: settings.bgmEnabled ? "#fde68a" : "#9c8263",
+            color: settings.bgmEnabled ? "#f5dda0" : "#9c8263",
             fontSize: 11.5,
             fontWeight: 800,
             cursor: "pointer",
@@ -203,7 +204,7 @@ export const AudioControlDock: React.FC<Props> = ({ voiceActive = false }) => {
             borderRadius: 999,
             border: "none",
             background: settings.sfxEnabled ? "#52351b" : "rgba(0,0,0,0.35)",
-            color: settings.sfxEnabled ? "#fde68a" : "#9c8263",
+            color: settings.sfxEnabled ? "#f5dda0" : "#9c8263",
             fontSize: 11.5,
             fontWeight: 800,
             cursor: "pointer",

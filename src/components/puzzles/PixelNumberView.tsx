@@ -43,7 +43,7 @@ const Pixel5x5Svg: React.FC<{ mask: number; color: string; hidden?: boolean; glo
         );
       })}
       {hidden && (
-        <text x={55} y={63} textAnchor="middle" fill="#64748b" fontSize={26} fontWeight={900}>
+        <text x={55} y={63} textAnchor="middle" fill="#857a63" fontSize={26} fontWeight={900}>
           ?
         </text>
       )}
@@ -111,21 +111,21 @@ export const PixelNumberView: React.FC<Props> = ({
             padding: 12,
             borderRadius: 16,
             background: "rgba(29, 25, 19, 0.7)",
-            border: isReveal ? "1.5px solid rgba(52, 211, 153, 0.5)" : "1px solid var(--border)",
+            border: isReveal ? "1.5px solid rgba(141, 187, 116, 0.5)" : "1px solid var(--border)",
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
             gap: 8,
           }}
         >
-          <div style={{ fontSize: 12.5, fontWeight: 800, color: "#7dd3fc" }}>십의 자리 (A ⊕ B)</div>
-          <Pixel5x5Svg mask={data.leftA} color="#38bdf8" hidden={hidden} />
-          <div style={{ fontSize: 14, fontWeight: 900, color: "#fcd34d" }}>⊕</div>
-          <Pixel5x5Svg mask={data.leftB} color="#38bdf8" hidden={hidden} />
+          <div style={{ fontSize: 12.5, fontWeight: 800, color: "#a9cfdd" }}>십의 자리 (A ⊕ B)</div>
+          <Pixel5x5Svg mask={data.leftA} color="#7fb3c8" hidden={hidden} />
+          <div style={{ fontSize: 14, fontWeight: 900, color: "#f2d184" }}>⊕</div>
+          <Pixel5x5Svg mask={data.leftB} color="#7fb3c8" hidden={hidden} />
           {isReveal && (
             <>
-              <div style={{ fontSize: 16, fontWeight: 900, color: "#34d399" }}>=</div>
-              <Pixel5x5Svg mask={leftXor} color="#34d399" glow />
+              <div style={{ fontSize: 16, fontWeight: 900, color: "#8dbb74" }}>=</div>
+              <Pixel5x5Svg mask={leftXor} color="#8dbb74" glow />
             </>
           )}
         </div>
@@ -136,21 +136,21 @@ export const PixelNumberView: React.FC<Props> = ({
             padding: 12,
             borderRadius: 16,
             background: "rgba(29, 25, 19, 0.7)",
-            border: isReveal ? "1.5px solid rgba(52, 211, 153, 0.5)" : "1px solid var(--border)",
+            border: isReveal ? "1.5px solid rgba(141, 187, 116, 0.5)" : "1px solid var(--border)",
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
             gap: 8,
           }}
         >
-          <div style={{ fontSize: 12.5, fontWeight: 800, color: "#fcd34d" }}>일의 자리 (A ⊕ B)</div>
-          <Pixel5x5Svg mask={data.rightA} color="#f59e0b" hidden={hidden} />
-          <div style={{ fontSize: 14, fontWeight: 900, color: "#fcd34d" }}>⊕</div>
-          <Pixel5x5Svg mask={data.rightB} color="#f59e0b" hidden={hidden} />
+          <div style={{ fontSize: 12.5, fontWeight: 800, color: "#f2d184" }}>일의 자리 (A ⊕ B)</div>
+          <Pixel5x5Svg mask={data.rightA} color="#e0a63c" hidden={hidden} />
+          <div style={{ fontSize: 14, fontWeight: 900, color: "#f2d184" }}>⊕</div>
+          <Pixel5x5Svg mask={data.rightB} color="#e0a63c" hidden={hidden} />
           {isReveal && (
             <>
-              <div style={{ fontSize: 16, fontWeight: 900, color: "#34d399" }}>=</div>
-              <Pixel5x5Svg mask={rightXor} color="#34d399" glow />
+              <div style={{ fontSize: 16, fontWeight: 900, color: "#8dbb74" }}>=</div>
+              <Pixel5x5Svg mask={rightXor} color="#8dbb74" glow />
             </>
           )}
         </div>

@@ -1,3 +1,4 @@
+import { GameIcon } from "./GameIcon";
 import React, { useEffect, useState } from "react";
 import {
   Headphones,
@@ -84,7 +85,7 @@ export const VoiceControlDock: React.FC<Props> = ({
               style={{
                 background: "transparent",
                 border: "none",
-                color: "#fda4af",
+                color: "#f0b8a8",
                 cursor: "pointer",
                 padding: 2,
                 flexShrink: 0,
@@ -147,7 +148,7 @@ export const VoiceControlDock: React.FC<Props> = ({
               fontWeight: 900,
             }}
           >
-            <span>🎧 음성 채널 참여자 ({voiceMembers.length}명)</span>
+            <span><GameIcon e="🎧" />음성 채널 참여자 ({voiceMembers.length}명)</span>
             <button
               type="button"
               onClick={() => setMixerOpen(false)}
@@ -226,7 +227,7 @@ export const VoiceControlDock: React.FC<Props> = ({
                     padding: "7px 9px",
                     borderRadius: 6,
                     background: isSpeaking ? "rgba(22, 101, 52, 0.35)" : "rgba(255, 245, 220, 0.06)",
-                    border: `1px solid ${isSpeaking ? "#34d399" : "rgba(167, 133, 83, 0.32)"}`,
+                    border: `1px solid ${isSpeaking ? "#8dbb74" : "rgba(167, 133, 83, 0.32)"}`,
                     display: "flex",
                     flexDirection: "column",
                     gap: 6,
@@ -239,8 +240,8 @@ export const VoiceControlDock: React.FC<Props> = ({
                           width: 8,
                           height: 8,
                           borderRadius: "50%",
-                          background: isSpeaking ? "#34d399" : p.voiceMuted ? "#94a3b8" : "#d4a03c",
-                          boxShadow: isSpeaking ? "0 0 8px #34d399" : "none",
+                          background: isSpeaking ? "#8dbb74" : p.voiceMuted ? "#b5a98c" : "#d4a03c",
+                          boxShadow: isSpeaking ? "0 0 8px #8dbb74" : "none",
                           flexShrink: 0,
                         }}
                       />
@@ -259,16 +260,16 @@ export const VoiceControlDock: React.FC<Props> = ({
                     </div>
 
                     <div style={{ display: "flex", alignItems: "center", gap: 5, flexShrink: 0, fontSize: 11 }}>
-                      {p.voiceMuted && <MicOff size={12} color="#fda4af" />}
+                      {p.voiceMuted && <MicOff size={12} color="#f0b8a8" />}
                       {!isMe && (
                         <span
                           style={{
                             color:
                               status === "connected"
-                                ? "#6ee7b7"
+                                ? "#b0d49b"
                                 : status === "failed"
-                                  ? "#fda4af"
-                                  : "#fcd34d",
+                                  ? "#f0b8a8"
+                                  : "#f2d184",
                             fontWeight: 700,
                           }}
                         >
@@ -288,7 +289,7 @@ export const VoiceControlDock: React.FC<Props> = ({
                         style={{
                           background: "transparent",
                           border: "none",
-                          color: isMutedPeer ? "#fda4af" : "#f6d584",
+                          color: isMutedPeer ? "#f0b8a8" : "#f6d584",
                           cursor: "pointer",
                           padding: 2,
                           display: "inline-flex",
@@ -337,9 +338,9 @@ export const VoiceControlDock: React.FC<Props> = ({
           padding: "6px 8px",
           borderRadius: 999,
           background: "rgba(33, 21, 13, 0.94)",
-          border: `2px solid ${amSpeaking ? "#34d399" : "#a78553"}`,
+          border: `2px solid ${amSpeaking ? "#8dbb74" : "#a78553"}`,
           boxShadow: amSpeaking
-            ? "0 0 16px rgba(52, 211, 153, 0.48), 0 8px 20px rgba(0, 0, 0, 0.55)"
+            ? "0 0 16px rgba(141, 187, 116, 0.48), 0 8px 20px rgba(0, 0, 0, 0.55)"
             : "0 8px 20px rgba(0, 0, 0, 0.55)",
           color: "#f8e7bc",
         }}
@@ -373,7 +374,7 @@ export const VoiceControlDock: React.FC<Props> = ({
                   padding: "1px 6px",
                   borderRadius: 999,
                   background: "rgba(0, 0, 0, 0.32)",
-                  color: "#a7f3d0",
+                  color: "#cbe3bb",
                   fontSize: 11,
                 }}
               >
@@ -440,7 +441,7 @@ export const VoiceControlDock: React.FC<Props> = ({
                   gap: 4,
                   padding: "4px 8px",
                   borderRadius: 999,
-                  border: "1px solid #fb7185",
+                  border: "1px solid #eba390",
                   background: "rgba(159, 18, 57, 0.85)",
                   color: "#ffe4e6",
                   fontSize: 11,
@@ -449,7 +450,7 @@ export const VoiceControlDock: React.FC<Props> = ({
                   fontFamily: "inherit",
                 }}
               >
-                ⚠️ 연결 오류 ({voice.failedPeerCount})
+                <GameIcon e="⚠" />연결 오류 ({voice.failedPeerCount})
               </button>
             )}
 

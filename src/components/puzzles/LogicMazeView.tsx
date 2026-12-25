@@ -12,10 +12,10 @@ interface Props {
 }
 
 const COLOR4_STYLES = [
-  { bg: "rgba(244, 63, 94, 0.28)", border: "#f43f5e", text: "#fda4af", label: "R" },
-  { bg: "rgba(52, 211, 153, 0.25)", border: "#34d399", text: "#6ee7b7", label: "G" },
-  { bg: "rgba(56, 189, 248, 0.25)", border: "#38bdf8", text: "#7dd3fc", label: "B" },
-  { bg: "rgba(250, 204, 21, 0.25)", border: "#facc15", text: "#fde047", label: "Y" },
+  { bg: "rgba(216, 87, 63, 0.28)", border: "#d8573f", text: "#f0b8a8", label: "R" },
+  { bg: "rgba(141, 187, 116, 0.25)", border: "#8dbb74", text: "#b0d49b", label: "G" },
+  { bg: "rgba(127, 179, 200, 0.25)", border: "#7fb3c8", text: "#a9cfdd", label: "B" },
+  { bg: "rgba(236, 195, 79, 0.25)", border: "#ecc34f", text: "#f3d56b", label: "Y" },
 ];
 
 export const LogicMazeView: React.FC<Props> = ({
@@ -100,7 +100,7 @@ export const LogicMazeView: React.FC<Props> = ({
           padding: 12,
           borderRadius: 16,
           background: "rgba(29, 25, 19, 0.7)",
-          border: isReveal ? "1.5px solid rgba(52, 211, 153, 0.5)" : "1px solid var(--border)",
+          border: isReveal ? "1.5px solid rgba(141, 187, 116, 0.5)" : "1px solid var(--border)",
         }}
       >
         {Array.from({ length: data.rows * data.cols }, (_, idx) => {
@@ -129,25 +129,25 @@ export const LogicMazeView: React.FC<Props> = ({
                 borderRadius: 11,
                 background:
                   isReveal && inPath
-                    ? "rgba(52, 211, 153, 0.35)"
+                    ? "rgba(141, 187, 116, 0.35)"
                     : colorStyle
                       ? colorStyle.bg
                       : isEnd
-                        ? "rgba(245, 158, 11, 0.25)"
+                        ? "rgba(224, 166, 60, 0.25)"
                         : inPath
-                          ? "rgba(56, 189, 248, 0.24)"
+                          ? "rgba(127, 179, 200, 0.24)"
                           : "rgba(50, 54, 44, 0.78)",
                 border:
                   isReveal && inPath
-                    ? "2.5px solid #34d399"
+                    ? "2.5px solid #8dbb74"
                     : isHead
-                      ? "3px solid #fbbf24"
+                      ? "3px solid #ecc063"
                       : inPath
-                        ? "2px solid #38bdf8"
+                        ? "2px solid #7fb3c8"
                         : reachable
-                          ? "2px dashed rgba(250, 204, 21, 0.75)"
+                          ? "2px dashed rgba(236, 195, 79, 0.75)"
                           : `1.5px solid ${colorStyle ? colorStyle.border : "rgba(190, 173, 134, 0.22)"}`,
-                color: isReveal && inPath ? "#ffffff" : colorStyle ? colorStyle.text : isEnd ? "#fcd34d" : "#f8fafc",
+                color: isReveal && inPath ? "#ffffff" : colorStyle ? colorStyle.text : isEnd ? "#f2d184" : "#fbf4e1",
                 fontWeight: 900,
                 fontSize: data.cols >= 6 ? 18 : 21,
                 opacity: isReveal && !inPath ? 0.38 : 1,
@@ -157,20 +157,20 @@ export const LogicMazeView: React.FC<Props> = ({
                 justifyContent: "center",
                 boxShadow:
                   isReveal && inPath
-                    ? "0 0 12px rgba(52, 211, 153, 0.45)"
+                    ? "0 0 12px rgba(141, 187, 116, 0.45)"
                     : isHead
-                      ? "0 0 14px rgba(251, 191, 36, 0.45)"
+                      ? "0 0 14px rgba(236, 192, 99, 0.45)"
                       : "none",
               }}
             >
               <span>{colorStyle ? colorStyle.label : isEnd ? "G" : val}</span>
               {isStart && (
-                <span style={{ position: "absolute", top: 2, left: 4, fontSize: 9.5, fontWeight: 900, color: "#34d399" }}>
+                <span style={{ position: "absolute", top: 2, left: 4, fontSize: 9.5, fontWeight: 900, color: "#8dbb74" }}>
                   S
                 </span>
               )}
               {isEnd && colorStyle && (
-                <span style={{ position: "absolute", top: 2, left: 4, fontSize: 9.5, fontWeight: 900, color: "#fcd34d" }}>
+                <span style={{ position: "absolute", top: 2, left: 4, fontSize: 9.5, fontWeight: 900, color: "#f2d184" }}>
                   G
                 </span>
               )}
@@ -183,7 +183,7 @@ export const LogicMazeView: React.FC<Props> = ({
                     right: 4,
                     fontSize: 10.5,
                     fontWeight: 900,
-                    color: isReveal ? "#a7f3d0" : "#fde68a",
+                    color: isReveal ? "#cbe3bb" : "#f5dda0",
                   }}
                 >
                   {pIdx + 1}

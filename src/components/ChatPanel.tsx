@@ -1,3 +1,4 @@
+import { withIcons } from "./GameIcon";
 import { IS_PORTAL } from "../platform/env";
 import React, { useEffect, useRef, useState } from "react";
 import { Feather } from "lucide-react";
@@ -114,7 +115,7 @@ export const ChatPanel: React.FC<Props> = ({
                   fontWeight: 600,
                 }}
               >
-                {m.text}
+                {withIcons(m.text)}
               </div>
             );
           }
@@ -133,7 +134,7 @@ export const ChatPanel: React.FC<Props> = ({
                   lineHeight: 1.45,
                 }}
               >
-                {m.text}
+                {withIcons(m.text)}
               </div>
             );
           }

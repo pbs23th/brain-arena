@@ -68,9 +68,9 @@ export const CountdownNumbersView: React.FC<Props> = ({ data, puzzleId, disabled
           style={{
             fontSize: 38,
             fontWeight: 900,
-            color: "#fcd34d",
-            background: "rgba(245, 158, 11, 0.14)",
-            border: "2px solid rgba(245, 158, 11, 0.5)",
+            color: "#f2d184",
+            background: "rgba(224, 166, 60, 0.14)",
+            border: "2px solid rgba(224, 166, 60, 0.5)",
             padding: "6px 24px",
             borderRadius: 16,
           }}
@@ -102,14 +102,14 @@ export const CountdownNumbersView: React.FC<Props> = ({ data, puzzleId, disabled
                 background: used
                   ? "rgba(35, 36, 30, 0.4)"
                   : isLarge
-                    ? "linear-gradient(145deg, rgba(245,158,11,0.28), rgba(234,88,12,0.22))"
-                    : "linear-gradient(145deg, rgba(56,189,248,0.22), rgba(37,99,235,0.22))",
+                    ? "linear-gradient(145deg, rgba(224, 166, 60,0.28), rgba(234,88,12,0.22))"
+                    : "linear-gradient(145deg, rgba(127, 179, 200,0.22), rgba(37,99,235,0.22))",
                 border: used
                   ? "1px dashed var(--border)"
                   : isLarge
-                    ? "2px solid rgba(245, 158, 11, 0.7)"
-                    : "2px solid rgba(56, 189, 248, 0.6)",
-                color: used ? "var(--muted)" : isLarge ? "#fde68a" : "#fff",
+                    ? "2px solid rgba(224, 166, 60, 0.7)"
+                    : "2px solid rgba(127, 179, 200, 0.6)",
+                color: used ? "var(--muted)" : isLarge ? "#f5dda0" : "#fff",
                 opacity: used ? 0.4 : 1,
               }}
             >

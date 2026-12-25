@@ -1,3 +1,4 @@
+import { GameIcon } from "../GameIcon";
 import { PuzzleActions } from "../PuzzleActions";
 import React, { useEffect, useMemo, useState } from "react";
 import { Eye, RotateCcw } from "lucide-react";
@@ -106,14 +107,14 @@ export const MatchstickShapeView: React.FC<Props> = ({
               y1={y1}
               x2={x2}
               y2={y2}
-              stroke={isNewInReveal ? "#34d399" : isPicked ? "#38bdf8" : "#f59e0b"}
+              stroke={isNewInReveal ? "#8dbb74" : isPicked ? "#7fb3c8" : "#e0a63c"}
               strokeWidth={isNewInReveal ? 9 : 8}
               strokeLinecap="round"
               style={{
                 filter: isNewInReveal
-                  ? "drop-shadow(0 0 10px #34d399)"
+                  ? "drop-shadow(0 0 10px #8dbb74)"
                   : isPicked
-                    ? "drop-shadow(0 0 8px #38bdf8)"
+                    ? "drop-shadow(0 0 8px #7fb3c8)"
                     : "drop-shadow(0 2px 4px rgba(0,0,0,0.6))",
               }}
             />
@@ -121,7 +122,7 @@ export const MatchstickShapeView: React.FC<Props> = ({
               cx={isHoriz ? x2 - 4 : x1}
               cy={isHoriz ? y1 : y1 + 4}
               r={5.2}
-              fill={isNewInReveal ? "#a7f3d0" : isPicked ? "#7dd3fc" : "#ef4444"}
+              fill={isNewInReveal ? "#cbe3bb" : isPicked ? "#a9cfdd" : "#cf4a35"}
             />
           </>
         ) : isRemovedInReveal ? (
@@ -130,7 +131,7 @@ export const MatchstickShapeView: React.FC<Props> = ({
             y1={y1}
             x2={x2}
             y2={y2}
-            stroke="#fb7185"
+            stroke="#eba390"
             strokeWidth={6}
             strokeDasharray="6 5"
             strokeLinecap="round"
@@ -142,7 +143,7 @@ export const MatchstickShapeView: React.FC<Props> = ({
             y1={y1}
             x2={x2}
             y2={y2}
-            stroke={canPlace ? "rgba(56, 189, 248, 0.65)" : "rgba(190, 173, 134, 0.16)"}
+            stroke={canPlace ? "rgba(127, 179, 200, 0.65)" : "rgba(190, 173, 134, 0.16)"}
             strokeWidth={canPlace ? 6 : 4}
             strokeDasharray={canPlace ? "5 4" : "3 6"}
             strokeLinecap="round"
@@ -172,7 +173,7 @@ export const MatchstickShapeView: React.FC<Props> = ({
         <>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center" }}>
             <span className="studio-pill amber" style={{ fontSize: 13.5 }}>
-              🎯 목표 정사각형: {data.targetSquares}개 (남는 막대 0개)
+              <GameIcon e="🎯" />목표 정사각형: {data.targetSquares}개 (남는 막대 0개)
             </span>
             <span
               className={`studio-pill ${
@@ -182,7 +183,7 @@ export const MatchstickShapeView: React.FC<Props> = ({
               현재: {liveInfo.squareCount}개{liveInfo.hasLooseStick ? " · 삐져나온 막대 있음" : ""}
             </span>
           </div>
-          <div style={{ fontSize: 13, color: pickedEdge !== null ? "#7dd3fc" : "var(--muted)", fontWeight: 600 }}>
+          <div style={{ fontSize: 13, color: pickedEdge !== null ? "#a9cfdd" : "var(--muted)", fontWeight: 600 }}>
             {pickedEdge !== null
               ? "✨ 옮길 빈 점선 변을 클릭하세요!"
               : "1) 옮길 성냥개비를 클릭하고 → 2) 놓을 빈 점선 자리를 클릭하세요"}
@@ -195,7 +196,7 @@ export const MatchstickShapeView: React.FC<Props> = ({
           padding: 12,
           borderRadius: 16,
           background: "rgba(29, 25, 19, 0.7)",
-          border: isReveal ? "1.5px solid rgba(52, 211, 153, 0.5)" : "1px solid var(--border)",
+          border: isReveal ? "1.5px solid rgba(141, 187, 116, 0.5)" : "1px solid var(--border)",
         }}
       >
         <svg

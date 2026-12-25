@@ -12,12 +12,12 @@
 }
 .match-heading { grid-area:head; display:flex; align-items:center; gap:14px; color:#fae6bb; }
 .match-brand {
-  font:bold clamp(20px,2vw,33px) Georgia,serif; letter-spacing:.055em; color:#f3d395;
+  font:bold clamp(20px,2vw,33px) var(--font-sign); letter-spacing:.055em; color:#f3d395;
   background:linear-gradient(#61422b,#33251c); border:4px double #bc9760;
   padding:.2em .75em; border-radius:7px; box-shadow:0 3px 6px #281b12;
 }
 .match-round,.match-exit { background:#39291fec; border:1px solid #b79763; padding:6px 11px; border-radius:4px; color:#f6e3bf; }
-.match-round { font:bold 13px Georgia,serif; letter-spacing:.07em; }
+.match-round { font:bold 13px var(--font-ui); letter-spacing:.07em; }
 .match-exit { margin-left:auto; display:flex; align-items:center; gap:5px; cursor:pointer; }
 .match-layout > .wooden-clipboard { grid-area:board; min-width:0; background:linear-gradient(115deg,#374136,#1d2b24); border:4px double #af935d; padding:clamp(8px,1.1vw,18px); }
 .match-layout .clipboard-paper { padding:clamp(12px,1.3vw,24px); }
@@ -25,7 +25,7 @@
 .match-layout .btn-buzzer { background:linear-gradient(#ac4836,#792c23); border:2px solid #643427; color:#fff0d6; }
 .match-ledger { grid-area:scores; min-height:0; display:flex; flex-direction:column; background:#eee1c4; padding:8px 12px; color:#302519; border:1px solid #a89570; box-shadow:3px 4px #cfbc99,0 7px 12px #32211599; }
 .match-ledger-head { display:flex; gap:14px; align-items:center; border-bottom:3px double #a49070; padding-bottom:4px; }
-.match-ledger-head h2 { font:800 21px Georgia,"Malgun Gothic",serif; margin:0 0 4px; }
+.match-ledger-head h2 { font:800 21px var(--font-ui); margin:0 0 4px; }
 .match-ledger-head span { font-size:12px; }
 .match-ledger ul { max-height:210px; overflow:auto; padding:0 3px; margin:0; }
 .match-ledger li { display:flex; gap:10px; align-items:center; border-bottom:1px solid #bdab8b; padding:5px 0; }
@@ -36,7 +36,7 @@
 .match-player { min-width:0; flex:1; }
 .match-player strong,.match-player span { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .match-player span { font-size:12px; color:#674f36; }
-.match-score { font:bold 24px Georgia,serif; font-variant-numeric:tabular-nums; }
+.match-score { font:bold 24px var(--font-ui); font-variant-numeric:tabular-nums; }
 .match-score small { font:12px sans-serif; margin-left:3px; }
 .match-layout > .notepad-stack { grid-area:chat; align-self:stretch; height:auto!important; min-height:0!important; min-width:0; }
 .match-layout .notepad-lines { min-height:0!important; }

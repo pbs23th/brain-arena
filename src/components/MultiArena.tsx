@@ -1,3 +1,4 @@
+import { GameIcon, withIcons } from "./GameIcon";
 import { assetUrl } from "../platform/env";
 import { BoardNote, PuzzleNoticeTarget } from "./BoardNote";
 import { MultiplayerScores } from "./MultiplayerScores";
@@ -165,7 +166,7 @@ export const MultiArena: React.FC<Props> = ({
       : isBriefing
         ? "라운드 브리핑"
         : snapshot.graceEndsAt
-          ? "⚡ 추가 득점!"
+          ? "추가 득점!"
           : `ROUND ${snapshot.roundNumber}/${snapshot.totalRounds}`;
 
   const buzzRemainingSec = activeBuzz ? Math.max(0, Math.ceil((activeBuzz.expiresAt - now) / 1000)) : 0;
@@ -487,10 +488,10 @@ export const MultiArena: React.FC<Props> = ({
                 <h2 className="serif-title" style={{ margin: "0 0 6px", fontSize: 34, fontWeight: 900 }}>
                   {snapshot.settings.matchFormat === "team" && snapshot.teamScores
                     ? snapshot.teamScores.red > snapshot.teamScores.blue
-                      ? "🔴 레드 팀 최종 우승!"
+                      ? withIcons("🔴 레드 팀 최종 우승!")
                       : snapshot.teamScores.blue > snapshot.teamScores.red
-                        ? "🔵 블루 팀 최종 우승!"
-                        : "🤝 레드 vs 블루 무승부!"
+                        ? withIcons("🔵 블루 팀 최종 우승!")
+                        : withIcons("🤝 레드 vs 블루 무승부!")
                     : "최종 결과 발표!"}
                 </h2>
                 <p style={{ margin: "0 0 22px", color: "var(--muted)", fontWeight: 600 }}>
@@ -545,11 +546,11 @@ export const MultiArena: React.FC<Props> = ({
                           className="btn btn-primary"
                           onClick={onStartFinaleDuel}
                           style={{
-                            background: "linear-gradient(180deg, #f59e0b, #b45309)",
+                            background: "linear-gradient(180deg, #e0a63c, #b45309)",
                             color: "#fffbeb",
                           }}
                         >
-                          ⚔️{" "}
+                          <GameIcon e="⚔" />{" "}
                           {sortedPlayers.length >= 2 &&
                           Math.abs(sortedPlayers[0].score - sortedPlayers[1].score) <= 150
                             ? "초접전! 상위 2인 결승 데스매치"
@@ -656,7 +657,7 @@ export const MultiArena: React.FC<Props> = ({
                 <div
                   className="puzzle-stage scroll-thin"
                   style={{
-                    borderColor: whiteboardOn ? "#facc15" : undefined,
+                    borderColor: whiteboardOn ? "#ecc34f" : undefined,
                   }}
                 >
                   <div className="chalk-surface" style={{ position: "relative" }}>
@@ -735,7 +736,7 @@ export const MultiArena: React.FC<Props> = ({
               </button>
               <span>
                 {snapshot.revealPaused
-                  ? "⏸ 해설 일시정지 중"
+                  ? withIcons("⏸ 해설 일시정지 중")
                   : `${Math.max(0, Math.ceil((snapshot.reveal.nextRoundAt - now) / 1000))}초 후 진행`}
               </span>
               {isHost && onToggleRevealPause && (
@@ -759,9 +760,9 @@ export const MultiArena: React.FC<Props> = ({
           {!duel && snapshot.phase === "playing" && (
             <footer className="match-actionbar" aria-label="라운드 조작대">
               {isSpectator ? (
-                <span>👀 현재 라운드를 관전 중입니다</span>
+                <span><GameIcon e="👀" />현재 라운드를 관전 중입니다</span>
               ) : isBriefing ? (
-                <span>🎬 라운드 브리핑 중 · {Math.ceil(briefingLeftSec)}초 후 시작!</span>
+                <span><GameIcon e="🎬" />라운드 브리핑 중 · {Math.ceil(briefingLeftSec)}초 후 시작!</span>
               ) : (
                 <>
                   {mode === "buzzer" && !activeBuzz && !alreadySolved && !isLockedOut && (
@@ -770,7 +771,7 @@ export const MultiArena: React.FC<Props> = ({
                         <Bell size={18} /> 부저 누르기 <kbd style={{ fontSize: 11, padding: "1px 5px", borderRadius: 4, background: "rgba(0,0,0,0.28)", marginLeft: 4 }}>SPACE</kbd>
                       </button>
                       <span style={{ fontSize: 12.5, fontWeight: 700 }}>
-                        🔔 답을 알면 [SPACE] 또는 부저를 눌러 도전하세요!
+                        <GameIcon e="🔔" />답을 알면 [SPACE] 또는 부저를 눌러 도전하세요!
                       </span>
                     </>
                   )}
@@ -793,7 +794,7 @@ export const MultiArena: React.FC<Props> = ({
           messages={snapshot.chat}
           onSend={onSendChat}
           disabled={!connected}
-          title="NOTES & CHAT"
+          title="메모 · 채팅"
           teamMode={snapshot.settings.matchFormat === "team"}
           myTeam={me?.team}
         />

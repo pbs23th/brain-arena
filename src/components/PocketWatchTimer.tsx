@@ -189,7 +189,7 @@ export const PocketWatchTimer: React.FC<Props> = ({
             height={26}
             rx={5}
             fill={isLow ? "#3a0d11" : "#22160e"}
-            stroke={isLow ? "#ef4444" : "#8d6232"}
+            stroke={isLow ? "#cf4a35" : "#8d6232"}
             strokeWidth={1.8}
           />
           <text
@@ -197,7 +197,7 @@ export const PocketWatchTimer: React.FC<Props> = ({
             y={77.5}
             textAnchor="middle"
             fill={isLow ? "#fca5a5" : "#fde8b3"}
-            fontFamily="JetBrains Mono, monospace"
+            fontFamily="var(--font-mono)"
             fontSize={16.5}
             fontWeight={900}
             letterSpacing={0.5}
@@ -217,7 +217,7 @@ export const PocketWatchTimer: React.FC<Props> = ({
             letterSpacing: 0.4,
             background: isLow ? "#8f161b" : "rgba(35, 22, 14, 0.85)",
             color: isLow ? "#ffe4e6" : "#f6d584",
-            border: `1.5px solid ${isLow ? "#f87171" : "#8c6234"}`,
+            border: `1.5px solid ${isLow ? "#e07a63" : "#8c6234"}`,
             boxShadow: "0 3px 8px rgba(0, 0, 0, 0.4)",
             whiteSpace: "nowrap",
           }}
