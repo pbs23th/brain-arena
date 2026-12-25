@@ -1,3 +1,4 @@
+import { hasLongPart, PlayerName } from "./PlayerName";
 import { tr } from "../i18n";
 import { GameIcon, withIcons } from "./GameIcon";
 import { assetUrl, IS_PORTAL } from "../platform/env";
@@ -162,7 +163,7 @@ export const RoomLobby: React.FC<Props> = ({
             <span aria-hidden="true">＋</span>}
           {p && <PortraitMic local={mine ? localMic : undefined} speaking={speaking} />}
         </div>
-        <strong title={p?.name} data-long={p ? p.name.split(" ").some(word => word.length > 8) : undefined}>{p ? <>{p.isHost && <span className="ink-crown">♛ </span>}{p.name}</> : tr`초대 대기`}</strong>
+        <strong title={p?.name} data-long={p ? hasLongPart(p.name) : undefined}>{p ? <>{p.isHost && <span className="ink-crown">♛ </span>}<PlayerName name={p.name} /></> : tr`초대 대기`}</strong>
         {p && <small>{mine ? tr`✓ 나` : "READY"}</small>}
         {p && matchFormat === "team" && canMove && (isHost || mine) &&
           <button className="ink-move" type="button" title={tr`${p.name} 팀 변경`}
@@ -545,7 +546,7 @@ export const RoomLobby: React.FC<Props> = ({
                   .filter((p) => p.id !== playerId)
                   .map((p) => (
                     <div key={p.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
-                      <span style={{ fontSize: "0.86em", fontWeight: 800 }}>{p.name}</span>
+                      <span style={{ fontSize: "0.86em", fontWeight: 800, minWidth: 0, overflowWrap: "anywhere" }}><PlayerName name={p.name} /></span>
                       <div style={{ display: "flex", gap: 5 }}>
                         {onTransferHost && (
                           <button

@@ -460,3 +460,10 @@ body:has([role=dialog][aria-modal=true]) .corner-dock { visibility:hidden; }
   .duel-tip { display:none!important; }
   .duel-result { margin-top:0!important; padding:8px 12px!important; gap:8px!important; }
 }
+/* Long names wrap in the scoreboards of matches against the AI */
+@media (orientation:landscape) and (max-height:600px) {
+  .match-player strong { -webkit-line-clamp:3; }
+}
+@media (max-width:820px) and (orientation:portrait) {
+  .solo-duel-players > div > div > div:first-child { font-size:12px!important; line-height:1.05; white-space:normal; overflow-wrap:break-word; }
+}

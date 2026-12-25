@@ -1,3 +1,4 @@
+import { MAX_NAME_LENGTH } from "../shared/protocol";
 import { DurableObject } from "cloudflare:workers";
 import type { MatchFormat, RoomPhase, ScoringMode } from "../shared/protocol";
 import type { Difficulty } from "../shared/puzzles/types";
@@ -318,7 +319,7 @@ export class RoomDirectory extends DurableObject<Env> {
       }
       this.recordEvent(
         "visit",
-        `${(input.name || "방문자").slice(0, 16)} 접속 (${input.country}${input.city ? "/" + input.city : ""} · ${input.device})`
+        `${(input.name || "방문자").slice(0, MAX_NAME_LENGTH)} 접속 (${input.country}${input.city ? "/" + input.city : ""} · ${input.device})`
       );
     }
 

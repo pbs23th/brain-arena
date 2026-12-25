@@ -1,3 +1,4 @@
+import { PlayerName } from "./PlayerName";
 import { tr } from "../i18n";
 import { withIcons } from "./GameIcon";
 import { assetUrl } from "../platform/env";
@@ -632,8 +633,8 @@ export const SoloArena: React.FC<Props> = ({
                         border: idx === 0 ? "2px solid #b45309" : "1.5px solid #bfa680",
                       }}
                     >
-                      <span style={{ fontWeight: 900, fontSize: 16 }}>
-                        <img className="result-portrait" alt="" src={assetUrl('lobby-art/portrait-' + (row.id === "me" ? portrait : aiList.findIndex(ai => ai.id === row.id) + 1) + '.png')} /> #{idx + 1} {row.name}
+                      <span style={{ fontWeight: 900, fontSize: 16, display: "flex", alignItems: "center", gap: 5, minWidth: 0 }}>
+                        <img className="result-portrait" alt="" src={assetUrl('lobby-art/portrait-' + (row.id === "me" ? portrait : aiList.findIndex(ai => ai.id === row.id) + 1) + '.png')} /> <span>#{idx + 1} <PlayerName name={row.name} /></span>
                       </span>
                       <span style={{ fontWeight: 900, fontSize: 20 }}>
                         {tr`${row.score}점`}

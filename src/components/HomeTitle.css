@@ -75,8 +75,9 @@
   font: bold 1.75cqw var(--font-ui);
 }
 /* A long name takes the whole strip, up to the painted pencil */
-.title-signature[data-long="true"] span { display: none; }
-.title-signature[data-long="true"] input { width: 19cqw; padding: 0; text-align: right; letter-spacing: -.01em; }
+.title-signature:is([data-long="true"], [data-long="max"]) span { display: none; }
+.title-signature:is([data-long="true"], [data-long="max"]) input { width: 19cqw; padding: 0; text-align: right; letter-spacing: -.01em; }
+.title-signature[data-long="max"] input { font-size: 1.5cqw; letter-spacing: -.02em; }
 @media (max-aspect-ratio: 1/1) {
   .title-folio { width: min(170vw, 177.6833dvh); }
   .title-screen { display: flex; align-items: center; justify-content: center; }

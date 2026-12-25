@@ -7,6 +7,9 @@ import type {
   PuzzleType,
 } from "./puzzles/types";
 
+/** CrazyGames usernames are 6-20 characters */
+export const MAX_NAME_LENGTH = 20;
+
 export type ScoringMode = "race" | "buzzer";
 
 export type MatchFormat = "ffa" | "team" | "duel";

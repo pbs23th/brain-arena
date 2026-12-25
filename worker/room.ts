@@ -1,3 +1,4 @@
+import { MAX_NAME_LENGTH } from "../shared/protocol";
 import { renderText, stripTextMarks, txt } from "../shared/text";
 import { DurableObject } from "cloudflare:workers";
 import {
@@ -620,7 +621,7 @@ export class BrainRoom extends DurableObject<Env> {
   private async handleJoin(ws: WebSocket, rawId: string, rawName: string, portrait?: number): Promise<void> {
     const choice = typeof portrait === "number" && Number.isInteger(portrait) && portrait >= 0 && portrait < 4 ? portrait : undefined;
     const playerId = rawId.trim().slice(0, 40) || crypto.randomUUID();
-    const cleanName = stripTextMarks(rawName).trim().slice(0, 16) || "Player";
+    const cleanName = stripTextMarks(rawName).trim().slice(0, MAX_NAME_LENGTH) || "Player";
 
     // Block kicked players from rejoining this room session
     if (this.room.kickedIds?.includes(playerId)) {

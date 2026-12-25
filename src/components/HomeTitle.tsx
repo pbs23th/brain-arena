@@ -1,3 +1,4 @@
+import { MAX_NAME_LENGTH } from "../../shared/protocol";
 import { tr } from "../i18n";
 import { withIcons } from "./GameIcon";
 import React, { useEffect, useState } from "react";
@@ -133,7 +134,7 @@ export const HomeTitle: React.FC<Props> = ({
 
         <button className="title-key title-key-multi" type="button" onClick={() => guardAndRun(onSelectMulti)} >{t.multiplayer}</button>
         <button className="title-key title-key-solo" type="button" onClick={() => guardAndRun(onSelectSolo)} >{t.singleplayer}</button>
-        <label className="title-signature" data-long={playerName.length > 9}>
+        <label className="title-signature" data-long={playerName.length > 16 ? "max" : playerName.length > 9}>
           <span>{t.nameLabel}</span>
           <input
             aria-label={t.nicknamePlaceholder}
@@ -142,7 +143,7 @@ export const HomeTitle: React.FC<Props> = ({
               setPlayerName(event.target.value);
               if (event.target.value.trim()) setNameWarn(false);
             }}
-            maxLength={16}
+            maxLength={MAX_NAME_LENGTH}
             placeholder={t.nicknamePlaceholder}
             autoComplete="nickname"
             spellCheck={false}

@@ -1,3 +1,4 @@
+import { MAX_NAME_LENGTH } from "../../shared/protocol";
 import { tr } from "../i18n";
 import { GameIcon, withIcons } from "./GameIcon";
 import { apiUrl } from "../platform/env";
@@ -143,7 +144,7 @@ export const MultiplayerMenu: React.FC<Props> = ({
         <section className="register-page register-host">
           <h1>{tr`멀티플레이`}</h1>
           <label className="register-name">{tr`닉네임`}
-            <input value={playerName} onChange={e => setPlayerName(e.target.value)} maxLength={16} placeholder={tr`이름 입력`} />
+            <input value={playerName} onChange={e => setPlayerName(e.target.value)} maxLength={MAX_NAME_LENGTH} placeholder={tr`이름 입력`} />
           </label>
         <PortraitPicker portrait={portrait} onPortrait={onPortrait} />
           <div className="register-formats" role="group" aria-label={tr`방 대결 방식 선택`}>

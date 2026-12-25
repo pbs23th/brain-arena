@@ -1,3 +1,4 @@
+import { PlayerName } from "../PlayerName";
 import { tr } from "../../i18n";
 import { GameIcon, withIcons } from "../GameIcon";
 import React from "react";
@@ -42,7 +43,7 @@ export const BlackWhiteView: React.FC<Props> = ({ duel, playerId, onAction }) =>
               >
                 <div style={{ fontSize: "max(13px, var(--min-text, 11px))", fontWeight: 900, marginBottom: 4 }}>
                   {isLead && <span style={{ color: "#f2d184", marginRight: 4 }}>{tr`★선공`}</span>}
-                  {p.name}
+                  <PlayerName name={p.name} />
                   {myIndex === idx && <span style={{ fontSize: "max(11px, var(--min-text, 11px))", color: "#b5a98c" }}>{tr` (나)`}</span>}
                 </div>
                 <div className="mono" style={{ fontSize: 28, fontWeight: 900, color: "#fffbeb", lineHeight: 1.1 }}>
@@ -179,7 +180,7 @@ export const BlackWhiteView: React.FC<Props> = ({ duel, playerId, onAction }) =>
                   }}
                 >
                   <div style={{ fontSize: "max(11.5px, var(--min-text, 11px))", fontWeight: 800, color: "#f3e8ff", marginBottom: 5 }}>
-                    {p.name}
+                    <PlayerName name={p.name} />
                     {curPick !== null && (
                       <span style={{ marginLeft: 6, color: "#f5dda0" }}>{tr`· 이번 패 [${curPick}]`}</span>
                     )}

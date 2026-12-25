@@ -1,3 +1,4 @@
+import { PlayerName } from "./PlayerName";
 import { tr } from "../i18n";
 import { withIcons, withoutIcons } from "./GameIcon";
 import { assetUrl } from "../platform/env";
@@ -14,7 +15,7 @@ export function MatchRoster({ players, localMic, portrait }: { portrait?: number
                 <PortraitMic local={p.isMe ? localMic : undefined} speaking={Boolean(p.connected && p.isSpeaking)} />
               </div>
               <div className="match-player">
-                <strong>{p.isHost && "♛ "}{p.name}</strong>
+                <strong>{p.isHost && "♛ "}<PlayerName name={p.name} /></strong>
                 <span title={p.speechBubble && withoutIcons(p.speechBubble)}>{withIcons(p.speechBubble || p.statusTag || (p.isSpeaking ? tr`말하는 중` : p.voiceJoined && p.voiceMuted ? tr`음소거` : ""))}</span>
               </div>
               <b className="match-score">{p.score}<small>{tr`점`}</small></b>

@@ -1,3 +1,4 @@
+import { PlayerName } from "../PlayerName";
 import { tr } from "../../i18n";
 import { withIcons } from "../GameIcon";
 import React, { useEffect, useMemo, useState } from "react";
@@ -83,7 +84,7 @@ export const WallGoView: React.FC<Props> = ({ duel, playerId, onAction }) => {
             }}
           >
             <span style={{ width: 12, height: 12, borderRadius: "50%", background: pColors[idx], border: "1.5px solid #fff" }} />
-            <span>{duel.players[idx].name}</span>
+            <span><PlayerName name={duel.players[idx].name} /></span>
             {duel.scores[idx] > 0 && (
               <span style={{ color: "#f5dda0" }}>
                 {tr`${duel.scores[idx]}칸`}

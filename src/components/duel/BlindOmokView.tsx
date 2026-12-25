@@ -1,3 +1,4 @@
+import { PlayerName } from "../PlayerName";
 import { tr } from "../../i18n";
 import { withIcons } from "../GameIcon";
 import React, { useEffect, useState } from "react";
@@ -71,7 +72,7 @@ export const BlindOmokView: React.FC<Props> = ({ duel, playerId, clockOffsetMs, 
                 border: "1.5px solid #b5a98c",
               }}
             />
-            <span>{duel.players[idx].name}</span>
+            <span><PlayerName name={duel.players[idx].name} /></span>
             <span style={{ fontSize: "max(11px, var(--min-text, 11px))", color: "#b5a98c" }}>{idx === 0 ? tr`흑` : tr`백`}</span>
           </div>
         ))}

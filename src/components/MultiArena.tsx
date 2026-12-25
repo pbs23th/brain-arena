@@ -1,3 +1,4 @@
+import { PlayerName } from "./PlayerName";
 import { tr } from "../i18n";
 import { GameIcon, withIcons } from "./GameIcon";
 import { assetUrl, IS_PORTAL } from "../platform/env";
@@ -527,7 +528,7 @@ export const MultiArena: React.FC<Props> = ({
                           #{idx + 1}
                         </span>
                         <img className="result-portrait" alt="" src={assetUrl('lobby-art/portrait-' + (p.portrait ?? snapshot.players.findIndex(player => player.id === p.id) % 4) + '.png')} />
-                        <span style={{ fontWeight: 900, fontSize: 17 }}>{p.name}</span>
+                        <span style={{ fontWeight: 900, fontSize: 17, overflowWrap: "anywhere" }}><PlayerName name={p.name} /></span>
                       </div>
                       <span style={{ fontSize: 22, fontWeight: 900 }}>
                         {tr`${p.score}점`}

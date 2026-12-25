@@ -1,3 +1,4 @@
+import { PlayerName } from "./PlayerName";
 import { tr } from "../i18n";
 import { withIcons } from "./GameIcon";
 import { assetUrl } from "../platform/env";
@@ -225,7 +226,7 @@ export const SoloDuelArena: React.FC<Props> = ({
                   )}
                   <div style={{ minWidth: 0, flex: 1 }}>
                     <div style={{ fontWeight: 900, fontSize: 13.5, color: "#231812" }}>
-                      {p.name}
+                      <PlayerName name={p.name} />
                     </div>
                     <div style={{ fontSize: 11.5, color: activeTurn ? "#92400e" : "#6b543d", fontWeight: 700 }}>
                       {!isFinished && <>{idx === 0 ? tr`(선공)` : tr`(후공)`}{" "}</>}

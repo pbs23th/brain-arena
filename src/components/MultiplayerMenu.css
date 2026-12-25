@@ -31,7 +31,7 @@
 .register-page h2 { font-size:clamp(19px,2cqw,32px); }
 .register-name { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:.6em; font-weight:700; }
 .register-page input { min-width:0; color:inherit; background:#fff6de66; border:0; border-bottom:1.5px solid #91744c; border-radius:0; text-align:center; padding:.4em; font:inherit; }
-.register-name input { width:9em; }
+.register-name input { width:12em; }
 .register-formats {
   display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(4px,.45cqw,8px);
   width:min(100%, 19em);
