@@ -173,9 +173,9 @@ export const RoomLobby: React.FC<Props> = ({
   const vs = <b className="ink-versus">VS</b>;
   return (
     <main className="ink-lobby" aria-label={tr`Brain Arena 멀티 로비`}>
-      <div className="ink-desk">
+      <div className="ink-desk" data-duel={matchFormat === "duel"}>
         <header className="ink-tools">
-          <span>{connected ? tr`● 연결됨` : tr`○ 재연결 중`}</span>
+          <span className="ink-connection" data-ok={connected}>{connected ? tr`● 연결됨` : tr`○ 재연결 중`}</span>
           <button
             type="button"
             onClick={() => setSettingsOpen(true)}

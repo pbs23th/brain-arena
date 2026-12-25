@@ -42,24 +42,6 @@
 .ink-chat .notepad-lines { padding:.3em!important; }
 .ink-chat form { padding:2px!important; }
 .ink-chat input { min-width:0; width:100%; }
-@media(max-width:720px) and (orientation:portrait) {
-  .ink-lobby { display:block; overflow:auto; }
-  .ink-desk { width:100%; min-height:100%; aspect-ratio:auto; background:#48301f; padding:18px; display:flex; flex-direction:column; align-items:stretch; gap:14px; }
-  .ink-desk::before { content:"BRAIN ARENA"; position:static; background:none; color:#e6c182; text-align:center; font:bold 30px var(--font-sign); }
-  .ink-desk > * { position:static; width:100%; }
-  .ink-tools { justify-content:center; }
-  .ink-desk .ink-code { width:100%; height:auto; padding:8px; font-size:20px; }
-  .ink-console { height:52px; background:#eeddb7; }
-  .ink-console button span { opacity:1; }
-  .ink-console button[aria-pressed=true] { background:#bcbe8c; }
-  .ink-console button i { display:none; }
-  .ink-console select { position:static; width:100%; height:100%; font-size:14px; }
-  .ink-start { border-radius:4px; height:46px; background:#882d24; color:white; }
-  .ink-start:enabled::before { content:attr(data-label); }
-  .ink-start-note { position:static; text-align:center; }
-  .ink-chat { height:310px; background:#f4e9ca; padding:8px; }
-  .ink-chat .notepad-stack > :first-child { display:block; }
-}
 
 .ink-round-setting > span { display:none; }
 @media (min-width:721px), (orientation:landscape) {
@@ -75,12 +57,6 @@
 .solve-time-select { display:inline-flex; align-items:center; gap:.55em; font-weight:700; }
 .solve-time-select select { font:inherit; color:#332315; border:1px solid #aa8d5b; background:#f6e9cb; border-radius:4px; padding:.25em; }
 .ink-solve-time { position:absolute; right:57%; top:78.3%; padding:.25em .65em; color:#392919; background:#efe1be; border:1px solid #9d8766; font-size:clamp(11px,1cqw,16px); }
-@media(max-width:720px) and (orientation:portrait) { .ink-solve-time { position:static; text-align:center; } }
-
-@media(max-width:720px) and (orientation:portrait) {
-  .ink-desk { background:#46301e url("/arena-art/match-desk.jpg") center/cover; }
-  .ink-seats,.ink-chat { background:#efe0c3 url("/menu-art/vellum.jpg") repeat; }
-}
 .ink-seats {
   left:26.4%; top:30.4%; width:47.5%; height:28%; display:grid; align-items:stretch;
   grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr));
@@ -126,17 +102,6 @@
 .ink-duel-games button { border:3px double #8e693a; background:linear-gradient(#fff4d8,#dfc498); color:#352312; font-weight:800; border-radius:.5em; box-shadow:0 2px 2px #180e08; padding:0; }
 .ink-duel-games button[aria-pressed=true] { background:linear-gradient(#37644c,#19382c); border-color:#e6c783; color:#fff2cd; }
 .ink-duel-games button:hover:enabled { filter:brightness(1.15); }
-@media(max-width:720px) and (orientation:portrait) {
-  .ink-seats { height:300px; gap:6px; padding:8px; font-size:12px; }
-  .ink-seats[data-format=duel] { height:180px; padding:8px; }
-  .ink-seats:not([data-format=duel]) .ink-card { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto auto; }
-  .ink-seats:not([data-format=duel]) .ink-photo { grid-row:1; }
-  .ink-card[data-empty=true] strong { grid-row:2; }
-  .ink-duel-games { position:static; height:120px; padding:6px; }
-  .ink-seats { width:100%; }
-  .ink-team { gap:4px; }
-  .ink-versus { font-size:11px; }
-}
 
 /* Short landscape frames: readable text on the same painted desk */
 @media (orientation:landscape) and (max-height:600px) {
@@ -203,5 +168,64 @@
   .ink-seats[data-format=team] .ink-crown { display:none; }
 }
 
-/* Leaves room for the sound and voice buttons under the chat */
-@media (max-width:720px) and (orientation:portrait) { .ink-desk { padding-bottom:70px; } }
+/* Portrait phones: the whole lobby on one screen. Seats and chat share the height the controls leave. */
+@media (max-width:720px) and (orientation:portrait) {
+  .ink-lobby { display:block; min-height:0; overflow:hidden; }
+  .ink-desk {
+    width:100%; height:100%; aspect-ratio:auto; padding:8px 8px 58px; gap:7px;
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-rows:32px 34px minmax(0,1.7fr) var(--rules,40px) 32px 44px minmax(84px,1fr);
+    grid-template-areas:"tools tools" "code code" "seats seats" "rules rules" "time options" "start start" "chat chat";
+    background:#46301e url("/arena-art/match-desk.jpg") center/cover;
+  }
+  .ink-desk::before { display:none; }
+  .ink-desk > :is(header,section,button,div,p,aside):not([role=alert],[role=dialog],.ink-sheet) { position:static; width:auto; height:auto; min-width:0; min-height:0; }
+  .ink-desk > [role=alert] { width:max-content; max-width:94%; white-space:normal!important; }
+  .ink-tools { grid-area:tools; justify-content:space-between; padding:0 8px; gap:6px; font-size:12.5px; white-space:nowrap; }
+  .ink-connection[data-ok=true] { display:none; }
+  .ink-desk .ink-code { grid-area:code; border:1px solid #9d8766; border-radius:4px; font-size:18px; }
+
+  .ink-seats { grid-area:seats; gap:5px; padding:6px; font-size:12px; background:#efe0c3 url("/menu-art/vellum.jpg") repeat; }
+  .ink-seats:not([data-format=duel]) .ink-card { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; gap:2px; padding:3px; }
+  .ink-seats:not([data-format=duel]) .ink-photo { grid-row:1; }
+  .ink-seats .ink-card strong { font-size:11.5px; line-height:1.15; letter-spacing:-.02em; }
+  .ink-seats .ink-card small { position:absolute; left:2px; top:2px; bottom:auto; padding:0 3px; font-size:11px; line-height:1.3; background:#faf1d6; }
+  .ink-seats .ink-card[data-empty=true] strong { display:none; }
+  .ink-seats .ink-card[data-empty=true] .ink-photo { grid-row:1/-1; }
+  .ink-seats[data-format=duel] { padding:8px 12%; gap:8px; }
+  .ink-seats[data-format=duel] .ink-card strong { font-size:14px; }
+  .ink-seats[data-format=team] { gap:3px; padding:4px; }
+  .ink-seats[data-format=team] .ink-card small { left:auto; right:2px; }
+  .ink-crown { position:absolute; right:3px; top:0; z-index:1; font-size:14px; line-height:1.2; }
+  .ink-seats[data-format=team] .ink-crown { top:auto; bottom:34%; }
+  .ink-team { gap:4px; padding:4px; }
+  .ink-team > button { padding:3px 0; font-size:12px; white-space:nowrap; }
+  .ink-card .ink-move { width:24px; height:22px; font-size:13px; }
+  .ink-versus { font-size:11px; }
+
+  .ink-console { grid-area:rules; background:#eeddb7; border-radius:4px; overflow:hidden; }
+  .ink-console button span { opacity:1; }
+  .ink-console button[aria-pressed=true] { background:#bcbe8c; font-weight:800; }
+  .ink-console button i { display:none; }
+  .ink-console select { position:static; width:100%; height:100%; font-size:14px; }
+  .ink-duel-games { grid-area:rules; grid-template-rows:repeat(2,minmax(0,1fr)); padding:6px; gap:5px; font-size:12.5px; line-height:1.1; }
+  .ink-desk[data-duel=true] { --rules:92px; }
+  .ink-solve-time { grid-area:time; display:grid; place-items:center; padding:0 4px; font-size:12.5px; white-space:nowrap; }
+  .ink-solve-time select { padding:2px; }
+  .ink-desk .ink-options { grid-area:options; padding:0; font-size:12.5px; font-weight:700; }
+  .ink-desk[data-duel=true] .ink-options { grid-column:1/-1; }
+
+  /* While the game cannot start, the reason stands on the button itself */
+  .ink-start,.ink-start-note { grid-area:start; }
+  .ink-desk .ink-start { border-radius:5px; background:#882d24; color:#fff; font-size:17px; font-weight:800; }
+  .ink-desk .ink-start:disabled { background:#6b4a40; }
+  .ink-start:enabled::before { content:attr(data-label); }
+  .ink-start-note { place-self:center; border:0; background:none; color:#fff1d8; font-size:13px; text-align:center; pointer-events:none; }
+
+  .ink-chat { grid-area:chat; padding:4px; background:#efe0c3 url("/menu-art/vellum.jpg") repeat; }
+  .ink-chat .notepad-stack { height:100%!important; }
+  .ink-chat .notepad-lines > div { padding-block:2px!important; }
+
+  .ink-desk > .ink-sheet { position:absolute; inset:8px 8px auto; width:auto; padding:.7em .9em; max-height:calc(100% - 70px)!important; font-size:13.5px; }
+  .ink-sheet button { min-height:32px; font-size:12.5px!important; }
+}
