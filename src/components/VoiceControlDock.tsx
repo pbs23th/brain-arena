@@ -48,6 +48,7 @@ export const VoiceControlDock: React.FC<Props> = ({
 
   return (
     <div
+      className="corner-dock dock-voice"
       style={{
         position: "fixed",
         left: 16,

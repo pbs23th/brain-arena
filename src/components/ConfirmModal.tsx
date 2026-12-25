@@ -1,5 +1,6 @@
 import { tr } from "../i18n";
 import React, { useEffect } from "react";
+import { createPortal } from "react-dom";
 
 interface Props {
   open: boolean;
@@ -41,7 +42,8 @@ export const ConfirmModal: React.FC<Props> = ({
 
   if (!open) return null;
 
-  return (
+  // Outside the board, which is scaled to fit the frame
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
@@ -103,6 +105,7 @@ export const ConfirmModal: React.FC<Props> = ({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 };

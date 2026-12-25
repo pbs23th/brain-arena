@@ -63,12 +63,12 @@ export const HexagonSumView: React.FC<Props> = ({
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
       {isReveal ? (
-        <span className="studio-pill emerald" style={{ fontSize: 14, padding: "7px 16px" }}>
+        <span className="studio-pill emerald" style={{ fontSize: "max(14px, var(--min-text, 11px))", padding: "7px 16px" }}>
           {tr`정답 직선 조합: ${activeSel.map((id) => data.cells[id].value).join(" + ")} = ${data.target}`}
         </span>
       ) : (
         <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", justifyContent: "center" }}>
-          <span className="studio-pill amber" style={{ fontSize: 15, padding: "7px 16px" }}>
+          <span className="studio-pill amber" style={{ fontSize: "max(15px, var(--min-text, 11px))", padding: "7px 16px" }}>
             <GameIcon e="🎯" />{tr`목표 합: ${data.target}`}
           </span>
           <span className="studio-pill cyan">
@@ -78,6 +78,7 @@ export const HexagonSumView: React.FC<Props> = ({
       )}
 
       <div
+        className="board-square"
         style={{
           padding: 8,
           borderRadius: 16,
@@ -117,7 +118,7 @@ export const HexagonSumView: React.FC<Props> = ({
                   y={y + 7}
                   textAnchor="middle"
                   fill={isReveal && isSel ? "#ffffff" : isSel ? "#f5dda0" : "#fbf4e1"}
-                  fontSize={20}
+                  fontSize={22}
                   fontWeight={900}
                   style={{ userSelect: "none" }}
                 >

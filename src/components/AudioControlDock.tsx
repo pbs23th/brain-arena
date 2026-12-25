@@ -31,6 +31,7 @@ export const AudioControlDock: React.FC<Props> = ({ voiceActive = false }) => {
 
   return (
     <div
+      className="corner-dock dock-audio"
       data-no-sfx="true"
       style={{
         position: "fixed",

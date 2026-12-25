@@ -121,7 +121,7 @@ export const MakeTargetView: React.FC<Props> = ({ data, puzzleId, disabled, onSu
             key={op}
             type="button"
             className="btn btn-ghost mono"
-            style={{ width: 46, height: 42, fontSize: 18, padding: 0 }}
+            style={{ width: 46, height: 42, fontSize: "max(18px, var(--min-text, 11px))", padding: 0 }}
             disabled={disabled}
             onClick={() => appendOp(op)}
           >
@@ -145,7 +145,7 @@ export const MakeTargetView: React.FC<Props> = ({ data, puzzleId, disabled, onSu
             onChange={(e) => setExpr(e.target.value)}
             placeholder={tr`직접 입력하거나 위 카드를 클릭 (예: (8 - 4) * 6)`}
             disabled={disabled}
-            style={{ fontSize: 17, textAlign: "center", fontWeight: 700 }}
+            style={{ fontSize: "max(17px, var(--min-text, 11px))", textAlign: "center", fontWeight: 700 }}
           />
           <button type="submit" className="btn btn-primary" disabled={disabled || !expr.trim()}>
             {tr`제출`}

@@ -127,7 +127,7 @@ export const CountdownNumbersView: React.FC<Props> = ({ data, puzzleId, disabled
             key={op}
             type="button"
             className="btn btn-ghost mono"
-            style={{ width: 44, height: 40, fontSize: 18, padding: 0 }}
+            style={{ width: 44, height: 40, fontSize: "max(18px, var(--min-text, 11px))", padding: 0 }}
             disabled={disabled}
             onClick={() => appendOp(op)}
           >
@@ -151,7 +151,7 @@ export const CountdownNumbersView: React.FC<Props> = ({ data, puzzleId, disabled
             onChange={(e) => setExpr(e.target.value)}
             placeholder={tr`수식 입력 (예: (100 + 25) * 3 - 7)`}
             disabled={disabled}
-            style={{ fontSize: 17, textAlign: "center", fontWeight: 700 }}
+            style={{ fontSize: "max(17px, var(--min-text, 11px))", textAlign: "center", fontWeight: 700 }}
           />
           <button type="submit" className="btn btn-primary" disabled={disabled || !expr.trim()}>
             {tr`제출`}

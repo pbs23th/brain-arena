@@ -946,7 +946,6 @@ export const EN: Record<string, string> = {
   "정답 하이라이트: {0}": "Answer: {0}",
   "{0}번 정육면체": "Cube {0}",
   "최종 윗면 [{0}]": "Final top face [{0}]",
-  "✓ 정답": "✓ Correct",
   "시작 윗면: {0}": "Top at start: {0}",
   "시작 앞면(↓방향): {0}": "Front at start (↓ side): {0}",
 

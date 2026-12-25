@@ -40,13 +40,13 @@ const IsometricCubeSvg: React.FC<{ cube: DiceCubeChoice }> = ({ cube }) => {
         strokeWidth={2}
         strokeLinejoin="round"
       />
-      <text x={55} y={40} textAnchor="middle" fill="#ffffff" fontSize={19} fontWeight={900}>
+      <text x={55} y={40} textAnchor="middle" fill="#ffffff" fontSize={22} fontWeight={900}>
         {cube.top}
       </text>
-      <text x={32} y={76} textAnchor="middle" fill="#fbf4e1" fontSize={19} fontWeight={900}>
+      <text x={32} y={76} textAnchor="middle" fill="#fbf4e1" fontSize={22} fontWeight={900}>
         {cube.front}
       </text>
-      <text x={78} y={76} textAnchor="middle" fill="#eae0c8" fontSize={19} fontWeight={900}>
+      <text x={78} y={76} textAnchor="middle" fill="#eae0c8" fontSize={22} fontWeight={900}>
         {cube.right}
       </text>
     </svg>
@@ -102,7 +102,7 @@ export const DiceNetView: React.FC<Props> = ({ data, disabled, revealCanonical, 
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16 }}>
       {isReveal && (
-        <span className="studio-pill emerald" style={{ fontSize: 13.5 }}>
+        <span className="studio-pill emerald" style={{ fontSize: "max(13.5px, var(--min-text, 11px))" }}>
           {tr`정답 하이라이트: ${data.subkind === "match_3d"
             ? tr`${Number(canonicalStr) + 1}번 정육면체`
             : tr`최종 윗면 [${canonicalStr}]`}`}
@@ -165,6 +165,7 @@ export const DiceNetView: React.FC<Props> = ({ data, disabled, revealCanonical, 
 
       {data.subkind === "match_3d" ? (
         <div
+          className="board-choices"
           style={{
             display: "grid",
             gridTemplateColumns: "repeat(auto-fit, minmax(122px, 1fr))",
@@ -194,8 +195,8 @@ export const DiceNetView: React.FC<Props> = ({ data, disabled, revealCanonical, 
                   opacity: isReveal && !isWinner ? 0.32 : 1,
                 }}
               >
-                <span style={{ fontSize: 11.5, color: isWinner ? "#b0d49b" : "var(--muted)" }}>
-                  {tr`${idx + 1}번 ${isWinner ? tr`✓ 정답` : ""}`}
+                <span style={{ fontSize: "max(11.5px, var(--min-text, 11px))", color: isWinner ? "#b0d49b" : "var(--muted)" }}>
+                  {tr`${idx + 1}번 ${isWinner ? "✓" : ""}`}
                 </span>
                 <IsometricCubeSvg cube={cube} />
               </button>
@@ -203,7 +204,7 @@ export const DiceNetView: React.FC<Props> = ({ data, disabled, revealCanonical, 
           })}
         </div>
       ) : (
-        <>
+        <div className="board-side" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16 }}>
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center" }}>
               <span className="studio-pill amber">{tr`시작 윗면: ${data.rollStartTop}`}</span>
@@ -220,7 +221,7 @@ export const DiceNetView: React.FC<Props> = ({ data, disabled, revealCanonical, 
                     border: "1px solid rgba(127, 179, 200, 0.45)",
                     color: "#e0f2fe",
                     fontWeight: 800,
-                    fontSize: 14,
+                    fontSize: "max(14px, var(--min-text, 11px))",
                   }}
                 >
                   {idx + 1}. {tr(DIR_LABELS[m])}
@@ -239,7 +240,7 @@ export const DiceNetView: React.FC<Props> = ({ data, disabled, revealCanonical, 
                   className="choice-btn"
                   style={{
                     minWidth: 64,
-                    fontSize: 20,
+                    fontSize: "max(20px, var(--min-text, 11px))",
                     borderColor: isWinner ? "#8dbb74" : undefined,
                     background: isWinner ? "rgba(141, 187, 116, 0.25)" : undefined,
                     opacity: isReveal && !isWinner ? 0.32 : 1,
@@ -252,7 +253,7 @@ export const DiceNetView: React.FC<Props> = ({ data, disabled, revealCanonical, 
               );
             })}
           </div>
-        </>
+        </div>
       )}
     </div>
   );

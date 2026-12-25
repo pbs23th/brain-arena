@@ -98,7 +98,7 @@ export const LightsOutView: React.FC<Props> = ({
           <button
             type="button"
             className="btn btn-ghost"
-            style={{ padding: "6px 12px", fontSize: 12.5 }}
+            style={{ padding: "6px 12px", fontSize: "max(12.5px, var(--min-text, 11px))" }}
             onClick={() => setReplayRunId((n) => n + 1)}
           >
             <Play size={14} />{tr` 다시 재생`}
@@ -188,7 +188,7 @@ export const LightsOutView: React.FC<Props> = ({
                     borderRadius: "50%",
                     background: solOrder < replayStep ? "#6fa257" : "#0284c7",
                     color: "#fff",
-                    fontSize: 11.5,
+                    fontSize: "max(11.5px, var(--min-text, 11px))",
                     fontWeight: 900,
                     display: "flex",
                     alignItems: "center",

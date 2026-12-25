@@ -211,13 +211,13 @@ export const MatchstickView: React.FC<Props> = ({
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16 }}>
       {isReveal ? (
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center", alignItems: "center" }}>
-          <span className="studio-pill emerald" style={{ fontSize: 13.5 }}>
+          <span className="studio-pill emerald" style={{ fontSize: "max(13.5px, var(--min-text, 11px))" }}>
             {tr`정답 재현: 빨간 점선(제거) → 초록 성냥(이동)`}
           </span>
           <button
             type="button"
             className="btn btn-ghost"
-            style={{ padding: "6px 12px", fontSize: 12.5 }}
+            style={{ padding: "6px 12px", fontSize: "max(12.5px, var(--min-text, 11px))" }}
             onClick={() => setShowOriginalInReveal((v) => !v)}
           >
             <Eye size={14} /> {showOriginalInReveal ? tr`정답 모양 보기` : tr`원래 문제와 비교`}
@@ -225,12 +225,12 @@ export const MatchstickView: React.FC<Props> = ({
         </div>
       ) : (
         <>
-          <div className="studio-pill amber" style={{ fontSize: 13.5, padding: "6px 14px" }}>
+          <div className="studio-pill amber" style={{ fontSize: "max(13.5px, var(--min-text, 11px))", padding: "6px 14px" }}>
             <GameIcon e="🎯" />{badgeText}
           </div>
           <div
             style={{
-              fontSize: 13,
+              fontSize: "max(13px, var(--min-text, 11px))",
               color: picked ? "#a9cfdd" : "var(--muted)",
               fontWeight: 600,
               textAlign: "center",
@@ -306,7 +306,7 @@ export const MatchstickView: React.FC<Props> = ({
                         y={132}
                         textAnchor="middle"
                         fill="#857a63"
-                        fontSize={10}
+                        style={{ fontSize: "max(10px, var(--min-text, 11px))" }}
                         fontWeight={700}
                       >
                         {slot.kind === "op" ? tr`기호` : tr`빈자리`}

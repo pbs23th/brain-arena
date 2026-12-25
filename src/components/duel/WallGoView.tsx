@@ -64,7 +64,7 @@ export const WallGoView: React.FC<Props> = ({ duel, playerId, onAction }) => {
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
+    <div className="duel-view" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
       {/* Player Strip */}
       <div style={{ display: "flex", gap: 14, alignItems: "center", justifyContent: "center", flexWrap: "wrap" }}>
         {[0, 1].map((idx) => (
@@ -78,7 +78,7 @@ export const WallGoView: React.FC<Props> = ({ duel, playerId, onAction }) => {
               borderRadius: 8,
               background: duel.turnIndex === idx && duel.winnerIndex === null ? "rgba(224, 166, 60,0.2)" : "rgba(35, 36, 30,0.55)",
               border: `2px solid ${duel.turnIndex === idx && duel.winnerIndex === null ? pColors[idx] : "rgba(181, 169, 140,0.28)"}`,
-              fontSize: 13,
+              fontSize: "max(13px, var(--min-text, 11px))",
               fontWeight: 800,
             }}
           >
@@ -93,7 +93,7 @@ export const WallGoView: React.FC<Props> = ({ duel, playerId, onAction }) => {
         ))}
       </div>
 
-      <div style={{ fontSize: 13, fontWeight: 700, color: "#fef3c7", textAlign: "center" }}>
+      <div style={{ fontSize: "max(13px, var(--min-text, 11px))", fontWeight: 700, color: "#fef3c7", textAlign: "center" }}>
         {withIcons(duel.lastMessage)}
         {isMyTurn && duel.subPhase === "move" && !selectedPieceId && tr` (먼저 내 말을 클릭하세요)`}
       </div>

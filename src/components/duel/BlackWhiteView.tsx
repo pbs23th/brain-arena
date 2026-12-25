@@ -27,7 +27,7 @@ export const BlackWhiteView: React.FC<Props> = ({ duel, playerId, onAction }) =>
           return (
             <React.Fragment key={p.id}>
               {idx === 1 && (
-                <div className="mono" style={{ textAlign: "center", fontWeight: 900, fontSize: 18, color: "#f5dda0" }}>
+                <div className="mono" style={{ textAlign: "center", fontWeight: 900, fontSize: "max(18px, var(--min-text, 11px))", color: "#f5dda0" }}>
                   R{duel.round}/9
                 </div>
               )}
@@ -40,15 +40,15 @@ export const BlackWhiteView: React.FC<Props> = ({ duel, playerId, onAction }) =>
                   textAlign: "center",
                 }}
               >
-                <div style={{ fontSize: 13, fontWeight: 900, marginBottom: 4 }}>
+                <div style={{ fontSize: "max(13px, var(--min-text, 11px))", fontWeight: 900, marginBottom: 4 }}>
                   {isLead && <span style={{ color: "#f2d184", marginRight: 4 }}>{tr`★선공`}</span>}
                   {p.name}
-                  {myIndex === idx && <span style={{ fontSize: 11, color: "#b5a98c" }}>{tr` (나)`}</span>}
+                  {myIndex === idx && <span style={{ fontSize: "max(11px, var(--min-text, 11px))", color: "#b5a98c" }}>{tr` (나)`}</span>}
                 </div>
                 <div className="mono" style={{ fontSize: 28, fontWeight: 900, color: "#fffbeb", lineHeight: 1.1 }}>
                   {duel.scores[idx]}
                 </div>
-                <div style={{ display: "flex", justifyContent: "center", gap: 8, marginTop: 6, fontSize: 11.5 }}>
+                <div style={{ display: "flex", justifyContent: "center", gap: 8, marginTop: 6, fontSize: "max(11.5px, var(--min-text, 11px))" }}>
                   <span style={{ padding: "1px 7px", borderRadius: 4, background: "#111827", border: "1px solid #857a63", color: "#eae0c8" }}>
                     {tr`흑 ${blk}`}
                   </span>
@@ -63,7 +63,7 @@ export const BlackWhiteView: React.FC<Props> = ({ duel, playerId, onAction }) =>
                       display: "inline-block",
                       padding: "3px 10px",
                       borderRadius: 6,
-                      fontSize: 12,
+                      fontSize: "max(12px, var(--min-text, 11px))",
                       fontWeight: 900,
                       background: submitted === "black" ? "#09090b" : "#fbf4e1",
                       color: submitted === "black" ? "#f5dda0" : "#18181b",
@@ -87,7 +87,7 @@ export const BlackWhiteView: React.FC<Props> = ({ duel, playerId, onAction }) =>
           borderRadius: 8,
           background: "rgba(35, 36, 30, 0.72)",
           border: "1px solid rgba(212, 160, 60, 0.35)",
-          fontSize: 13.5,
+          fontSize: "max(13.5px, var(--min-text, 11px))",
           fontWeight: 700,
           color: "#fef3c7",
         }}
@@ -98,7 +98,7 @@ export const BlackWhiteView: React.FC<Props> = ({ duel, playerId, onAction }) =>
       {/* My 0..8 Tile Hand */}
       {myIndex !== -1 && duel.winnerIndex === null && (
         <div>
-          <div style={{ fontSize: 12, fontWeight: 800, color: "#d8ccb0", marginBottom: 8, textAlign: "center" }}>
+          <div style={{ fontSize: "max(12px, var(--min-text, 11px))", fontWeight: 800, color: "#d8ccb0", marginBottom: 8, textAlign: "center" }}>
             {isMyTurn
               ? tr`낼 타일을 선택하세요 (짝수=흑, 홀수=백)`
               : duel.myCurrentPick !== null
@@ -130,7 +130,7 @@ export const BlackWhiteView: React.FC<Props> = ({ duel, playerId, onAction }) =>
                       ? "linear-gradient(180deg, #27272a, #09090b)"
                       : "linear-gradient(180deg, #ffffff, #e7e5e4)",
                     color: isBlack ? "#fef3c7" : "#18181b",
-                    fontSize: 24,
+                    fontSize: "max(24px, var(--min-text, 11px))",
                     fontWeight: 900,
                     cursor: has && isMyTurn ? "pointer" : "not-allowed",
                     opacity: has ? (isMyTurn ? 1 : 0.72) : 0.16,
@@ -160,7 +160,7 @@ export const BlackWhiteView: React.FC<Props> = ({ duel, playerId, onAction }) =>
             gap: 8,
           }}
         >
-          <div style={{ fontSize: 11.5, fontWeight: 900, color: "#e9d5ff", textAlign: "center" }}>
+          <div style={{ fontSize: "max(11.5px, var(--min-text, 11px))", fontWeight: 900, color: "#e9d5ff", textAlign: "center" }}>
             <GameIcon e="📺" />{tr`방송 관전 시점 (양측 패 실시간 공개 · 출전자와 채팅/음성 격리 중)`}
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
@@ -178,7 +178,7 @@ export const BlackWhiteView: React.FC<Props> = ({ duel, playerId, onAction }) =>
                     border: "1px solid rgba(183, 154, 200, 0.25)",
                   }}
                 >
-                  <div style={{ fontSize: 11.5, fontWeight: 800, color: "#f3e8ff", marginBottom: 5 }}>
+                  <div style={{ fontSize: "max(11.5px, var(--min-text, 11px))", fontWeight: 800, color: "#f3e8ff", marginBottom: 5 }}>
                     {p.name}
                     {curPick !== null && (
                       <span style={{ marginLeft: 6, color: "#f5dda0" }}>{tr`· 이번 패 [${curPick}]`}</span>
@@ -200,7 +200,7 @@ export const BlackWhiteView: React.FC<Props> = ({ duel, playerId, onAction }) =>
                             display: "inline-flex",
                             alignItems: "center",
                             justifyContent: "center",
-                            fontSize: 13,
+                            fontSize: "max(13px, var(--min-text, 11px))",
                             fontWeight: 900,
                             background: isBlack ? "#09090b" : "#fbf4e1",
                             color: isBlack ? "#fef3c7" : "#18181b",
@@ -240,12 +240,12 @@ export const BlackWhiteView: React.FC<Props> = ({ duel, playerId, onAction }) =>
                 borderRadius: 7,
                 background: "rgba(35, 36, 30, 0.72)",
                 border: "1px solid rgba(181, 169, 140, 0.25)",
-                fontSize: 11.5,
+                fontSize: "max(11.5px, var(--min-text, 11px))",
                 textAlign: "center",
                 minWidth: 66,
               }}
             >
-              <div className="mono" style={{ fontSize: 10, color: "#b5a98c", marginBottom: 3 }}>
+              <div className="mono" style={{ fontSize: "max(10px, var(--min-text, 11px))", color: "#b5a98c", marginBottom: 3 }}>
                 R{h.round}
               </div>
               <div style={{ display: "flex", justifyContent: "center", gap: 4, marginBottom: 3 }}>
@@ -269,7 +269,7 @@ export const BlackWhiteView: React.FC<Props> = ({ duel, playerId, onAction }) =>
                   </span>
                 ))}
               </div>
-              <div style={{ fontSize: 10, fontWeight: 800, color: h.winnerIndex === "draw" ? "#b5a98c" : "#b0d49b" }}>
+              <div style={{ fontSize: "max(10px, var(--min-text, 11px))", fontWeight: 800, color: h.winnerIndex === "draw" ? "#b5a98c" : "#b0d49b" }}>
                 {h.winnerIndex === "draw" ? tr`무승부` : duel.players[h.winnerIndex].name.slice(0, 4)}
               </div>
             </div>

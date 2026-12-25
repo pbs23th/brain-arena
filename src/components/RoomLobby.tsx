@@ -590,13 +590,14 @@ export const RoomLobby: React.FC<Props> = ({
         </section>}
         <button
           className="ink-start"
+          data-label={tr`게임 시작`}
           disabled={!canStart}
           onClick={onStartGame}
           title={startBlockReason ?? (isHost ? tr`게임 시작` : tr`방장 시작 대기`)}
           aria-label={startBlockReason ?? (isHost ? tr`게임 시작` : tr`방장 시작 대기`)}
         >
-          {!isHost ? <span>{tr`방장 시작 대기`}</span> : startBlockReason ? <span>{startBlockReason}</span> : null}
         </button>
+        {(!isHost || startBlockReason) && <p className="ink-start-note" role="status">{isHost ? startBlockReason : tr`방장 시작 대기`}</p>}
         <aside className="ink-chat"><ChatPanel messages={snapshot.chat} onSend={onSendChat} disabled={!connected} title="NOTES & CHAT" teamMode={matchFormat === "team"} myTeam={me?.team} /></aside>
       </div>
       <ConfirmModal

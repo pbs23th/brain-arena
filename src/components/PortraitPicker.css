@@ -4,7 +4,7 @@ button.portrait-choice,.portrait-album button {
 }
 .title-folio .portrait-choice {
   position:absolute; left:63.8%; top:75%; width:7.5%; transform:rotate(5deg);
-  font-size:clamp(10px,1.04cqw,18px); padding:.32cqw;
+  font-size:clamp(11px,1.04cqw,18px); line-height:1.1; padding:.32cqw;
 }
 .portrait-choice img,.portrait-album img { width:100%; display:block; aspect-ratio:1; object-fit:cover; object-position:center 25%; }
 .portrait-choice span,.portrait-album span { display:block; padding:.24em 0; }

@@ -59,12 +59,12 @@ export const EquationPyramidView: React.FC<Props> = ({
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
       {isReveal ? (
-        <span className="studio-pill emerald" style={{ fontSize: 14.5, padding: "7px 16px" }}>
+        <span className="studio-pill emerald" style={{ fontSize: "max(14.5px, var(--min-text, 11px))", padding: "7px 16px" }}>
           {tr`정답 피라미드 경로: ${expr} = ${data.target}`}
         </span>
       ) : (
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center" }}>
-          <span className="studio-pill amber" style={{ fontSize: 15, padding: "7px 16px" }}>
+          <span className="studio-pill amber" style={{ fontSize: "max(15px, var(--min-text, 11px))", padding: "7px 16px" }}>
             <GameIcon e="🎯" />{tr`목표 숫자: ${data.target}`}
           </span>
           <span className="studio-pill cyan">
@@ -74,6 +74,7 @@ export const EquationPyramidView: React.FC<Props> = ({
       )}
 
       <div
+        className="board-hug"
         style={{
           display: "flex",
           flexDirection: "column",
@@ -125,7 +126,7 @@ export const EquationPyramidView: React.FC<Props> = ({
                               ? "1.5px solid rgba(127, 179, 200, 0.35)"
                               : "1.5px solid rgba(190, 173, 134, 0.25)",
                     color: isReveal && isSel ? "#ffffff" : isSel ? "#f5dda0" : isOp ? "#a9cfdd" : "#fbf4e1",
-                    fontSize: 21,
+                    fontSize: "max(21px, var(--min-text, 11px))",
                     fontWeight: 900,
                     opacity: isReveal && !isSel ? 0.32 : 1,
                     cursor: disabled || isReveal ? "default" : nextOk || isSel ? "pointer" : "default",
@@ -138,7 +139,7 @@ export const EquationPyramidView: React.FC<Props> = ({
                         position: "absolute",
                         top: 2,
                         right: 5,
-                        fontSize: 10.5,
+                        fontSize: "max(10.5px, var(--min-text, 11px))",
                         color: isReveal ? "#cbe3bb" : "#f2d184",
                       }}
                     >

@@ -77,7 +77,7 @@ export const LogicMazeView: React.FC<Props> = ({
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
       {isReveal ? (
-        <span className="studio-pill emerald" style={{ fontSize: 13.5 }}>
+        <span className="studio-pill emerald" style={{ fontSize: "max(13.5px, var(--min-text, 11px))" }}>
           {tr`정답 최단 경로 표시 (${activePath.length - 1}${data.ruleKind === "number_jump" ? tr`점프` : tr`보`} · 1 → ${activePath.length})`}
         </span>
       ) : (
@@ -150,7 +150,7 @@ export const LogicMazeView: React.FC<Props> = ({
                           : `1.5px solid ${colorStyle ? colorStyle.border : "rgba(190, 173, 134, 0.22)"}`,
                 color: isReveal && inPath ? "#ffffff" : colorStyle ? colorStyle.text : isEnd ? "#f2d184" : "#fbf4e1",
                 fontWeight: 900,
-                fontSize: data.cols >= 6 ? 18 : 21,
+                fontSize: `max(${data.cols >= 6 ? 18 : 21}px, var(--min-text, 11px))`,
                 opacity: isReveal && !inPath ? 0.38 : 1,
                 cursor: disabled || isReveal ? "default" : reachable || inPath ? "pointer" : "default",
                 display: "flex",
@@ -166,12 +166,12 @@ export const LogicMazeView: React.FC<Props> = ({
             >
               <span>{colorStyle ? colorStyle.label : isEnd ? "G" : val}</span>
               {isStart && (
-                <span style={{ position: "absolute", top: 2, left: 4, fontSize: 9.5, fontWeight: 900, color: "#8dbb74" }}>
+                <span style={{ position: "absolute", top: 2, left: 4, fontSize: "max(9.5px, var(--min-text, 11px))", fontWeight: 900, color: "#8dbb74" }}>
                   S
                 </span>
               )}
               {isEnd && colorStyle && (
-                <span style={{ position: "absolute", top: 2, left: 4, fontSize: 9.5, fontWeight: 900, color: "#f2d184" }}>
+                <span style={{ position: "absolute", top: 2, left: 4, fontSize: "max(9.5px, var(--min-text, 11px))", fontWeight: 900, color: "#f2d184" }}>
                   G
                 </span>
               )}
@@ -182,7 +182,7 @@ export const LogicMazeView: React.FC<Props> = ({
                     position: "absolute",
                     bottom: 1,
                     right: 4,
-                    fontSize: 10.5,
+                    fontSize: "max(10.5px, var(--min-text, 11px))",
                     fontWeight: 900,
                     color: isReveal ? "#cbe3bb" : "#f5dda0",
                   }}

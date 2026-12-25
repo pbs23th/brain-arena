@@ -18,6 +18,7 @@ import {
 } from "../../shared/duel";
 import { soundEngine } from "../audio/soundEngine";
 import { recordSoloDuelOutcome } from "../storage/soloStats";
+import { FitBoard } from "./FitBoard";
 import { BoardNote } from "./BoardNote";
 import { ConfirmModal } from "./ConfirmModal";
 import { DuelRenderer } from "./duel/DuelRenderer";
@@ -200,7 +201,7 @@ export const SoloDuelArena: React.FC<Props> = ({
             </div>
           </div>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: 8, padding: "4px 2px" }}>
+          <div className="solo-duel-players" style={{ display: "flex", flexDirection: "column", gap: 8, padding: "4px 2px" }}>
             {serverState.players.map((p, idx) => {
               const activeTurn = !isFinished && serverState.turnIndex === idx;
               return (
@@ -303,7 +304,8 @@ export const SoloDuelArena: React.FC<Props> = ({
                   <span role="status">{notice}</span>
                 </BoardNote>
               )}
-              <div className="puzzle-stage scroll-thin" style={{ height: "auto", flex: 1, padding: "14px 12px" }}>
+              <div className="puzzle-stage scroll-thin" >
+                  <div className="chalk-surface"><FitBoard resetKey={`${publicDuel.gameType}:${isFinished}`}>
                 <DuelRenderer
                   duel={publicDuel}
                   playerId={HUMAN_ID}
@@ -313,6 +315,7 @@ export const SoloDuelArena: React.FC<Props> = ({
                   onRematch={() => startMatch(gameType, !humanFirst)}
                   onReturnLobby={onExit}
                 />
+                  </FitBoard></div>
               </div>
             </div>
           </div>

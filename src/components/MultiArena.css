@@ -41,7 +41,7 @@
 .match-layout > .notepad-stack { grid-area:chat; align-self:stretch; height:auto!important; min-height:0!important; min-width:0; }
 .match-layout .notepad-lines { min-height:0!important; }
 .match-layout .notepad-stack input { min-width:0; }
-@media(max-width:820px) {
+@media (max-width:820px) and (orientation:portrait) {
   .match-layout { height:auto; min-height:0; grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto auto auto; grid-template-areas:"head" "scores" "board" "chat"; }
   .match-ledger { flex-direction:row; gap:8px; padding:4px; }
   .match-ledger-head { flex:none; border:0; padding:0; }
@@ -80,34 +80,37 @@
   padding: 10px 8px;
   overflow: visible;
 }
-.match-puzzle-content { min-width: 0; }
-@container (min-width: 700px) {
-  .match-puzzle-content { zoom: 1.12; }
-}
-@media (min-height: 780px) {
-  @container (min-width: 840px) {
-    .match-puzzle-content { zoom: 1.25; }
-  }
-}
-@media (max-width: 820px) {
+.match-puzzle-content { min-width: 0; font-size:max(16px,var(--min-text,11px)); --lights-grid-width:min(100%,420px); --memory-grid-width:min(100%,390px); }
+.match-puzzle-content .studio-pill,
+.match-puzzle-content .btn,
+.match-puzzle-content .choice-btn { font-size:max(12.5px,var(--min-text,11px)); }
+/* Side by side: the board on the left, its choices or notes next to it */
+.match-puzzle-content[data-flow="row"] > div { flex-direction:row!important; justify-content:center; }
+.match-puzzle-content[data-flow="row"] > div > * { flex:0 0 auto; }
+.match-puzzle-content[data-flow="row"] > div > :is(.studio-pill,.board-note,:has(> .studio-pill)) { max-width:11em; flex-direction:column; text-align:center; font-size:max(12.5px,var(--min-text,11px)); }
+.match-puzzle-content[data-flow="row"] > div > .board-choices { flex:0 0 384px; width:auto!important; grid-template-columns:repeat(3,1fr)!important; }
+.match-puzzle-content[data-flow="row"] > div:has(> .board-choices) { flex-wrap:wrap; }
+.match-puzzle-content[data-flow="row"] > div:has(> .board-choices) > .studio-pill { flex:0 0 auto; max-width:none; margin-inline:20%; }
+.match-puzzle-content[data-flow="row"] > div > :is(.studio-pill,.board-note) > svg { display:none; }
+.match-puzzle-content[data-flow="row"] > div > .board-side { width:480px; }
+.match-puzzle-content[data-flow="row"] > div > .board-hug { width:auto!important; }
+.match-puzzle-content[data-flow="row"] > div > .board-square { width:380px!important; }
+.match-puzzle-content[data-flow="row"] > div > .board-rows { width:350px!important; }
+.match-puzzle-content[data-flow="row"] > div > .board-answer { width:290px!important; }
+.match-puzzle-content[data-flow="row"] > div:has(.pixel-digit) { flex-direction:column!important; }
+.match-puzzle-content[data-flow="row"] .pixel-digit { flex-direction:row!important; }
+.match-puzzle-content[data-flow="row"] > div:has(.pixel-digit) > :has(> .studio-pill) { max-width:none; flex-direction:row; }
+@media (max-width:820px) and (orientation:portrait) {
   .match-layout > .wooden-clipboard { max-height: none; }
   .match-layout .clipboard-paper { padding: 8px; overflow-x: auto; }
 }
-/* The square board shares the sheet with the round header and reset controls. */
-.match-round-sheet:has(.lights-grid) .match-puzzle-content {
-  zoom: 1;
-  --lights-grid-width: min(100%, clamp(260px, calc(100dvh - 335px), 720px));
-}
+
 .match-puzzle-content form .studio-input { flex:1 1 0; min-width:0; }
 .match-puzzle-content form button { flex-shrink:0; white-space:nowrap; }
 .match-puzzle-content { --equation-row-width:600px; --equation-answer-width:430px; }
-@media (min-width:821px) {
+@media (min-width:821px), (orientation:landscape) {
   .match-desk { display:flex; flex-direction:column; padding-bottom:clamp(44px,5dvh,64px); }
   .match-layout { flex:none; margin-block:auto; }
-}
-.match-puzzle-content:has(.memory-grid) {
-  zoom:1;
-  --memory-grid-width:min(100%,clamp(255px,calc(100dvh - 364px),620px));
 }
 .match-layout { --stage-height:clamp(240px,calc(100dvh - 328px),900px); }
 .match-layout .clipboard-paper { overflow:auto; }
@@ -116,9 +119,9 @@
   flex:none; height:var(--stage-height); overflow:auto; justify-content:flex-start;
 }
 .match-round-sheet .match-puzzle-content { flex:none; margin-block:auto; }
-@media(max-width:820px) {
+@media (max-width:820px) and (orientation:portrait) {
   .match-layout { height:auto; min-height:0; --stage-height:clamp(250px,52dvh,520px); }
-  .match-layout > .wooden-clipboard { height:calc(var(--stage-height) + 210px); }
+  .match-layout > .wooden-clipboard { height:auto; min-height:calc(var(--stage-height) + 210px); }
 }
 .match-actionbar {
   display:flex; align-items:center; justify-content:center; gap:8px;
@@ -137,7 +140,7 @@
 .match-ledger li[data-mood="buzzing"] { background:#f5db9d; }
 .match-ledger li[data-mood="buzzing"] .match-photo { box-shadow:0 0 0 2px #a86e23; }
 .match-ledger li[data-mood="buzzing"] .match-player span { color:#723b0d; font-weight:800; }
-@media(max-width:480px) {
+@media (max-width:480px) and (orientation:portrait) {
   .match-actionbar { flex-basis:76px; padding:5px; }
   .match-docked-controls .btn { padding:6px 8px; font-size:12px; }
 }
@@ -194,4 +197,156 @@
   .match-round-sheet > div:has(> .board-caption) { flex-wrap:wrap; gap:4px!important; }
   .board-caption { flex:1 0 100%; height:66px; }
   .board-caption + div { flex-wrap:wrap; max-width:100%; padding-right:0!important; }
+}
+
+/* Duels: rules and status on the left, the board at full height on the right */
+.match-puzzle-content[data-flow="row"] > .duel-sheet { display:grid!important; grid-template-columns:minmax(0,1fr) auto; column-gap:16px!important; row-gap:0!important; align-content:center; }
+.match-puzzle-content[data-flow="row"] > .duel-sheet > * { min-width:0; margin-bottom:10px; }
+.match-puzzle-content[data-flow="row"] .duel-view { display:contents!important; }
+.match-puzzle-content[data-flow="row"] .duel-view > * { grid-column:1; margin-bottom:10px; }
+.match-puzzle-content[data-flow="row"] .duel-view > svg { grid-column:2; grid-row:1 / span 12; align-self:center; margin:0; }
+
+/* The board takes whatever the round header leaves, and FitBoard scales the puzzle into it. */
+@media (min-width:821px), (orientation:landscape) {
+  .match-round-sheet { flex:1 1 0; min-height:0; }
+  .board-layer-frame { flex:1 1 0; min-height:0; }
+  .match-round-sheet .puzzle-stage { height:100%; }
+  /* The solution sits under the board instead of covering it */
+  .match-reveal-bar { flex:0 0 auto; flex-wrap:wrap; }
+  .match-reveal-bar .match-solution-note { position:static; flex:1 0 100%; max-height:26dvh; box-shadow:none; padding:7px 12px; }
+  .match-reveal-bar .match-solution-note p { margin:2px 0; font-size:14.5px; line-height:1.45; }
+  .match-round-sheet > .puzzle-stage { flex:1 1 0; height:auto; min-height:0; }
+}
+.watch-digits { display:none; }
+
+/* Short landscape frames: 640x360 up to about 1024x600 */
+@media (orientation:landscape) and (max-height:600px) {
+  .match-desk { padding:5px 6px; overflow:hidden; }
+  .match-layout {
+    flex:1; min-height:0; max-width:none; margin:0; gap:4px 6px;
+    grid-template-columns:minmax(0,1fr) clamp(150px,23vw,235px);
+    grid-template-areas:"board head" "board scores" "board chat"; grid-template-rows:auto fit-content(68%) minmax(0,1fr);
+  }
+  .match-heading { gap:4px; min-width:0; }
+  .match-brand { display:none; }
+  .match-round { flex:1; min-width:0; padding:4px 6px; font-size:11px; line-height:1.2; letter-spacing:0; }
+  .match-exit { padding:4px 6px; font-size:11.5px; white-space:nowrap; }
+  .match-ledger { padding:4px 6px; overflow-y:auto; max-height:100%; }
+  .solo-duel-players { gap:4px!important; padding:4px 0 0!important; }
+  .solo-duel-players > div { padding:2px 6px!important; gap:5px!important; margin:0!important; }
+  .solo-duel-players > div > :is(img,span) { width:22px!important; height:22px!important; flex:none; }
+  .solo-duel-players > div > div > div { font-size:11.5px!important; line-height:1.25; }
+  .solo-duel-players label { display:none!important; }
+  .solo-duel-players select { padding:3px 5px!important; font-size:12px!important; }
+  .match-ledger-head { gap:8px; padding-bottom:3px; }
+  .match-ledger-head h2 { margin:0; font-size:14px; line-height:1.2; }
+  .match-ledger-head span { font-size:11px; }
+  .pocket-watch > :not(.watch-digits) { display:none; }
+  .watch-digits { display:block; padding:2px 6px; border:2px solid #b98a3c; border-radius:5px; background:#23160e; color:#fde8b3; font:900 17px/1.2 var(--font-mono); }
+  .watch-digits[data-low=true] { background:#8f161b; color:#fff; }
+  .solo-practice-tools { padding:4px 0 0; gap:4px; }
+  .solo-practice-tools select { padding:3px 5px!important; font-size:12px!important; }
+  .solo-desk .match-ledger li { padding:1px 0; gap:6px; }
+  .solo-desk .match-photo { width:24px; height:26px; }
+  .match-player span { font-size:11px; }
+  .match-score { font-size:16px; }
+  .match-layout > .notepad-stack { margin-bottom:36px; }
+  .match-layout > .notepad-stack > :first-child { padding:3px 8px!important; }
+  .match-layout > .notepad-stack .notepad-lines { padding:4px 8px!important; }
+  .match-desk:not(.solo-desk) .notepad-stack { margin-bottom:74px; }
+  .match-layout > .notepad-stack form { padding:4px!important; gap:4px!important; }
+  .match-layout > .notepad-stack input { padding:4px 6px!important; font-size:12px!important; }
+  .match-layout > .notepad-stack form button { padding:4px 7px!important; font-size:11.5px!important; }
+  .match-layout > .notepad-stack .notepad-lines > div { font-size:11.5px!important; line-height:1.35!important; }
+
+  .match-layout > .wooden-clipboard { padding:3px; border-width:2px; border-radius:6px; }
+  .match-layout > .wooden-clipboard > :not(.clipboard-paper):not(.match-actionbar) { display:none; }
+  .match-layout .clipboard-paper { padding:4px 6px; }
+  .match-layout .clipboard-paper::after { display:none; }
+  .match-round-sheet { gap:4px; }
+  .match-round-sheet > div:has(> .board-caption) { flex-wrap:nowrap; gap:6px!important; padding-bottom:3px!important; }
+  .match-round-sheet .board-caption { flex:1 1 0; }
+  .board-caption h2 + *,.board-caption > div > span { display:none; }
+  .board-caption h2 { font-size:14px!important; }
+  .board-caption .board-rule-text { font-size:12px!important; line-height:1.28!important; }
+  .match-round-sheet .board-tools { flex-wrap:nowrap; gap:4px!important; padding-right:0!important; }
+  .board-tools .btn { width:34px; height:32px; padding:0!important; gap:0; font-size:0!important; }
+  .board-tools .btn svg { width:17px; height:17px; }
+  .wooden-clipboard:has(.match-reveal-bar) .match-puzzle-content > div > .studio-pill:first-child { display:none; }
+  .wooden-clipboard:has(.match-reveal-bar) :is(.board-rule-text,.board-tools) { display:none!important; }
+  .chalk-surface { padding:5px 6px; }
+  .match-actionbar { flex-basis:42px; padding:3px 6px; font-size:12.5px; }
+  .match-actionbar .btn { padding:5px 11px; font-size:12.5px; }
+  .match-docked-controls > div { flex-wrap:nowrap!important; gap:6px!important; }
+  .match-actionbar .btn-buzzer { padding:5px 24px; font-size:15px; }
+  .match-actionbar .studio-input { padding:4px 10px; font-size:15px!important; }
+  .match-reveal-bar .match-solution-note { padding:3px 9px; }
+  .match-solution-note strong { font-size:14px; }
+  .match-reveal-bar .match-solution-note p { margin:0; font-size:12.5px; line-height:1.35; }
+  .board-note-stack .board-notice { padding:4px 8px; font-size:12.5px; line-height:1.35; }
+
+  /* The menu pages reach the bottom edge, so their sound buttons sit in the top row */
+  body:has(.register-screen) .dock-audio { top:10px; bottom:auto!important; right:14px!important; flex-direction:column-reverse!important; }
+  /* Sound and voice buttons shrink to icons and share the free corner under the notes */
+  .corner-dock { bottom:4px!important; gap:4px!important; }
+  .dock-audio { right:6px!important; }
+  .dock-audio > div:last-child { padding:2px 4px!important; }
+  .dock-audio > div:last-child > button > span { display:none; }
+  .dock-voice { left:6px!important; }
+  .dock-voice > div:last-child { padding:2px 4px!important; }
+  body:has(.match-desk) .dock-voice { left:auto!important; right:6px; bottom:40px!important; align-items:flex-end!important; }
+}
+@media (orientation:landscape) and (max-height:420px) {
+  .match-reveal-bar .match-solution-note { max-height:58px; }
+  .match-desk:not(.solo-desk) .notepad-stack { display:none; }
+  .match-desk:not(.solo-desk) .match-layout { grid-template-rows:auto minmax(0,1fr) 0; row-gap:4px; }
+}
+@media (orientation:landscape) and (max-width:760px) and (max-height:600px) {
+  .match-ledger { overflow-x:hidden; }
+  .match-ledger-head { gap:6px; }
+  .match-ledger-head > div:last-child { min-width:0; }
+  .match-ledger-head h2 { font-size:11.5px; letter-spacing:-.03em; }
+  .solo-desk .match-ledger ul { padding:0; overflow:hidden auto; }
+  .solo-desk .match-ledger .match-photo { display:none; }
+  .solo-desk .match-player strong { font-size:12.5px; }
+}
+@media (orientation:landscape) and (max-width:760px) and (max-height:600px) {
+  .solo-desk .match-ledger ul { overflow:hidden; max-height:none; }
+  .solo-desk .match-ledger .match-player { display:flex; align-items:baseline; gap:5px; }
+  .solo-desk .match-ledger .match-player strong { flex:0 1 auto; min-width:3.5em; }
+  .solo-desk .match-ledger .match-player span { flex:0 1 auto; min-width:0; }
+  .solo-desk .match-ledger .match-score small { display:none; }
+}
+/* Final standings: two columns, so the buttons stay on screen */
+@media (orientation:landscape) and (max-height:600px) {
+  .result-sheet { max-width:620px!important; padding:4px 0!important; }
+  .result-sheet > svg { width:30px; height:30px; margin-bottom:2px!important; }
+  .result-sheet > h2 { font-size:22px!important; line-height:1.2; margin-bottom:2px!important; }
+  .result-sheet > p { margin-bottom:6px!important; font-size:12.5px!important; }
+  .result-rows { display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px!important; margin-bottom:10px!important; }
+  .result-rows > div { padding:4px 10px!important; gap:6px; text-align:left; }
+  .result-rows > div > div { min-width:0; gap:6px!important; }
+  .result-rows span { font-size:13px!important; overflow-wrap:break-word; }
+  .result-rows > div > span:last-child { flex:none; font-size:15px!important; }
+  .result-rows .mono { width:auto!important; flex:none; white-space:nowrap; }
+  .result-rows .result-portrait { width:26px; height:29px; border-width:2px; }
+  .result-sheet .btn { padding:6px 12px; font-size:13px; }
+}
+@media (orientation:landscape) and (max-height:420px) {
+  .result-sheet > svg { display:none; }
+  .result-rows > div { padding:2px 8px!important; }
+}
+@media (orientation:landscape) and (max-width:760px) and (max-height:600px) {
+  .match-heading .match-round { flex:1; padding:3px 5px; font-size:11px; line-height:1.15; letter-spacing:-.02em; }
+  .match-heading .match-round svg { width:11px; height:11px; }
+  .match-heading .match-exit { white-space:normal; line-height:1.15; text-align:left; flex:none; max-width:44%; padding:4px 5px; }
+}
+@media (orientation:landscape) and (max-height:600px) {
+  .match-actionbar .btn-buzzer { flex:none; white-space:nowrap; min-height:0!important; padding:5px 16px!important; font-size:15px!important; }
+}
+/* Smallest frame: the side column already names the duel, so its space goes to the board */
+@media (orientation:landscape) and (max-height:420px) {
+  .duel-source,.duel-tip { display:none!important; }
+  .match-puzzle-content[data-flow="row"] .duel-view > svg { width:520px; }
+  .match-puzzle-content[data-flow="row"] .omok-view > svg { width:400px; }
 }

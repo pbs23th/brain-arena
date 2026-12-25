@@ -67,12 +67,12 @@ export const GyulHapView: React.FC<Props> = ({
       {isReveal ? (
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center", alignItems: "center" }}>
           {allHaps.length === 0 ? (
-            <span className="studio-pill emerald" style={{ fontSize: 15, padding: "7px 18px" }}>
+            <span className="studio-pill emerald" style={{ fontSize: "max(15px, var(--min-text, 11px))", padding: "7px 18px" }}>
               <GameIcon e="🔔" />{tr`정답: 결! (유효한 합이 0개입니다!)`}
             </span>
           ) : (
             <>
-              <span className="studio-pill emerald" style={{ fontSize: 13.5 }}>
+              <span className="studio-pill emerald" style={{ fontSize: "max(13.5px, var(--min-text, 11px))" }}>
                 {tr`정답 합! 표시 (총 ${allHaps.length}개 존재)`}
               </span>
               {allHaps.length > 1 &&
@@ -81,7 +81,7 @@ export const GyulHapView: React.FC<Props> = ({
                     key={idx}
                     type="button"
                     className={`btn ${revealHapIdx === idx ? "btn-primary" : "btn-ghost"}`}
-                    style={{ padding: "5px 10px", fontSize: 12 }}
+                    style={{ padding: "5px 10px", fontSize: "max(12px, var(--min-text, 11px))" }}
                     onClick={() => setRevealHapIdx(idx)}
                   >
                     {tr`합 #${idx + 1}`}
@@ -91,7 +91,7 @@ export const GyulHapView: React.FC<Props> = ({
           )}
         </div>
       ) : (
-        <div style={{ fontSize: 12.5, color: "var(--muted)", textAlign: "center" }}>
+        <div className="board-note" style={{ fontSize: "max(12.5px, var(--min-text, 11px))", color: "var(--muted)", textAlign: "center" }}>
           {tr`속성 3가지: `}<b>{tr`모양(● ▲ ■)`}</b> · <b>{tr`도형색(파랑/노랑/빨강)`}</b> · <b>{tr`배경색(검정/회색/흰색)`}</b>
         </div>
       )}
@@ -137,7 +137,7 @@ export const GyulHapView: React.FC<Props> = ({
                   position: "absolute",
                   top: 4,
                   left: 7,
-                  fontSize: 11,
+                  fontSize: "max(11px, var(--min-text, 11px))",
                   fontWeight: 900,
                   color: BG_TEXT[card.bg],
                   opacity: 0.8,

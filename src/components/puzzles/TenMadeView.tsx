@@ -102,7 +102,7 @@ export const TenMadeView: React.FC<Props> = ({
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12 }}>
       {isReveal ? (
-        <span className="studio-pill emerald" style={{ fontSize: 13.5 }}>
+        <span className="studio-pill emerald" style={{ fontSize: "max(13.5px, var(--min-text, 11px))" }}>
           {tr`예시 정답 합=10 영역 ${activeRects.length}개 표시`}
         </span>
       ) : (
@@ -162,7 +162,7 @@ export const TenMadeView: React.FC<Props> = ({
                     ? "2.5px solid #ecc063"
                     : "1.5px solid rgba(190, 173, 134, 0.22)",
                 color: lockedColor ? "#ffffff" : isAnchor ? "#f5dda0" : "#fbf4e1",
-                fontSize: 20,
+                fontSize: "max(20px, var(--min-text, 11px))",
                 fontWeight: 900,
                 opacity: isReveal && !lockedColor ? 0.35 : 1,
                 cursor: disabled || isReveal || lockedIdx !== -1 ? "default" : "pointer",

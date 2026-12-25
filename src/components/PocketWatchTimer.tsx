@@ -35,6 +35,7 @@ export const PocketWatchTimer: React.FC<Props> = ({
 
   return (
     <div
+      className="pocket-watch"
       style={{
         display: "inline-flex",
         flexDirection: "column",
@@ -44,8 +45,9 @@ export const PocketWatchTimer: React.FC<Props> = ({
         userSelect: "none",
       }}
     >
+      <b className="watch-digits" data-low={isLow}>{formatted}</b>
       <div
-        className={isLow ? "watch-urgent" : undefined}
+        className={`watch-face${isLow ? " watch-urgent" : ""}`}
         style={{
           position: "relative",
           width: size,
@@ -212,7 +214,7 @@ export const PocketWatchTimer: React.FC<Props> = ({
           style={{
             padding: "2px 9px",
             borderRadius: 4,
-            fontSize: 10.5,
+            fontSize: 11,
             fontWeight: 900,
             letterSpacing: 0.4,
             background: isLow ? "#8f161b" : "rgba(35, 22, 14, 0.85)",

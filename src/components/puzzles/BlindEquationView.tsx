@@ -32,11 +32,11 @@ export const BlindEquationView: React.FC<Props> = ({ data, puzzleId, disabled, o
 
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16 }}>
-      <div className="studio-pill cyan" style={{ fontSize: 13 }}>
+      <div className="studio-pill cyan" style={{ fontSize: "max(13px, var(--min-text, 11px))" }}>
         {tr(data.legendNote)}
       </div>
 
-      <div style={{ display: "flex", flexDirection: "column", gap: 10, width: "100%", maxWidth: "var(--equation-row-width, 420px)" }}>
+      <div className="board-rows" style={{ display: "flex", flexDirection: "column", gap: 10, width: "100%", maxWidth: "var(--equation-row-width, 420px)" }}>
         {data.rows.map((row, rIdx) => (
           <div
             key={rIdx}
@@ -50,7 +50,7 @@ export const BlindEquationView: React.FC<Props> = ({ data, puzzleId, disabled, o
               borderRadius: 14,
               background: "rgba(35, 36, 30, 0.88)",
               border: "1px solid var(--border)",
-              fontSize: 22,
+              fontSize: "max(22px, var(--min-text, 11px))",
               fontWeight: 900,
             }}
           >
@@ -87,7 +87,7 @@ export const BlindEquationView: React.FC<Props> = ({ data, puzzleId, disabled, o
           borderRadius: 14,
           background: "rgba(224, 166, 60, 0.14)",
           border: "2px solid rgba(224, 166, 60, 0.55)",
-          fontSize: 24,
+          fontSize: "max(24px, var(--min-text, 11px))",
           fontWeight: 900,
           color: "#f2d184",
         }}
@@ -105,7 +105,7 @@ export const BlindEquationView: React.FC<Props> = ({ data, puzzleId, disabled, o
             onChange={(e) => setVal(e.target.value)}
             placeholder={tr`★ 숫자 입력`}
             disabled={disabled}
-            style={{ fontSize: 18, textAlign: "center", fontWeight: 700 }}
+            style={{ fontSize: "max(18px, var(--min-text, 11px))", textAlign: "center", fontWeight: 700 }}
           />
           <button type="submit" className="btn btn-primary" disabled={disabled || !val.trim()}>
             {tr`제출`}

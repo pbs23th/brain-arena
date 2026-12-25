@@ -1,6 +1,7 @@
 import { tr } from "../i18n";
 import { GameIcon, withIcons } from "./GameIcon";
 import { assetUrl } from "../platform/env";
+import { FitBoard } from "./FitBoard";
 import { BoardNote, PuzzleNoticeTarget } from "./BoardNote";
 import { MultiplayerScores } from "./MultiplayerScores";
 import { ActionDockContext } from "./PuzzleActions";
@@ -431,7 +432,7 @@ export const MultiArena: React.FC<Props> = ({
           <div className="mp-heading">
             <PocketWatchTimer remainingSec={remainingSec} totalSec={watchTotalSec}
               urgent={snapshot.phase === "playing" && (Boolean(snapshot.graceEndsAt) || remainingSec <= 10)}
-              size={60} />
+              size={78} />
             <div>
               <h2>{snapshot.settings.matchFormat === "team"
                 ? tr`팀전 ${studioContestants.filter(p => p.team === "red").length} : ${studioContestants.filter(p => p.team === "blue").length}`
@@ -467,7 +468,8 @@ export const MultiArena: React.FC<Props> = ({
                     <span role="status">{feedback.reason ?? tr`실행할 수 없습니다.`}</span>
                   </BoardNote>
                 )}
-                <div className="puzzle-stage scroll-thin" style={{ height: "auto", flex: 1, padding: "14px 12px" }}>
+                <div className="puzzle-stage scroll-thin" >
+                  <div className="chalk-surface"><FitBoard resetKey={`${duel.gameType}:${duel.winnerIndex === null}`}>
                   <DuelRenderer
                     duel={duel}
                     playerId={playerId}
@@ -479,12 +481,13 @@ export const MultiArena: React.FC<Props> = ({
                     hasWaitingSpectators={snapshot.players.some((p) => p.connected && p.spectator)}
                     onReturnLobby={onReturnLobby}
                   />
+                  </FitBoard></div>
                 </div>
               </div>
             )}
 
             {!duel && snapshot.phase === "finished" && (
-              <div style={{ margin: "auto", width: "100%", maxWidth: 540, textAlign: "center", padding: "12px 0" }}>
+              <div className="result-sheet" style={{ margin: "auto", width: "100%", maxWidth: 540, textAlign: "center", padding: "12px 0" }}>
                 <Trophy size={54} color="#b45309" style={{ marginBottom: 10 }} />
                 <h2 className="serif-title" style={{ margin: "0 0 6px", fontSize: 34, fontWeight: 900 }}>
                   {snapshot.settings.matchFormat === "team" && snapshot.teamScores
@@ -501,7 +504,7 @@ export const MultiArena: React.FC<Props> = ({
                     : tr`모든 라운드가 종료되었습니다. 테이블 최강 두뇌를 확인하세요!`}
                 </p>
 
-                <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 24 }}>
+                <div className="result-rows" style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 24 }}>
                   {sortedPlayers.map((p, idx) => (
                     <div
                       key={p.id}
@@ -614,7 +617,7 @@ export const MultiArena: React.FC<Props> = ({
                     </p>
                   </div>
 
-                  <div style={{ display: "flex", alignItems: "center", gap: 7, flexShrink: 0, paddingRight: 20, visibility: snapshot.phase === "playing" ? "visible" : "hidden" }}>
+                  <div className="board-tools" style={{ display: "flex", alignItems: "center", gap: 7, flexShrink: 0, paddingRight: 20, visibility: snapshot.phase === "playing" ? "visible" : "hidden" }}>
                     <button
                         type="button"
                         className={`btn ${whiteboardOn ? "btn-primary" : "btn-ghost"}`}
@@ -701,7 +704,7 @@ export const MultiArena: React.FC<Props> = ({
                         </div>
                       </div>
                     )}
-                    <div className="match-puzzle-content">
+                    <FitBoard resetKey={`${snapshot.puzzle.id}:${snapshot.phase}:${actionDock !== null}`}>
                       <PuzzleNoticeTarget.Provider value={noticeTarget}><ActionDockContext.Provider value={snapshot.phase === "playing" ? actionDock : "hidden"}>
                         <PuzzleRenderer
                           puzzle={snapshot.puzzle}
@@ -710,7 +713,7 @@ export const MultiArena: React.FC<Props> = ({
                           onSubmit={onSubmitAnswer}
                         />
                       </ActionDockContext.Provider></PuzzleNoticeTarget.Provider>
-                    </div>
+                    </FitBoard>
                   </div>
                 </div>
                 </div>

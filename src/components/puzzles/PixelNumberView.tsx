@@ -91,7 +91,7 @@ export const PixelNumberView: React.FC<Props> = ({
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16 }}>
       {isReveal ? (
-        <span className="studio-pill emerald" style={{ fontSize: 14, padding: "7px 16px" }}>
+        <span className="studio-pill emerald" style={{ fontSize: "max(14px, var(--min-text, 11px))", padding: "7px 16px" }}>
           {tr`A ⊕ B 실제 겹침 결과 재현 → 정답: ${String(revealCanonical)}`}
         </span>
       ) : (
@@ -108,6 +108,7 @@ export const PixelNumberView: React.FC<Props> = ({
       <div style={{ display: "flex", gap: 20, flexWrap: "wrap", justifyContent: "center" }}>
         {/* Tens Digit Column */}
         <div
+          className="pixel-digit"
           style={{
             padding: 12,
             borderRadius: 16,
@@ -119,13 +120,13 @@ export const PixelNumberView: React.FC<Props> = ({
             gap: 8,
           }}
         >
-          <div style={{ fontSize: 12.5, fontWeight: 800, color: "#a9cfdd" }}>{tr`십의 자리 (A ⊕ B)`}</div>
+          <div style={{ fontSize: "max(12.5px, var(--min-text, 11px))", fontWeight: 800, color: "#a9cfdd" }}>{tr`십의 자리 (A ⊕ B)`}</div>
           <Pixel5x5Svg mask={data.leftA} color="#7fb3c8" hidden={hidden} />
-          <div style={{ fontSize: 14, fontWeight: 900, color: "#f2d184" }}>⊕</div>
+          <div style={{ fontSize: "max(14px, var(--min-text, 11px))", fontWeight: 900, color: "#f2d184" }}>⊕</div>
           <Pixel5x5Svg mask={data.leftB} color="#7fb3c8" hidden={hidden} />
           {isReveal && (
             <>
-              <div style={{ fontSize: 16, fontWeight: 900, color: "#8dbb74" }}>=</div>
+              <div style={{ fontSize: "max(16px, var(--min-text, 11px))", fontWeight: 900, color: "#8dbb74" }}>=</div>
               <Pixel5x5Svg mask={leftXor} color="#8dbb74" glow />
             </>
           )}
@@ -133,6 +134,7 @@ export const PixelNumberView: React.FC<Props> = ({
 
         {/* Ones Digit Column */}
         <div
+          className="pixel-digit"
           style={{
             padding: 12,
             borderRadius: 16,
@@ -144,13 +146,13 @@ export const PixelNumberView: React.FC<Props> = ({
             gap: 8,
           }}
         >
-          <div style={{ fontSize: 12.5, fontWeight: 800, color: "#f2d184" }}>{tr`일의 자리 (A ⊕ B)`}</div>
+          <div style={{ fontSize: "max(12.5px, var(--min-text, 11px))", fontWeight: 800, color: "#f2d184" }}>{tr`일의 자리 (A ⊕ B)`}</div>
           <Pixel5x5Svg mask={data.rightA} color="#e0a63c" hidden={hidden} />
-          <div style={{ fontSize: 14, fontWeight: 900, color: "#f2d184" }}>⊕</div>
+          <div style={{ fontSize: "max(14px, var(--min-text, 11px))", fontWeight: 900, color: "#f2d184" }}>⊕</div>
           <Pixel5x5Svg mask={data.rightB} color="#e0a63c" hidden={hidden} />
           {isReveal && (
             <>
-              <div style={{ fontSize: 16, fontWeight: 900, color: "#8dbb74" }}>=</div>
+              <div style={{ fontSize: "max(16px, var(--min-text, 11px))", fontWeight: 900, color: "#8dbb74" }}>=</div>
               <Pixel5x5Svg mask={rightXor} color="#8dbb74" glow />
             </>
           )}
@@ -168,7 +170,7 @@ export const PixelNumberView: React.FC<Props> = ({
               onChange={(e) => setVal(e.target.value)}
               placeholder={tr`두 자리 숫자 (예: 47)`}
               disabled={disabled}
-              style={{ fontSize: 18, textAlign: "center", fontWeight: 700 }}
+              style={{ fontSize: "max(18px, var(--min-text, 11px))", textAlign: "center", fontWeight: 700 }}
             />
             <button type="submit" className="btn btn-primary" disabled={disabled || !val.trim()}>
               {tr`제출`}

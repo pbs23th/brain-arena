@@ -23,7 +23,7 @@
 .ink-console select { position:absolute; left:15.5%; top:14.5%; width:69.5%; height:24%; appearance:none; -webkit-appearance:none; background:linear-gradient(180deg,#f0dbac 0%,#f2e4c1 52%,#faecd1 100%); box-shadow:0 0 2px 1px #f2e4c1; border:0; border-radius:2px; padding:0; color:#1a1109; text-align:center; text-align-last:center; font:800 1.32cqw/1 "Arial Narrow","Bahnschrift Condensed","Noto Sans KR",sans-serif; letter-spacing:.02em; transition:filter .14s ease; }
 .ink-console select:hover:enabled { filter:brightness(1.03); }
 .ink-console select option { background:#f5e8c9; color:#1a1109; font-weight:700; }
-.ink-desk .ink-options,.ink-start span { background:#efe1be; border:1px solid #9d8766; padding:.35em .8em; font-size:clamp(11px,1cqw,16px); }
+.ink-desk .ink-options,.ink-start-note { background:#efe1be; border:1px solid #9d8766; padding:.35em .8em; font-size:clamp(11px,1cqw,16px); }
 .ink-options { left:60%; top:78.3%; }
 .ink-sheet { z-index:5; left:32%; top:44%; width:36%; padding:1em; background:#f5e8c9; border:2px solid #87673c; box-shadow:0 5px 16px #35241477; font-size:clamp(12px,1cqw,16px); }
 .ink-sheet { box-shadow:0 0 0 100vmax #170e09a8,0 5px 16px #35241477; border-radius:6px; }
@@ -34,7 +34,8 @@
 .ink-close { display:block; margin-left:auto; }
 .ink-start { left:44.8%; top:78.3%; width:10.2%; height:16.8%; border:0; background:none; border-radius:50%; }
 .ink-start:hover:enabled { box-shadow:0 0 1.5cqw #ffc67477; }
-.ink-start span { white-space:nowrap; border-radius:3px; }
+.ink-start-note { position:absolute; left:57%; top:84.6%; margin:0; white-space:nowrap; border-radius:3px; font-weight:700; }
+.ink-start:disabled { cursor:default; background:radial-gradient(circle,#2a1410b3 40%,#2a141000 72%); }
 .ink-chat { left:78%; top:43%; width:17.5%; height:48%; }
 .ink-chat .notepad-stack,.ink-chat .notepad-lines { background:transparent!important; border:0!important; box-shadow:none!important; min-height:0!important; }
 .ink-chat .notepad-stack::before,.ink-chat .notepad-stack::after,.ink-chat .notepad-stack > :first-child { display:none; }
@@ -54,8 +55,8 @@
   .ink-console button i { display:none; }
   .ink-console select { position:static; width:100%; height:100%; font-size:14px; }
   .ink-start { border-radius:4px; height:46px; background:#882d24; color:white; }
-  .ink-start:enabled::before { content:"대결 시작"; }
-  .ink-start span { color:#432d20; }
+  .ink-start:enabled::before { content:attr(data-label); }
+  .ink-start-note { position:static; text-align:center; }
   .ink-chat { height:310px; background:#f4e9ca; padding:8px; }
   .ink-chat .notepad-stack > :first-child { display:block; }
 }
@@ -83,7 +84,7 @@
 .ink-seats {
   left:26.4%; top:30.4%; width:47.5%; height:28%; display:grid; align-items:stretch;
   grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr));
-  gap:.65cqw; padding:.3cqw; font-size:clamp(11px,1.03cqw,18px);
+  gap:.65cqw; padding:.3cqw; font-size:clamp(12px,1.03cqw,18px);
 }
 .ink-card {
   min-width:0; min-height:0; position:relative; display:grid; align-items:center;
@@ -132,6 +133,46 @@
   .ink-seats:not([data-format=duel]) .ink-photo { grid-row:1; }
   .ink-card[data-empty=true] strong { grid-row:2; }
   .ink-duel-games { position:static; height:120px; padding:6px; }
+  .ink-seats { width:100%; }
   .ink-team { gap:4px; }
   .ink-versus { font-size:11px; }
+}
+
+/* Short landscape frames: readable text on the same painted desk */
+@media (orientation:landscape) and (max-height:600px) {
+  .ink-desk .ink-code { font-size:clamp(11.5px,1.5cqw,16px); }
+  .ink-desk .ink-options,.ink-start-note,.ink-solve-time { padding:.2em .6em; font-size:11.5px; }
+  .ink-seats { font-size:12.5px; }
+  .ink-seats[data-format=team] .ink-card[data-empty=true] strong,
+  .ink-seats:not([data-format]) .ink-card[data-empty=true] strong,
+  .ink-seats[data-format=ffa] .ink-card[data-empty=true] strong { display:none; }
+  .ink-seats:not([data-format=duel]) .ink-card[data-empty=true] .ink-photo { grid-column:1/-1; }
+  .ink-seats:not([data-format=duel]) .ink-card { grid-template-columns:36% minmax(0,1fr); }
+  .ink-card strong { font-size:11.5px; }
+  .ink-card small { font-size:11px; line-height:1.2; padding:0 .25em; }
+  .ink-round-setting > span { font-size:clamp(11px,1.67cqw,16px); }
+  .ink-sheet { left:18%; width:64%; top:5%; max-height:90%!important; padding:.6em 1em; font-size:12.5px; }
+  .ink-sheet button,.ink-sheet label,.ink-sheet select { font-size:12px!important; }
+  .ink-chat .studio-input { padding:4px 6px!important; font-size:12px!important; }
+  .ink-chat form button { padding:4px 7px!important; }
+  .ink-chat .notepad-lines > div { font-size:11.5px!important; line-height:1.35!important; padding:2px 6px!important; }
+  /* The painted notepad fills the right corner, so the sound buttons go above the voice button */
+  body:has(.ink-lobby) .dock-audio { left:6px; right:auto!important; bottom:42px!important; align-items:flex-start!important; }
+}
+@media (orientation:landscape) and (max-width:760px) {
+  .ink-start-note { left:55.2%; max-width:22.3%; white-space:normal; line-height:1.2; text-align:center; letter-spacing:-.02em; word-break:keep-all; padding:.2em .45em; font-size:11px; }
+  .ink-team > button { font-size:11px; white-space:nowrap; overflow:hidden; padding:0; }
+  .ink-seats[data-format=team] .ink-card:not([data-empty=true]) { grid-template-columns:18px minmax(0,1fr); padding:2px; column-gap:4px; }
+  .ink-seats[data-format=team] .ink-card :is(img,small) { display:none; }
+  .ink-seats[data-format=team] .ink-card strong { grid-row:1/3; align-self:center; -webkit-line-clamp:2; font-size:11px; line-height:1.15; word-break:break-all; text-align:left; }
+}
+@media (orientation:landscape) and (max-height:600px) {
+  .ink-duel-games { padding:.45em .8em; gap:.3em; grid-template-rows:repeat(2,minmax(0,1fr)); }
+  .ink-duel-games button { min-width:0; min-height:0; border-width:1px; font-size:11px; line-height:1.05; }
+  .ink-seats[data-format=duel] .ink-card strong { -webkit-line-clamp:1; word-break:break-all; }
+  .ink-seats[data-format=duel] .ink-card small { bottom:auto; top:4%; }
+}
+@media (orientation:landscape) and (max-height:420px) {
+  .ink-duel-games { left:26.4%; width:47.5%; padding:2px 5px; gap:2px 4px; border-width:3px; }
+  .ink-duel-games button { line-height:1; letter-spacing:-.02em; }
 }

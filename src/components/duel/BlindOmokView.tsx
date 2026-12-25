@@ -45,7 +45,7 @@ export const BlindOmokView: React.FC<Props> = ({ duel, playerId, clockOffsetMs, 
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
+    <div className="duel-view omok-view" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
       <div style={{ display: "flex", gap: 14, alignItems: "center", justifyContent: "center", flexWrap: "wrap" }}>
         {[0, 1].map((idx) => (
           <div
@@ -58,7 +58,7 @@ export const BlindOmokView: React.FC<Props> = ({ duel, playerId, clockOffsetMs, 
               borderRadius: 8,
               background: duel.turnIndex === idx && !isFinished ? "rgba(224, 166, 60,0.2)" : "rgba(35, 36, 30,0.55)",
               border: `2px solid ${duel.turnIndex === idx && !isFinished ? "#e0a63c" : "rgba(181, 169, 140,0.28)"}`,
-              fontSize: 13,
+              fontSize: "max(13px, var(--min-text, 11px))",
               fontWeight: 800,
             }}
           >
@@ -72,13 +72,13 @@ export const BlindOmokView: React.FC<Props> = ({ duel, playerId, clockOffsetMs, 
               }}
             />
             <span>{duel.players[idx].name}</span>
-            <span style={{ fontSize: 11, color: "#b5a98c" }}>{idx === 0 ? tr`흑` : tr`백`}</span>
+            <span style={{ fontSize: "max(11px, var(--min-text, 11px))", color: "#b5a98c" }}>{idx === 0 ? tr`흑` : tr`백`}</span>
           </div>
         ))}
         <span className="studio-pill">{tr`총 ${duel.moveCount}수`}</span>
       </div>
 
-      <div style={{ fontSize: 13, fontWeight: 700, color: "#fef3c7", textAlign: "center" }}>
+      <div style={{ fontSize: "max(13px, var(--min-text, 11px))", fontWeight: 700, color: "#fef3c7", textAlign: "center" }}>
         {withIcons(duel.lastMessage)}
       </div>
 

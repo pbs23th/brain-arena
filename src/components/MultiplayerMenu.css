@@ -78,3 +78,22 @@
 @media(max-width:730px),(max-height:520px) {
   .register-page { background:#ead8b6 url("/menu-art/vellum.jpg") repeat; }
 }
+/* Short landscape frames: both pages of the book stay side by side and fill the height */
+@media (orientation:landscape) and (max-height:520px) {
+  .register-screen { padding:6px; overflow:hidden; }
+  .register-book {
+    width:100%; max-width:860px; height:100%; padding:7px; gap:6px;
+    grid-template:auto minmax(0,1fr) / minmax(0,1fr) minmax(0,1fr);
+  }
+  .register-back { grid-column:1/-1; padding:3px 10px; font-size:12.5px; }
+  .register-page { padding:8px 14px; gap:6px; min-height:0; overflow:auto; }
+  .register-page h1,.register-page h2,.solo-register .register-page h1,.solo-register .register-page h2 { font-size:19px; }
+  .register-screen .register-formats { width:100%; max-width:22em; }
+  .register-formats button small { font-size:11px; }
+  .register-list { max-height:none; }
+  .solo-register .register-page { gap:6px; }
+  .solo-register .register-page label { font-size:12.5px; }
+  .solo-register .register-page select { padding:2px 4px; }
+  .register-page .register-create { padding:.35em 1.6em; font-size:15px; }
+  .register-host { justify-content:safe center; }
+}

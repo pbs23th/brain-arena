@@ -115,7 +115,7 @@ export const DuelRenderer: React.FC<Props> = ({
   }, [duel, isFinished, playerId]);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 12, width: "100%" }}>
+    <div className="duel-sheet" style={{ display: "flex", flexDirection: "column", gap: 12, width: "100%" }}>
       {/* Compact Deathmatch Header */}
       <div
         style={{
@@ -129,10 +129,10 @@ export const DuelRenderer: React.FC<Props> = ({
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-          <span className="studio-pill amber">
+          <span className="studio-pill amber duel-source">
             <Swords size={13} />{tr` 1:1 데스매치 · ${meta.source}`}
           </span>
-          <strong style={{ fontSize: 18, color: "#fffbeb" }}>{tr(meta.title)}</strong>
+          <strong style={{ fontSize: "max(18px, var(--min-text, 11px))", color: "#fffbeb" }}>{tr(meta.title)}</strong>
           {!isDuelist && <span className="studio-pill cyan"><GameIcon e="👀" />{tr`관전 중`}</span>}
         </div>
 
@@ -140,7 +140,7 @@ export const DuelRenderer: React.FC<Props> = ({
           <button
             type="button"
             className="btn btn-ghost"
-            style={{ padding: "5px 10px", fontSize: 12, color: "#f0b8a8", borderColor: "rgba(216, 87, 63,0.45)" }}
+            style={{ padding: "5px 10px", fontSize: "max(12px, var(--min-text, 11px))", color: "#f0b8a8", borderColor: "rgba(216, 87, 63,0.45)" }}
             onClick={() => setResignConfirmOpen(true)}
           >
             <Flag size={13} />{tr` 기권`}
@@ -149,7 +149,7 @@ export const DuelRenderer: React.FC<Props> = ({
       </div>
 
       {/* Concise Rule Hint */}
-      <div style={{ fontSize: 12.5, color: "#d8ccb0", lineHeight: 1.45 }}>
+      <div style={{ fontSize: "max(12.5px, var(--min-text, 11px))", color: "#d8ccb0", lineHeight: 1.45 }}>
         {tr(meta.shortRule)}
       </div>
 
@@ -163,7 +163,7 @@ export const DuelRenderer: React.FC<Props> = ({
             background: "rgba(185, 28, 28, 0.25)",
             border: "1.5px solid #e07a63",
             color: "#fecaca",
-            fontSize: 13,
+            fontSize: "max(13px, var(--min-text, 11px))",
             fontWeight: 800,
             textAlign: "center",
           }}
@@ -210,10 +210,10 @@ export const DuelRenderer: React.FC<Props> = ({
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <Trophy size={26} color="#ecc063" />
             <div>
-              <div style={{ fontSize: 16, fontWeight: 900, color: "#fef3c7" }}>
+              <div style={{ fontSize: "max(16px, var(--min-text, 11px))", fontWeight: 900, color: "#fef3c7" }}>
                 {tr(duel.winReason) ?? tr`1:1 데스매치 종료!`}
               </div>
-              <div style={{ fontSize: 12, color: "#d8ccb0" }}>
+              <div style={{ fontSize: "max(12px, var(--min-text, 11px))", color: "#d8ccb0" }}>
                 {tr`위 보드에서 최종 결과와 전체 기록을 확인할 수 있습니다.`}
               </div>
             </div>
@@ -226,20 +226,20 @@ export const DuelRenderer: React.FC<Props> = ({
                   type="button"
                   className="btn btn-primary"
                   onClick={onNextChallenger}
-                  style={{ padding: "8px 14px", fontSize: 13 }}
+                  style={{ padding: "8px 14px", fontSize: "max(13px, var(--min-text, 11px))" }}
                 >
                   <Users size={14} /> <GameIcon e="🏆" />{tr`승자 유지 · 다음 도전자`}
                 </button>
               )}
-              <button type="button" className="btn btn-primary" onClick={onRematch} style={{ padding: "8px 14px", fontSize: 13 }}>
+              <button type="button" className="btn btn-primary" onClick={onRematch} style={{ padding: "8px 14px", fontSize: "max(13px, var(--min-text, 11px))" }}>
                 <RotateCcw size={14} />{tr` 다시 대결`}
               </button>
-              <button type="button" className="btn btn-ghost" onClick={onReturnLobby} style={{ padding: "8px 14px", fontSize: 13 }}>
+              <button type="button" className="btn btn-ghost" onClick={onReturnLobby} style={{ padding: "8px 14px", fontSize: "max(13px, var(--min-text, 11px))" }}>
                 {tr`대기실로`}
               </button>
             </div>
           ) : (
-            <span style={{ fontSize: 12.5, color: "#d8ccb0" }}>{tr`방장의 다음 선택을 기다리는 중...`}</span>
+            <span style={{ fontSize: "max(12.5px, var(--min-text, 11px))", color: "#d8ccb0" }}>{tr`방장의 다음 선택을 기다리는 중...`}</span>
           )}
         </div>
       )}

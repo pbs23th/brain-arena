@@ -1,6 +1,7 @@
 import { tr } from "../i18n";
 import { withIcons } from "./GameIcon";
 import { assetUrl } from "../platform/env";
+import { FitBoard } from "./FitBoard";
 import { BoardNote, PuzzleNoticeTarget } from "./BoardNote";
 import { MatchRoster } from "./MatchRoster";
 import { ActionDockContext } from "./PuzzleActions";
@@ -17,6 +18,7 @@ import {
   Sparkles,
   Trophy,
   XCircle,
+  Eye,
 } from "lucide-react";
 import { randomSeed } from "../../shared/prng";
 import { getRoundArcSpec } from "../../shared/roundArc";
@@ -562,7 +564,7 @@ export const SoloArena: React.FC<Props> = ({
           <div className="match-ledger-head">
             <PocketWatchTimer remainingSec={timed ? remainingSec : elapsedSec} totalSec={roundTimeSec || 60}
               countUp={!timed} urgent={timed && roundPhase === "playing" && remainingSec <= 10}
-              label={mode === "practice" ? tr`${solvedCount}문제 해결` : tr`라운드 시간`} size={76} />
+              label={mode === "practice" ? tr`${solvedCount}문제 해결` : tr`라운드 시간`} size={78} />
             <div>
               <h2>{mode === "ai_duel" ? tr`점수표` : isDaily ? tr`오늘의 챌린지` : tr`연습 기록`}</h2>
               <span>{mode === "ai_duel" ? tr`AI 대결` : isDaily ? tr`${playerScore}점 · ${solvedCount}/5` : tr`${streak}콤보`}</span>
@@ -635,7 +637,7 @@ export const SoloArena: React.FC<Props> = ({
 
           <div className="clipboard-paper scroll-thin">
             {roundPhase === "finished" ? (
-              <div style={{ margin: "auto", width: "100%", maxWidth: 500, textAlign: "center", padding: "12px 0" }}>
+              <div className="result-sheet" style={{ margin: "auto", width: "100%", maxWidth: 500, textAlign: "center", padding: "12px 0" }}>
                 <Trophy size={54} color="#b45309" style={{ marginBottom: 10 }} />
                 <h2 className="serif-title" style={{ margin: "0 0 8px", fontSize: 32, fontWeight: 900 }}>
                   {withIcons(isDaily ? tr`📅 오늘의 챌린지 완료! (${dailyDateKey})` : tr`AI 대결 종료!`)}
@@ -648,7 +650,7 @@ export const SoloArena: React.FC<Props> = ({
                 <p style={{ margin: "0 0 18px", fontSize: 13, color: "#78350f", fontWeight: 700 }}>
                   {tr`누적 마스터리: 18종 중 ${countMasteredPuzzles(mastery)}종 해결 · AI 대결 ${mastery.duelWins}승/${mastery.duelPlayed}전 (최고 ${mastery.duelBestStreak}연승)`}
                 </p>
-                <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 24 }}>
+                <div className="result-rows" style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 24 }}>
                   {scoreboard.map((row, idx) => (
                     <div
                       key={row.id}
@@ -720,7 +722,7 @@ export const SoloArena: React.FC<Props> = ({
                     </p>
                   </div>
 
-                  <div style={{ display: "flex", alignItems: "center", gap: 7, flexShrink: 0, paddingRight: 20 }}>
+                  <div className="board-tools" style={{ display: "flex", alignItems: "center", gap: 7, flexShrink: 0, paddingRight: 20 }}>
                     <button
                       type="button"
                       className={`btn ${whiteboardOn ? "btn-primary" : "btn-ghost"}`}
@@ -752,7 +754,7 @@ export const SoloArena: React.FC<Props> = ({
                           setRoundPhase("reveal");
                         }}
                       >
-                        {tr`정답 보기`}
+                        <Eye size={14} /> {tr`정답 보기`}
                       </button>
                     )}
                   </div>
@@ -777,14 +779,14 @@ export const SoloArena: React.FC<Props> = ({
                 >
                   <div className="chalk-surface">
                     <WhiteboardOverlay active={whiteboardOn} resetKey={puzzle.id} />
-                    <div className="match-puzzle-content"><PuzzleNoticeTarget.Provider value={noticeTarget}><ActionDockContext.Provider value={roundPhase === "playing" ? dock : "hidden"}>
+                    <FitBoard resetKey={`${puzzle.id}:${roundPhase}:${dock !== null}`}><PuzzleNoticeTarget.Provider value={noticeTarget}><ActionDockContext.Provider value={roundPhase === "playing" ? dock : "hidden"}>
                     <PuzzleRenderer
                       puzzle={publicPuzzle}
                       disabled={roundPhase !== "playing"}
                       revealCanonical={roundPhase === "reveal" ? puzzle.secret.canonical : undefined}
                       onSubmit={handleSubmit}
                     />
-                    </ActionDockContext.Provider></PuzzleNoticeTarget.Provider></div>
+                    </ActionDockContext.Provider></PuzzleNoticeTarget.Provider></FitBoard>
                   </div>
                 </div>
                 </div>

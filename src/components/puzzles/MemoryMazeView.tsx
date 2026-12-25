@@ -85,19 +85,19 @@ export const MemoryMazeView: React.FC<Props> = ({
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
       {isReveal ? (
-        <div className="studio-pill emerald" style={{ fontSize: 13.5 }}>
+        <div className="studio-pill emerald" style={{ fontSize: "max(13.5px, var(--min-text, 11px))" }}>
           {tr`전체 벽 공개 & 최단 안전 경로 (${activePath.length - 1}보)`}
         </div>
       ) : memorizing ? (
-        <div className="studio-pill amber" style={{ fontSize: 14, padding: "7px 16px" }}>
+        <div className="studio-pill amber" style={{ fontSize: "max(14px, var(--min-text, 11px))", padding: "7px 16px" }}>
           <Eye size={16} />{tr` 벽 위치를 암기하세요! (${memLeft.toFixed(1)}초 후 사라짐)`}
         </div>
       ) : isStunned ? (
-        <div className="studio-pill rose" style={{ fontSize: 14, padding: "7px 16px" }}>
+        <div className="studio-pill rose" style={{ fontSize: "max(14px, var(--min-text, 11px))", padding: "7px 16px" }}>
           <GameIcon e="💥" />{tr`숨겨진 벽에 부딪혔습니다! (잠시 대기...)`}
         </div>
       ) : (
-        <div className="studio-pill emerald" style={{ fontSize: 13.5 }}>
+        <div className="studio-pill emerald" style={{ fontSize: "max(13.5px, var(--min-text, 11px))" }}>
           <GameIcon e="🚀" />{tr`기억을 떠올려 S → G 까지 안전하게 탈출하세요! (최단 ${data.minSteps}보)`}
         </div>
       )}
@@ -161,7 +161,7 @@ export const MemoryMazeView: React.FC<Props> = ({
                         : "1.5px solid rgba(190, 173, 134, 0.22)",
                 color: showWall ? "#f0b8a8" : isStart ? "#8dbb74" : isEnd ? "#f2d184" : "#fbf4e1",
                 fontWeight: 900,
-                fontSize: 17,
+                fontSize: "max(17px, var(--min-text, 11px))",
                 cursor: disabled || isReveal || memorizing || isStunned ? "default" : isAdj || inPath ? "pointer" : "default",
               }}
             >

@@ -31,6 +31,7 @@ export const CipherView: React.FC<Props> = ({ data, puzzleId, disabled, onSubmit
       </div>
 
       <div
+        className="board-rows"
         style={{
           display: "flex",
           flexDirection: "column",
@@ -51,7 +52,7 @@ export const CipherView: React.FC<Props> = ({ data, puzzleId, disabled, onSubmit
               borderRadius: 14,
               background: "rgba(35, 36, 30, 0.85)",
               border: "1px solid var(--border)",
-              fontSize: 20,
+              fontSize: "max(20px, var(--min-text, 11px))",
               fontWeight: 700,
             }}
           >
@@ -63,7 +64,7 @@ export const CipherView: React.FC<Props> = ({ data, puzzleId, disabled, onSubmit
       </div>
 
       <div
-        className="mono"
+        className="mono board-answer"
         style={{
           display: "flex",
           alignItems: "center",
@@ -75,7 +76,7 @@ export const CipherView: React.FC<Props> = ({ data, puzzleId, disabled, onSubmit
           borderRadius: 16,
           background: "rgba(224, 166, 60, 0.14)",
           border: "2px solid rgba(224, 166, 60, 0.55)",
-          fontSize: 24,
+          fontSize: "max(24px, var(--min-text, 11px))",
           fontWeight: 900,
         }}
       >
@@ -94,7 +95,7 @@ export const CipherView: React.FC<Props> = ({ data, puzzleId, disabled, onSubmit
             onChange={(e) => setVal(e.target.value)}
             placeholder={tr`해독 정답 (${data.answerHint})`}
             disabled={disabled}
-            style={{ fontSize: 18, textAlign: "center", fontWeight: 700 }}
+            style={{ fontSize: "max(18px, var(--min-text, 11px))", textAlign: "center", fontWeight: 700 }}
           />
           <button type="submit" className="btn btn-primary" disabled={disabled || !val.trim()}>
             {tr`해독 제출`}

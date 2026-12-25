@@ -183,7 +183,7 @@ export const MensaMatrixView: React.FC<Props> = ({
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 18 }}>
       {isReveal && (
-        <span className="studio-pill emerald" style={{ fontSize: 13.5 }}>
+        <span className="studio-pill emerald" style={{ fontSize: "max(13.5px, var(--min-text, 11px))" }}>
           {tr`9번째 칸에 정답(${correctIdx + 1}번 보기) 적용!`}
         </span>
       )}
@@ -265,6 +265,7 @@ export const MensaMatrixView: React.FC<Props> = ({
 
       {/* 6 Choices */}
       <div
+        className="board-choices"
         style={{
           display: "grid",
           gridTemplateColumns: "repeat(auto-fit, minmax(92px, 1fr))",
@@ -294,7 +295,7 @@ export const MensaMatrixView: React.FC<Props> = ({
                     opacity: isReveal && !isWinner ? 0.35 : 1,
                   }}
                 >
-                  <span style={{ fontSize: 11, color: isWinner ? "#b0d49b" : "var(--muted)" }}>
+                  <span style={{ fontSize: "max(11px, var(--min-text, 11px))", color: isWinner ? "#b0d49b" : "var(--muted)" }}>
                     {tr`${idx + 1}번 ${isWinner ? "✓" : ""}`}
                   </span>
                   <Pattern3x3Svg mask={mask} color={isWinner ? "#8dbb74" : color} size={64} />
@@ -321,7 +322,7 @@ export const MensaMatrixView: React.FC<Props> = ({
                     opacity: isReveal && !isWinner ? 0.35 : 1,
                   }}
                 >
-                  <span style={{ fontSize: 11, color: isWinner ? "#b0d49b" : "var(--muted)" }}>
+                  <span style={{ fontSize: "max(11px, var(--min-text, 11px))", color: isWinner ? "#b0d49b" : "var(--muted)" }}>
                     {tr`${idx + 1}번 ${isWinner ? "✓" : ""}`}
                   </span>
                   <MensaCellSvg cell={opt} size={66} uid={`${puzzleId}_o_${idx}`} />

@@ -37,7 +37,7 @@ export const BalanceScaleView: React.FC<Props> = ({ data, puzzleId, disabled, on
               background: `${info.color}24`,
               border: `2px solid ${info.color}`,
               color: info.color,
-              fontSize: 20,
+              fontSize: "max(20px, var(--min-text, 11px))",
               fontWeight: 900,
             }}
           >
@@ -96,7 +96,7 @@ export const BalanceScaleView: React.FC<Props> = ({ data, puzzleId, disabled, on
                       background: "rgba(190, 173, 134, 0.16)",
                       border: "1px solid rgba(190, 173, 134, 0.35)",
                       fontWeight: 900,
-                      fontSize: 18,
+                      fontSize: "max(18px, var(--min-text, 11px))",
                     }}
                   >
                     {sc.rightWeight}g
@@ -132,8 +132,8 @@ export const BalanceScaleView: React.FC<Props> = ({ data, puzzleId, disabled, on
         }}
       >
         <div style={{ display: "flex", gap: 8 }}>{renderTokens(data.questionItems)}</div>
-        <span style={{ fontSize: 22, fontWeight: 900, color: "#f2d184" }}>=</span>
-        <span className="mono" style={{ fontSize: 24, fontWeight: 900, color: "#f2d184" }}>
+        <span style={{ fontSize: "max(22px, var(--min-text, 11px))", fontWeight: 900, color: "#f2d184" }}>=</span>
+        <span className="mono" style={{ fontSize: "max(24px, var(--min-text, 11px))", fontWeight: 900, color: "#f2d184" }}>
           ? g
         </span>
       </div>
@@ -148,7 +148,7 @@ export const BalanceScaleView: React.FC<Props> = ({ data, puzzleId, disabled, on
             onChange={(e) => setVal(e.target.value)}
             placeholder={tr`무게(숫자) 입력`}
             disabled={disabled}
-            style={{ fontSize: 18, textAlign: "center", fontWeight: 700 }}
+            style={{ fontSize: "max(18px, var(--min-text, 11px))", textAlign: "center", fontWeight: 700 }}
           />
           <button type="submit" className="btn btn-primary" disabled={disabled || !val.trim()}>
             {tr`제출`}

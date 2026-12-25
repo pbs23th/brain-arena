@@ -131,7 +131,7 @@ export const MonorailView: React.FC<Props> = ({ duel, playerId, onAction }) => {
   const lastTurnSet = new Set(duel.lastTurnTiles.map((t) => `${t.r},${t.c}`));
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
+    <div className="duel-view" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
       <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", justifyContent: "center" }}>
         <span className="studio-pill amber">{tr`남은 공용 선로: ${duel.remainingTiles - drafts.length}개`}</span>
         <span className="studio-pill cyan">
@@ -139,7 +139,7 @@ export const MonorailView: React.FC<Props> = ({ duel, playerId, onAction }) => {
         </span>
       </div>
 
-      <div style={{ fontSize: 13, fontWeight: 700, color: "#fef3c7", textAlign: "center" }}>
+      <div style={{ fontSize: "max(13px, var(--min-text, 11px))", fontWeight: 700, color: "#fef3c7", textAlign: "center" }}>
         {withIcons(duel.lastMessage)}
       </div>
 
@@ -207,7 +207,7 @@ export const MonorailView: React.FC<Props> = ({ duel, playerId, onAction }) => {
             className="btn btn-primary"
             disabled={drafts.length === 0}
             onClick={() => onAction({ kind: "mono_commit", placements: drafts })}
-            style={{ padding: "8px 16px", fontSize: 13.5 }}
+            style={{ padding: "8px 16px", fontSize: "max(13.5px, var(--min-text, 11px))" }}
           >
             {withIcons(isChallenge ? tr`🏆 순환선 완성 반박 제출` : tr`선로 ${drafts.length}개 배치 확정`)}
           </button>
@@ -216,7 +216,7 @@ export const MonorailView: React.FC<Props> = ({ duel, playerId, onAction }) => {
             className="btn btn-ghost"
             disabled={drafts.length === 0}
             onClick={() => setDrafts([])}
-            style={{ padding: "8px 12px", fontSize: 13 }}
+            style={{ padding: "8px 12px", fontSize: "max(13px, var(--min-text, 11px))" }}
           >
             {tr`초기화`}
           </button>
@@ -225,7 +225,7 @@ export const MonorailView: React.FC<Props> = ({ duel, playerId, onAction }) => {
               type="button"
               className="btn btn-danger"
               onClick={() => onAction({ kind: "mono_declare_impossible" })}
-              style={{ padding: "8px 14px", fontSize: 13 }}
+              style={{ padding: "8px 14px", fontSize: "max(13px, var(--min-text, 11px))" }}
             >
               <GameIcon e="🚨" />{tr`불가능 선언!`}
             </button>
@@ -235,7 +235,7 @@ export const MonorailView: React.FC<Props> = ({ duel, playerId, onAction }) => {
               type="button"
               className="btn btn-danger"
               onClick={() => onAction({ kind: "mono_concede" })}
-              style={{ padding: "8px 14px", fontSize: 13 }}
+              style={{ padding: "8px 14px", fontSize: "max(13px, var(--min-text, 11px))" }}
             >
               <GameIcon e="🏳" />{tr`완성 불가 인정 (항복)`}
             </button>
@@ -244,7 +244,7 @@ export const MonorailView: React.FC<Props> = ({ duel, playerId, onAction }) => {
       )}
 
       {isMyTurn && (
-        <div style={{ fontSize: 11.5, color: "#b5a98c" }}>
+        <div className="duel-tip" style={{ fontSize: "max(11.5px, var(--min-text, 11px))", color: "#b5a98c" }}>
           {tr`팁: 빈 칸 클릭 시 선로가 자동 연결되며, 다시 클릭하면 회전, 우클릭하면 제거됩니다.`}
         </div>
       )}

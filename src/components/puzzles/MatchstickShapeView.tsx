@@ -158,22 +158,22 @@ export const MatchstickShapeView: React.FC<Props> = ({
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
       {isReveal ? (
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center", alignItems: "center" }}>
-          <span className="studio-pill emerald" style={{ fontSize: 13.5 }}>
+          <span className="studio-pill emerald" style={{ fontSize: "max(13.5px, var(--min-text, 11px))" }}>
             {tr`정답 재현: 정사각형 ${liveInfo.squareCount}개 (빨간 점선 → 초록 이동)`}
           </span>
           <button
             type="button"
             className="btn btn-ghost"
-            style={{ padding: "6px 12px", fontSize: 12.5 }}
+            style={{ padding: "6px 12px", fontSize: "max(12.5px, var(--min-text, 11px))" }}
             onClick={() => setShowOriginalInReveal((v) => !v)}
           >
             <Eye size={14} /> {showOriginalInReveal ? tr`정답 모양 보기` : tr`원래 문제와 비교`}
           </button>
         </div>
       ) : (
-        <>
+        <div className="board-note" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center" }}>
-            <span className="studio-pill amber" style={{ fontSize: 13.5 }}>
+            <span className="studio-pill amber" style={{ fontSize: "max(13.5px, var(--min-text, 11px))" }}>
               <GameIcon e="🎯" />{tr`목표 정사각형: ${data.targetSquares}개 (남는 막대 0개)`}
             </span>
             <span
@@ -182,12 +182,12 @@ export const MatchstickShapeView: React.FC<Props> = ({
               {tr`현재: ${liveInfo.squareCount}개${liveInfo.hasLooseStick ? tr` · 삐져나온 막대 있음` : ""}`}
             </span>
           </div>
-          <div style={{ fontSize: 13, color: pickedEdge !== null ? "#a9cfdd" : "var(--muted)", fontWeight: 600 }}>
+          <div style={{ fontSize: "max(13px, var(--min-text, 11px))", color: pickedEdge !== null ? "#a9cfdd" : "var(--muted)", fontWeight: 600 }}>
             {pickedEdge !== null
               ? tr`옮길 빈 점선 변을 클릭하세요!`
               : tr`1) 옮길 성냥개비를 클릭하고 → 2) 놓을 빈 점선 자리를 클릭하세요`}
           </div>
-        </>
+        </div>
       )}
 
       <div
