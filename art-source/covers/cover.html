@@ -1,0 +1,89 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>html,body{margin:0;overflow:hidden;background:#000}svg{display:block}</style>
+<body></body>
+<script>
+// Store covers. cover.html?shape=landscape|portrait|square, drawn by render.mjs in this folder.
+const SHAPES = {
+  landscape: { w:1920, h:1080, man:[75,120,1.98], woman:[1065,120,1.98], board:[960,335,1.0], sign:[960,900,1.4] },
+  portrait: { w:800, h:1200, man:[-95,385,1.5], woman:[325,385,1.5], board:[400,250,.86], sign:[400,1065,.98] },
+  square: { w:800, h:800, man:[-62,205,1.2], woman:[374,205,1.2], board:[400,152,.5], sign:[400,690,.98] },
+};
+const s = SHAPES[new URLSearchParams(location.search).get("shape") || "landscape"];
+const { w, h } = s, cx = w / 2, cy = s.board[1];
+
+const rays = Array.from({ length: 24 }, (_, i) => {
+  const a = (i / 24) * Math.PI * 2 + .06, b = a + Math.PI / 24, r = 2400;
+  return `<path d="M${cx} ${cy}L${cx + Math.cos(a) * r} ${cy + Math.sin(a) * r}L${cx + Math.cos(b) * r} ${cy + Math.sin(b) * r}Z"/>`;
+}).join("");
+
+const LIT = ["0110", "1101", "1011", "0110"];
+const bulb = (on) => `<g fill="none" stroke="${on ? "#6b3a00" : "#46655a"}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M-13 14C-13 4-24 0-24-15A24 24 0 0 1 24-15C24 0 13 4 13 14Z" fill="${on ? "#fffbe0" : "none"}"/><path d="M-12 24H12M-7 34H7"/></g>`;
+const board = LIT.flatMap((row, y) => [...row].map((c, x) => {
+  const on = c === "1", px = (x - 1.5) * 112, py = (y - 1.5) * 112;
+  return `<g transform="translate(${px} ${py})">${on ? '<rect x="-70" y="-70" width="140" height="140" rx="30" fill="#ffd34d" opacity=".55" filter="url(#glow)"/>' : ""}
+    <rect x="-50" y="-50" width="100" height="100" rx="18" fill="${on ? "url(#lit)" : "#1d3a31"}" stroke="${on ? "#fff3b0" : "#36594c"}" stroke-width="5"/>${bulb(on)}</g>`;
+})).join("");
+
+const INK = 'stroke="#24130c" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"';
+const man = `
+  <path d="M40 470C45 385 80 345 160 322L215 360 270 322C345 340 385 385 395 470V700H40Z" fill="#e4573d" ${INK}/>
+  <path d="M95 352V700M330 348V700M46 420H390M42 500H394" stroke="#b83a26" stroke-width="9" fill="none"/>
+  <path d="M168 280V335Q215 385 262 332V270Z" fill="#eeb083" ${INK}/>
+  <path d="M160 322L145 355 178 392 208 356M270 322L292 350 262 392 226 358" fill="#f4795c" ${INK}/>
+  <ellipse cx="98" cy="205" rx="27" ry="36" fill="#f7c199" ${INK}/><ellipse cx="318" cy="190" rx="25" ry="35" fill="#f7c199" ${INK}/>
+  <path d="M106 110C100 200 118 262 160 300C190 326 238 326 264 296C300 256 316 190 306 100C290 10 130 10 106 110Z" fill="#ffd0a8" ${INK}/>
+  <path d="M108 190C84 160 70 120 84 90C62 88 62 70 74 60C92 72 98 66 108 54C150 8 226 0 274 12C300 18 318 8 326-14C346 12 344 36 330 48C346 44 354 36 358 28C362 78 330 104 310 108L312 160C300 142 296 128 292 110C230 122 172 112 146 92C140 122 124 130 116 132C120 160 116 178 108 190Z" fill="#f3a52c" ${INK}/>
+  <path d="M130 66C180 34 240 40 300 50M150 84C200 66 250 70 300 74" stroke="#c9780f" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <ellipse cx="185" cy="182" rx="26" ry="30" fill="#fff" ${INK}/><ellipse cx="262" cy="176" rx="24" ry="29" fill="#fff" ${INK}/>
+  <circle cx="196" cy="184" r="13" fill="#24130c"/><circle cx="273" cy="178" r="13" fill="#24130c"/><circle cx="201" cy="178" r="4.5" fill="#fff"/><circle cx="278" cy="172" r="4.5" fill="#fff"/>
+  <path d="M150 138L208 146M242 140L288 118" stroke="#7a4208" stroke-width="14" stroke-linecap="round"/>
+  <path d="M232 190C246 212 250 222 228 226" fill="none" ${INK}/>
+  <path d="M176 252C206 262 244 256 272 236C272 268 246 288 220 286C196 284 180 270 176 252Z" fill="#fff" ${INK}/>
+  <path d="M130 232h22M288 218h14" stroke="#ef8f6b" stroke-width="10" stroke-linecap="round" opacity=".7"/>`;
+const woman = `
+  <path d="M108 100C60 150 58 240 34 290C70 322 130 318 160 296L268 296C300 320 356 320 388 288C362 240 366 150 312 90Z" fill="#7b3fa8" ${INK}/>
+  <path d="M42 470C46 384 84 346 160 330L215 362 268 330C346 344 380 384 388 470V700H42Z" fill="#ffd54a" ${INK}/>
+  <path d="M168 285V336Q214 380 260 336V280Z" fill="#dd9d74" ${INK}/>
+  <path d="M112 352L128 700H306L322 352L288 342 276 410H156L146 342Z" fill="#2878c8" ${INK}/>
+  <circle cx="146" cy="412" r="10" fill="#ffe9a0" ${INK}/><circle cx="288" cy="412" r="10" fill="#ffe9a0" ${INK}/>
+  <path d="M112 120C98 208 126 264 164 296C192 318 232 318 258 296C300 262 322 206 306 118C290 40 130 40 112 120Z" fill="#f6bd93" ${INK}/>
+  <path d="M204 34C130 34 88 92 86 176C88 206 96 214 104 220C104 160 156 146 200 66C236 130 290 140 318 214C334 196 340 160 326 118C308 62 262 32 204 34Z" fill="#8f4cc0" ${INK}/>
+  <path d="M176 60C140 80 116 116 110 154M232 58C270 78 298 112 308 152" stroke="#5f2c86" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <ellipse cx="160" cy="196" rx="25" ry="30" fill="#fff" ${INK}/><ellipse cx="240" cy="200" rx="26" ry="30" fill="#fff" ${INK}/>
+  <circle cx="149" cy="198" r="13" fill="#24130c"/><circle cx="228" cy="202" r="13" fill="#24130c"/><circle cx="144" cy="192" r="4.5" fill="#fff"/><circle cx="223" cy="196" r="4.5" fill="#fff"/>
+  <path d="M130 142L176 158M222 162L272 148" stroke="#4d2370" stroke-width="13" stroke-linecap="round"/>
+  <path d="M192 206C178 226 178 236 198 238" fill="none" ${INK}/>
+  <path d="M152 254C184 272 224 268 250 252" fill="none" ${INK}/><path d="M250 252l12-10" fill="none" ${INK}/>
+  <path d="M116 240h20M266 244h20" stroke="#e88763" stroke-width="10" stroke-linecap="round" opacity=".7"/>`;
+
+const at = ([x, y, k], inner) => `<g transform="translate(${x} ${y}) scale(${k})">${inner}</g>`;
+// The brass sign of the title screen, cut out along its edge
+const SIGN = "553,215 1118,215 1131,232 1168,236 1183,262 1207,277 1218,305 1207,334 1183,349 1167,383 1125,386 1105,397 562,397 545,386 505,383 489,349 464,334 453,305 464,277 489,262 505,236 542,232";
+document.body.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+<defs>
+  <linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1fb39a"/><stop offset="1" stop-color="#0b5a52"/></linearGradient>
+  <linearGradient id="b" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a3c"/><stop offset="1" stop-color="#b3261e"/></linearGradient>
+  <linearGradient id="lit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe783"/><stop offset="1" stop-color="#ffab1f"/></linearGradient>
+  <radialGradient id="halo"><stop offset="0" stop-color="#fff6c9"/><stop offset=".45" stop-color="#ffd85e" stop-opacity=".65"/><stop offset="1" stop-color="#ffd85e" stop-opacity="0"/></radialGradient>
+  <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4a12"/><stop offset=".35" stop-color="#f7d680"/><stop offset=".7" stop-color="#c98a2c"/><stop offset="1" stop-color="#8a5517"/></linearGradient>
+  <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a0d08" stop-opacity="0"/><stop offset="1" stop-color="#1a0d08" stop-opacity=".85"/></linearGradient>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="16"/></filter>
+  <filter id="drop" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="10" stdDeviation="9" flood-color="#1a0d08" flood-opacity=".6"/></filter>
+  <clipPath id="sign"><polygon points="${SIGN}"/></clipPath>
+</defs>
+<rect width="${w}" height="${h}" fill="url(#a)"/>
+<path d="M${cx + h * .1} 0H${w}V${h}H${cx - h * .1}Z" fill="url(#b)"/>
+<g fill="#fff" opacity=".12">${rays}</g>
+<circle cx="${cx}" cy="${cy}" r="${620 * s.board[2]}" fill="url(#halo)"/>
+<g filter="url(#drop)">${at(s.man, man)}</g><g filter="url(#drop)">${at(s.woman, woman)}</g>
+<g filter="url(#drop)">${at(s.board, `<g transform="rotate(-5)"><rect x="-246" y="-246" width="492" height="492" rx="44" fill="#122a23" stroke="#d9a441" stroke-width="14"/>${board}</g>`)}</g>
+<rect y="${h * .62}" width="${w}" height="${h * .38}" fill="url(#floor)"/>
+<g filter="url(#drop)" transform="translate(${s.sign[0]} ${s.sign[1]}) scale(${s.sign[2]}) translate(-835.5 -306)">
+  <polygon points="${SIGN}" fill="none" stroke="#24130c" stroke-width="12" stroke-linejoin="round"/>
+  <image href="../title-desk.png" width="1672" height="941" clip-path="url(#sign)"/>
+  <!-- The trophy of the title screen stands on this edge: draw the rim anew -->
+  <rect x="562" y="215" width="548" height="15" fill="url(#rim)"/><path d="M560 231H1112" stroke="#4a2509" stroke-width="3"/>
+</g></svg>`;
+</script>
