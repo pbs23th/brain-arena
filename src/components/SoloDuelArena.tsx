@@ -62,11 +62,7 @@ export const SoloDuelArena: React.FC<Props> = ({
   const [now, setNow] = useState(() => Date.now());
   const [notice, setNotice] = useState<string | null>(null);
   const [exitConfirmOpen, setExitConfirmOpen] = useState(false);
-  const [logs, setLogs] = useState<string[]>(() => [
-    tr`⚔️ 1:1 AI 대결 [${DUEL_GAME_METAS[initialGameType].title}] 시작!`,
-  ]);
   const recordedWinRef = useRef(false);
-  const logEndRef = useRef<HTMLDivElement | null>(null);
 
   const aiIndex: 0 | 1 = serverState.players[0].id === AI_ID ? 0 : 1;
   const humanIndex: 0 | 1 = aiIndex === 0 ? 1 : 0;
@@ -77,22 +73,14 @@ export const SoloDuelArena: React.FC<Props> = ({
     return () => soundEngine.setBgmMode("lobby");
   }, [isFinished]);
 
-  useEffect(() => {
-    logEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [logs.length]);
-
   // Record win/loss once per finished match
   useEffect(() => {
     if (isFinished && !recordedWinRef.current) {
       recordedWinRef.current = true;
       if (serverState.winnerIndex === humanIndex) {
         recordSoloDuelOutcome(true);
-        setLogs((prev) => [...prev.slice(-24), tr`👑 ${playerName}님 승리!`]);
       } else if (serverState.winnerIndex === aiIndex) {
         recordSoloDuelOutcome(false);
-        setLogs((prev) => [...prev.slice(-24), tr`🤖 전략가 AI 승리! (${serverState.winReason ?? ""})`]);
-      } else {
-        setLogs((prev) => [...prev.slice(-24), tr`🤝 무승부! (${serverState.winReason ?? ""})`]);
       }
     }
   }, [isFinished, serverState.winnerIndex, serverState.winReason, humanIndex, aiIndex, playerName]);
@@ -156,10 +144,6 @@ export const SoloDuelArena: React.FC<Props> = ({
       setHumanFirst(nextHumanFirst);
       setNotice(null);
       setServerState(buildLocalDuel(nextType, playerName, nextHumanFirst));
-      setLogs((prev) => [
-        ...prev.slice(-18),
-        tr`⚔️ [${DUEL_GAME_METAS[nextType].title}] 새 대결 시작! (${nextHumanFirst ? tr`${playerName} 선공` : tr`전략가 AI 선공`})`,
-      ]);
       soundEngine.playSfx("paper");
     },
     [playerName]
@@ -175,7 +159,7 @@ export const SoloDuelArena: React.FC<Props> = ({
         <header className="match-heading">
           <div className="match-brand">BRAIN ARENA</div>
           <div className="match-round">
-            {tr`1:1 AI 대결 · ${tr(DUEL_GAME_METAS[gameType].title)}`}
+            {tr(DUEL_GAME_METAS[gameType].title)}
           </div>
           <button
             type="button"
@@ -241,9 +225,10 @@ export const SoloDuelArena: React.FC<Props> = ({
                   )}
                   <div style={{ minWidth: 0, flex: 1 }}>
                     <div style={{ fontWeight: 900, fontSize: 13.5, color: "#231812" }}>
-                      {p.name} {idx === 0 ? tr`(선공)` : tr`(후공)`}
+                      {p.name}
                     </div>
                     <div style={{ fontSize: 11.5, color: activeTurn ? "#92400e" : "#6b543d", fontWeight: 700 }}>
+                      {idx === 0 ? tr`(선공)` : tr`(후공)`}{" "}
                       {isFinished
                         ? serverState.winnerIndex === idx
                           ? withIcons(tr`👑 승리!`)
@@ -261,7 +246,7 @@ export const SoloDuelArena: React.FC<Props> = ({
               );
             })}
 
-            <div style={{ marginTop: 6 }}>
+            <div className="phone-hide" style={{ marginTop: 6 }}>
               <label style={{ display: "block", fontSize: 12, fontWeight: 800, color: "#4a3728", marginBottom: 4 }}>
                 {tr`종목 바로 전환`}
               </label>
@@ -321,43 +306,6 @@ export const SoloDuelArena: React.FC<Props> = ({
           </div>
         </div>
 
-        <div className="notepad-stack" style={{ height: "100%", minHeight: 0 }}>
-          <div
-            style={{
-              padding: "11px 14px 9px",
-              background: "#fffdf6",
-              borderBottom: "2px solid #c9a77c",
-              textAlign: "center",
-              flexShrink: 0,
-            }}
-          >
-            <div className="serif-title" style={{ fontSize: 15, fontWeight: 900, letterSpacing: 1.8, color: "#2b1b11" }}>
-              {tr`데스매치 기록`}
-            </div>
-            <div style={{ marginTop: 4, height: 1, background: "rgba(181, 31, 36, 0.35)" }} />
-          </div>
-          <div
-            className="notepad-lines scroll-thin"
-            style={{
-              flex: 1,
-              minHeight: 0,
-              overflowY: "auto",
-              padding: "10px 14px 14px",
-              display: "flex",
-              flexDirection: "column",
-              gap: 8,
-              fontSize: 13,
-              color: "#2b1d14",
-            }}
-          >
-            {logs.map((line, i) => (
-              <div key={i} style={{ padding: "4px 8px", borderLeft: "2px solid #c9a77c", fontWeight: 700 }}>
-                {withIcons(line)}
-              </div>
-            ))}
-            <div ref={logEndRef} />
-          </div>
-        </div>
       </div>
 
       <ConfirmModal

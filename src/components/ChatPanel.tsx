@@ -22,6 +22,8 @@ export const ChatPanel: React.FC<Props> = ({
   teamMode = false,
   myTeam,
 }) => {
+  // Rooms on portals have no chat, so the lobby shows the room's notices there instead
+  const lines = IS_PORTAL ? messages : messages.filter(m => m.kind === "user");
   const [text, setText] = useState("");
   const [channel, setChannel] = useState<"all" | "team">("all");
   const endRef = useRef<HTMLDivElement | null>(null);
@@ -32,7 +34,7 @@ export const ChatPanel: React.FC<Props> = ({
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages.length]);
+  }, [lines.length]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -87,7 +89,7 @@ export const ChatPanel: React.FC<Props> = ({
           gap: 6,
         }}
       >
-        {messages.length === 0 && (
+        {lines.length === 0 && (
           <div
             style={{
               color: "#8a7258",
@@ -100,7 +102,7 @@ export const ChatPanel: React.FC<Props> = ({
             {tr`테이블 노트에 첫 메시지를 남겨 보세요...`}
           </div>
         )}
-        {messages.map((m) => {
+        {lines.map((m) => {
           if (m.kind === "system") {
             return (
               <div

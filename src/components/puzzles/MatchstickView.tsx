@@ -306,7 +306,7 @@ export const MatchstickView: React.FC<Props> = ({
                         y={132}
                         textAnchor="middle"
                         fill="#857a63"
-                        style={{ fontSize: "max(10px, var(--min-text, 11px))" }}
+                        style={{ fontSize: "max(15px, var(--min-text, 11px))" }}
                         fontWeight={700}
                       >
                         {slot.kind === "op" ? tr`기호` : tr`빈자리`}

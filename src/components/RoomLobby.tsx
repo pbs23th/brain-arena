@@ -162,7 +162,7 @@ export const RoomLobby: React.FC<Props> = ({
             <span aria-hidden="true">＋</span>}
           {p && <PortraitMic local={mine ? localMic : undefined} speaking={speaking} />}
         </div>
-        <strong title={p?.name}>{p ? (p.isHost ? "♛ " : "") + p.name : tr`초대 대기`}</strong>
+        <strong title={p?.name}>{p ? <>{p.isHost && <span className="ink-crown">♛ </span>}{p.name}</> : tr`초대 대기`}</strong>
         {p && <small>{mine ? tr`✓ 나` : "READY"}</small>}
         {p && matchFormat === "team" && canMove && (isHost || mine) &&
           <button className="ink-move" type="button" title={tr`${p.name} 팀 변경`}

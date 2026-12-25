@@ -182,12 +182,6 @@ export const MensaMatrixView: React.FC<Props> = ({
 
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 18 }}>
-      {isReveal && (
-        <span className="studio-pill emerald" style={{ fontSize: "max(13.5px, var(--min-text, 11px))" }}>
-          {tr`9번째 칸에 정답(${correctIdx + 1}번 보기) 적용!`}
-        </span>
-      )}
-
       {/* 3x3 Matrix */}
       <div
         style={{

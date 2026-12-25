@@ -101,14 +101,6 @@ export const DiceNetView: React.FC<Props> = ({ data, disabled, revealCanonical, 
 
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16 }}>
-      {isReveal && (
-        <span className="studio-pill emerald" style={{ fontSize: "max(13.5px, var(--min-text, 11px))" }}>
-          {tr`정답 하이라이트: ${data.subkind === "match_3d"
-            ? tr`${Number(canonicalStr) + 1}번 정육면체`
-            : tr`최종 윗면 [${canonicalStr}]`}`}
-        </span>
-      )}
-
       {/* Unfolded Net */}
       <div
         style={{

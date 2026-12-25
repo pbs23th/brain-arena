@@ -28,8 +28,8 @@ export function MultiplayerScores({ players, format, totals, turnId, localMic }:
         data-me={p.isMe} data-speaking={speaking} title={withoutIcons([p.name, status].filter(Boolean).join(" · "))}>
         {rank !== undefined && <b className="mp-rank">{rank}</b>}
         <img alt="" src={assetUrl(`lobby-art/portrait-${p.seat % 4}.png`)} />
-        <strong>{p.name}{p.isMe && tr` (나)`}</strong>
-        {!IS_PORTAL && <div className="portrait-anchor">
+        <strong>{p.name}</strong>
+        {!IS_PORTAL && (p.voiceJoined || speaking) && <div className="portrait-anchor">
           {local || speaking ? <PortraitMic local={local} speaking={speaking} /> :
             <span className="portrait-mic" aria-label={p.voiceMuted || !p.voiceJoined ? tr`음소거` : tr`마이크 켜짐`} role="img"><MicIcon /></span>}
         </div>}

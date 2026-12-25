@@ -1,7 +1,8 @@
 import { tr } from "../i18n";
 import { GameIcon, withIcons } from "./GameIcon";
-import { assetUrl } from "../platform/env";
+import { assetUrl, IS_PORTAL } from "../platform/env";
 import { FitBoard } from "./FitBoard";
+import { RoundHeader } from "./RoundHeader";
 import { BoardNote, PuzzleNoticeTarget } from "./BoardNote";
 import { MultiplayerScores } from "./MultiplayerScores";
 import { ActionDockContext } from "./PuzzleActions";
@@ -81,7 +82,6 @@ export const MultiArena: React.FC<Props> = ({
   const [now, setNow] = useState(() => Date.now() + clockOffsetMs);
   const [noticeTarget, setNoticeTarget] = useState<HTMLDivElement | null>(null);
   const [hintDismissed, setHintDismissed] = useState(false);
-  const [closedRevealId, setClosedRevealId] = useState<string | null>(null);
   const [actionDock, setActionDock] = useState<HTMLDivElement | null>(null);
   const [whiteboardOn, setWhiteboardOn] = useState(false);
   const [leaveConfirmOpen, setLeaveConfirmOpen] = useState(false);
@@ -94,7 +94,6 @@ export const MultiArena: React.FC<Props> = ({
   useEffect(() => {
     clearFeedback();
     setWhiteboardOn(false);
-    setClosedRevealId(null);
     setHintDismissed(false);
   }, [snapshot.roundNumber, snapshot.phase]);
 
@@ -417,12 +416,9 @@ export const MultiArena: React.FC<Props> = ({
           <div className="match-brand">BRAIN ARENA</div>
           <div className="match-round">
             {duel
-              ? tr`1:1 데스매치 · ${DUEL_GAME_METAS[duel.gameType].title}`
-              : snapshot.settings.matchFormat === "team"
-                ? tr`팀전 · ROUND ${snapshot.roundNumber} / ${snapshot.totalRounds}${snapshot.roundStageLabel ? ` · ${tr(snapshot.roundStageLabel)}` : ""}`
-                : snapshot.settings.matchFormat === "duel"
-                  ? tr`1:1 스피드전 · ROUND ${snapshot.roundNumber} / ${snapshot.totalRounds}${snapshot.roundStageLabel ? ` · ${tr(snapshot.roundStageLabel)}` : ""}`
-                  : `ROUND ${snapshot.roundNumber} / ${snapshot.totalRounds}${snapshot.roundStageLabel ? ` · ${tr(snapshot.roundStageLabel)}` : ""}`}
+              ? tr(DUEL_GAME_METAS[duel.gameType].title)
+              : <><span className="round-word">ROUND </span>{snapshot.roundNumber} / {snapshot.totalRounds}
+                {snapshot.roundStageLabel && <span className="round-stage"> · {withIcons(tr(snapshot.roundStageLabel))}</span>}</>}
           </div>
           <button type="button" className="match-exit" onClick={requestLeave}>
             <LogOut size={14} /> {snapshot.phase === "finished" || (duel && duel.winnerIndex !== null) ? tr`방 나가기` : tr`경기 중단`}
@@ -507,7 +503,7 @@ export const MultiArena: React.FC<Props> = ({
                 <div className="result-rows" style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 24 }}>
                   {sortedPlayers.map((p, idx) => (
                     <div
-                      key={p.id}
+                      key={p.id} data-me={p.id === playerId}
                       style={{
                         display: "flex",
                         alignItems: "center",
@@ -579,49 +575,18 @@ export const MultiArena: React.FC<Props> = ({
             {(snapshot.phase === "playing" || snapshot.phase === "reveal") && snapshot.puzzle && (
               <div className="match-round-sheet">
                 {/* Compact Drafting Sheet Title Header + Inline Tools */}
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    gap: 14,
-                    paddingBottom: 8,
-                    borderBottom: "1.5px dashed #c4aa82",
-                    flexShrink: 0,
-                  }}
-                >
-                  <div className="board-caption" style={{ height: "auto", overflow: "visible" }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: 7, marginBottom: 2, flexWrap: "wrap" }}>
-                      <span
-                        style={{
-                          fontSize: 11,
-                          fontWeight: 900,
-                          padding: "1px 7px",
-                          borderRadius: 3,
-                          background: "#1e5642",
-                          color: "#fff8eb",
-                        }}
-                      >
-                        {tr(CATEGORY_LABELS[snapshot.puzzle.category])}
-                      </span>
-                      <h2 style={{ margin: 0, fontSize: 17, fontWeight: 900, color: "#231812", lineHeight: 1.2 }}>
-                        {tr(snapshot.puzzle.title)}
-                      </h2>
-                    </div>
-                    <p
-                      className="board-rule-text"
-                      style={{ margin: 0, maxHeight: "none", overflow: "visible", fontSize: 13, lineHeight: 1.38 }}
-                      aria-label={tr(snapshot.puzzle.title)}
-                    >
-                      {tr(snapshot.puzzle.instruction)}
-                    </p>
-                  </div>
-
-                  <div className="board-tools" style={{ display: "flex", alignItems: "center", gap: 7, flexShrink: 0, paddingRight: 20, visibility: snapshot.phase === "playing" ? "visible" : "hidden" }}>
+                <RoundHeader category={CATEGORY_LABELS[snapshot.puzzle.category]} title={snapshot.puzzle.title} instruction={snapshot.puzzle.instruction}
+                  solution={snapshot.phase === "reveal" && snapshot.reveal ? {
+                    answer: snapshot.reveal.sampleAnswer,
+                    text: snapshot.reveal.solutionText,
+                    winners: snapshot.reveal.winners.map(w => (
+                      <span key={w.playerId}>{tr`#${w.rank} ${w.playerName} (+${w.points}점 · ${(w.timeMs / 1000).toFixed(1)}초) `}</span>
+                    )),
+                  } : undefined}>
                     <button
                         type="button"
                         className={`btn ${whiteboardOn ? "btn-primary" : "btn-ghost"}`}
-                        style={{ padding: "7px 12px", fontSize: 12.5 }}
+                       
                         onClick={() => setWhiteboardOn((v) => !v)}
                         title={tr`유리 칠판 메모 전환 (단축키 W)`}
                       >
@@ -630,7 +595,7 @@ export const MultiArena: React.FC<Props> = ({
                       <button
                         type="button"
                         className="btn btn-ghost"
-                        style={{ padding: "7px 12px", fontSize: 12.5 }}
+                       
                         disabled={!snapshot.hintRevealed && !canRequestHint}
                         onClick={() => snapshot.hintRevealed ? setHintDismissed(false) : onRequestHint()}
                         title={
@@ -643,8 +608,7 @@ export const MultiArena: React.FC<Props> = ({
                       >
                         <Lightbulb size={14} color="#b45309" /> {snapshot.hintRevealed ? tr`힌트 [H]` : tr`힌트 (-25점)`}
                       </button>
-                    </div>
-                </div>
+                </RoundHeader>
 
                 <div className="board-layer-frame">
                   <div className="board-note-stack">
@@ -704,7 +668,7 @@ export const MultiArena: React.FC<Props> = ({
                         </div>
                       </div>
                     )}
-                    <FitBoard resetKey={`${snapshot.puzzle.id}:${snapshot.phase}:${actionDock !== null}`}>
+                    <FitBoard resetKey={`${snapshot.puzzle.id}:${actionDock !== null || snapshot.phase !== "playing"}`}>
                       <PuzzleNoticeTarget.Provider value={noticeTarget}><ActionDockContext.Provider value={snapshot.phase === "playing" ? actionDock : "hidden"}>
                         <PuzzleRenderer
                           puzzle={snapshot.puzzle}
@@ -723,20 +687,6 @@ export const MultiArena: React.FC<Props> = ({
           </div>
           {snapshot.phase === "reveal" && snapshot.reveal && (
             <footer className="match-actionbar match-reveal-bar" aria-label={tr`라운드 해설`}>
-              {closedRevealId !== snapshot.puzzle?.id && (
-                <section className="match-solution-note" id="match-solution-note" aria-label={tr`문제 해설`}>
-                  <strong>{tr`예시 정답 · ${snapshot.reveal.sampleAnswer}`}</strong>
-                  <p>{tr(snapshot.reveal.solutionText)}</p>
-                  {snapshot.reveal.winners.map(w => (
-                    <span key={w.playerId}>{tr`#${w.rank} ${w.playerName} (+${w.points}점 · ${(w.timeMs / 1000).toFixed(1)}초) `}</span>
-                  ))}
-                </section>
-              )}
-              <button type="button" className="btn btn-ghost"
-                aria-expanded={closedRevealId !== snapshot.puzzle?.id}
-                onClick={() => setClosedRevealId(closedRevealId === snapshot.puzzle?.id ? null : snapshot.puzzle?.id ?? null)}>
-                {closedRevealId === snapshot.puzzle?.id ? tr`해설 보기` : tr`해설 접기`}
-              </button>
               <span>
                 {snapshot.revealPaused
                   ? withIcons(tr`⏸ 해설 일시정지 중`)
@@ -792,15 +742,14 @@ export const MultiArena: React.FC<Props> = ({
           )}
         </div>
 
-        {/* Right: Full-Height Stacked Lined Legal Notepad Chat */}
-        <ChatPanel
+        {!IS_PORTAL && <ChatPanel
           messages={snapshot.chat}
           onSend={onSendChat}
           disabled={!connected}
           title={tr`메모 · 채팅`}
           teamMode={snapshot.settings.matchFormat === "team"}
           myTeam={me?.team}
-        />
+        />}
       </div>
       <ConfirmModal
         open={leaveConfirmOpen}

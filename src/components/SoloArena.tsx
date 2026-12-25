@@ -2,6 +2,7 @@ import { tr } from "../i18n";
 import { withIcons } from "./GameIcon";
 import { assetUrl } from "../platform/env";
 import { FitBoard } from "./FitBoard";
+import { RoundHeader } from "./RoundHeader";
 import { BoardNote, PuzzleNoticeTarget } from "./BoardNote";
 import { MatchRoster } from "./MatchRoster";
 import { ActionDockContext } from "./PuzzleActions";
@@ -131,7 +132,6 @@ export const SoloArena: React.FC<Props> = ({
   onExit,
 }) => {
   const [dock, setDock] = useState<HTMLDivElement | null>(null);
-  const [noteClosed, setNoteClosed] = useState(false);
   const [difficulty, setDifficulty] = useState<Difficulty>(initialDifficulty);
   const [selectedType, setSelectedType] = useState<PuzzleType | "all">(initialType);
   const [whiteboardOn, setWhiteboardOn] = useState(false);
@@ -178,16 +178,8 @@ export const SoloArena: React.FC<Props> = ({
 
   const [aiList, setAiList] = useState<AiPanelist[]>(() => INITIAL_AI.map((a) => ({ ...a, name: tr(a.name), role: tr(a.role) })));
   const [aiBubbles, setAiBubbles] = useState<Record<string, string>>({});
-  const [studioLogs, setStudioLogs] = useState<string[]>([
-    mode === "ai_duel"
-      ? tr`AI 패널 3명과 대결을 시작합니다.`
-      : isDaily
-        ? tr`📅 오늘의 챌린지 (${dailyDateKey} · 5라운드)를 시작합니다!`
-        : tr`자유 연습을 시작합니다.`,
-  ]);
   const aiSolvedCountRef = useRef(0);
   const aiRoundPlansRef = useRef<AiRoundPlan[]>([]);
-  const logEndRef = useRef<HTMLDivElement | null>(null);
   const lastTickSecRef = useRef<number | null>(null);
 
   const timed = roundTimeSec > 0;
@@ -219,10 +211,6 @@ export const SoloArena: React.FC<Props> = ({
   }, [roundPhase, timed, remainingSecVal]);
 
   useEffect(() => {
-    logEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [studioLogs.length]);
-
-  useEffect(() => {
     if (roundPhase !== "playing") return;
     const id = window.setInterval(() => {
       const sec = (Date.now() - roundStart) / 1000;
@@ -231,7 +219,6 @@ export const SoloArena: React.FC<Props> = ({
         soundEngine.playSfx("reveal");
         setMastery(recordSoloPuzzleResult(puzzle.type, false));
         setRoundPhase("reveal");
-        setStudioLogs((prev) => [...prev.slice(-24), tr`⏱️ 시간 종료! 해설을 확인하세요.`]);
       }
     }, 200);
     return () => window.clearInterval(id);
@@ -269,7 +256,6 @@ export const SoloArena: React.FC<Props> = ({
     plans.forEach((plan) => {
       const banterTimer = window.setTimeout(() => {
         const quip = tr(AI_QUIPS[Math.floor(Math.random() * AI_QUIPS.length)]);
-        setStudioLogs((prev) => [...prev.slice(-24), `💬 ${plan.aiName}: "${quip}"`]);
         setAiBubbles((prev) => ({ ...prev, [plan.aiId]: `💬 ${quip}` }));
         window.setTimeout(() => {
           setAiBubbles((prev) => {
@@ -298,10 +284,6 @@ export const SoloArena: React.FC<Props> = ({
           )
         );
         soundEngine.playSfx("buzz");
-        setStudioLogs((prev) => [
-          ...prev.slice(-24),
-          tr`🔔 ${plan.aiName} 정답! (#${rank}등 · +${pts}점 · ${plan.solveSec}초)`,
-        ]);
       }, plan.solveSec * 1000);
       timers.push(solveTimer);
     });
@@ -316,7 +298,6 @@ export const SoloArena: React.FC<Props> = ({
     const p = generatePuzzle(nextType, forcedSeed ?? randomSeed(), nextDiff);
     lastTickSecRef.current = null;
     soundEngine.playSfx("paper");
-    setNoteClosed(false);
     setPuzzle(p);
     setRoundPhase("playing");
     setRoundStart(Date.now());
@@ -369,9 +350,6 @@ export const SoloArena: React.FC<Props> = ({
         .filter((p) => p.willSolve && !p.resolved)
         .sort((a, b) => a.solveSec - b.solveSec);
 
-      const extraLogs: string[] = [
-        tr`🏆 ${playerName}님 ${rank}등 정답! (+${totalPts}점${mult > 1 ? ` · ×${mult}` : ""} · ${sec.toFixed(1)}초)`,
-      ];
       if (remainingSolvers.length > 0) {
         const updates = new Map<string, { pts: number; rank: number; sec: number }>();
         remainingSolvers.forEach((plan, idx) => {
@@ -381,7 +359,6 @@ export const SoloArena: React.FC<Props> = ({
           const aiSpeed = Math.max(0, Math.round((1 - plan.solveSec / limitSec) * 30));
           const aiPts = Math.round((aiBase + aiSpeed) * mult);
           updates.set(plan.aiId, { pts: aiPts, rank: aiRank, sec: plan.solveSec });
-          extraLogs.push(tr`🔔 ${plan.aiName} 후속 정답 (#${aiRank}등 · +${aiPts}점 · ${plan.solveSec}초)`);
         });
         setAiList((prev) =>
           prev.map((a) => {
@@ -390,13 +367,6 @@ export const SoloArena: React.FC<Props> = ({
           })
         );
       }
-      setStudioLogs((prev) => [...prev.slice(-20), ...extraLogs]);
-    }
-    if (mode === "practice" || isDaily) {
-      setStudioLogs((prev) => [
-        ...prev.slice(-24),
-        tr`${puzzle.title} · 정답 (+${totalPts}점 · ${sec.toFixed(1)}초)`,
-      ]);
     }
     setRoundPhase("reveal");
   };
@@ -442,11 +412,6 @@ export const SoloArena: React.FC<Props> = ({
     setStreak(0);
     setSolvedCount(0);
     setAiList(INITIAL_AI.map((a) => ({ ...a, name: tr(a.name), role: tr(a.role) })));
-    setStudioLogs([
-      isDaily
-        ? tr`📅 오늘의 챌린지 (${dailyDateKey})에 다시 도전합니다!`
-        : tr`🎬 새 아레나 대결이 시작되었습니다!`,
-    ]);
     const firstArc = getRoundArcSpec(1, TOTAL_DUEL_ROUNDS, isDaily ? "normal" : difficulty);
     loadNewPuzzle(q[0], firstArc.effectiveDifficulty, isDaily ? dailyBaseSeed + 101 : undefined);
   };
@@ -455,7 +420,7 @@ export const SoloArena: React.FC<Props> = ({
 
   const scoreboard = useMemo(() => {
     return [
-      { id: "me", name: tr`${playerName} (나)`, color: "#f2d184", score: playerScore, rank: playerRank },
+      { id: "me", name: playerName, color: "#f2d184", score: playerScore, rank: playerRank },
       ...aiList.map((a) => ({
         id: a.id,
         name: a.name,
@@ -550,11 +515,12 @@ export const SoloArena: React.FC<Props> = ({
       <div className="match-layout">
         <header className="match-heading"><div className="match-brand">BRAIN ARENA</div>
           <div className="match-round">
-            {withIcons(isDaily
-              ? tr`📅 오늘의 챌린지 (${dailyDateKey}) · ROUND ${roundIdx + 1} / ${TOTAL_DUEL_ROUNDS}${currentArc.stageLabel ? ` · ${tr(currentArc.stageLabel)}` : ""}`
-              : mode === "ai_duel"
-                ? `ROUND ${roundIdx + 1} / ${TOTAL_DUEL_ROUNDS}${currentArc.stageLabel ? ` · ${tr(currentArc.stageLabel)}` : ""}`
-                : tr`자유 연습`)}
+            {mode === "practice" && !isDaily ? tr`자유 연습` : <>
+              <span className="round-word">
+                {isDaily && <>{withIcons("📅")} {tr`오늘의 챌린지`} · {dailyDateKey} · </>}ROUND{" "}
+              </span>
+              {withIcons(`${roundIdx + 1} / ${TOTAL_DUEL_ROUNDS}${currentArc.stageLabel ? ` · ${tr(currentArc.stageLabel)}` : ""}`)}
+            </>}
           </div>
           <button className="match-exit" onClick={requestExit}>
             <ArrowLeft size={14} /> {(mode === "ai_duel" || isDaily) && roundPhase !== "finished" ? tr`경기 중단` : tr`메뉴로`}
@@ -571,8 +537,8 @@ export const SoloArena: React.FC<Props> = ({
             </div>
           </div>
           {mode === "ai_duel" ? <MatchRoster portrait={portrait} players={soloContestants} /> : isDaily ? (
-            <div style={{ padding: "8px 10px", fontSize: 13, color: "#3d2d22", fontWeight: 700, display: "flex", flexDirection: "column", gap: 6 }}>
-              <div>{tr`오늘 시드: `}<span className="mono">#{dailyBaseSeed}</span></div>
+            <div className="daily-score" style={{ padding: "8px 10px", fontSize: 13, color: "#3d2d22", fontWeight: 700, display: "flex", flexWrap: "wrap", flexDirection: "column", gap: 6 }}>
+              <div className="phone-hide">{tr`오늘 시드: `}<span className="mono">#{dailyBaseSeed}</span></div>
               <div>{tr`누적 점수: `}<strong>{tr`${playerScore}점`}</strong></div>
               <div>{tr`해결 문제: `}<strong className="mono">{solvedCount} / {TOTAL_DUEL_ROUNDS}</strong></div>
               {mastery.dailyChallenges[dailyDateKey] && (
@@ -597,10 +563,12 @@ export const SoloArena: React.FC<Props> = ({
               }}
             >
               <option value="all">{tr`18종 랜덤 전체`}</option>
-              {ALL_PUZZLE_TYPES.map((t) => (
-                <option key={t} value={t}>
-                  {tr(PUZZLE_METAS[t].categoryLabel)} - {tr(PUZZLE_METAS[t].title)}
-                </option>
+              {ALL_CATEGORIES.map((category) => (
+                <optgroup key={category} label={tr(CATEGORY_LABELS[category])}>
+                  {ALL_PUZZLE_TYPES.filter((t) => PUZZLE_METAS[t].category === category).map((t) => (
+                    <option key={t} value={t}>{tr(PUZZLE_METAS[t].title)}</option>
+                  ))}
+                </optgroup>
               ))}
             </select>
             <select
@@ -653,7 +621,7 @@ export const SoloArena: React.FC<Props> = ({
                 <div className="result-rows" style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 24 }}>
                   {scoreboard.map((row, idx) => (
                     <div
-                      key={row.id}
+                      key={row.id} data-me={row.id === "me"}
                       style={{
                         display: "flex",
                         justifyContent: "space-between",
@@ -684,49 +652,12 @@ export const SoloArena: React.FC<Props> = ({
               </div>
             ) : (
               <div className="match-round-sheet">
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    gap: 14,
-                    paddingBottom: 8,
-                    borderBottom: "1.5px dashed #c4aa82",
-                    flexShrink: 0,
-                  }}
-                >
-                  <div className="board-caption" style={{ height: "auto", overflow: "visible" }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: 7, marginBottom: 2, flexWrap: "wrap" }}>
-                      <span
-                        style={{
-                          fontSize: 11,
-                          fontWeight: 900,
-                          padding: "1px 7px",
-                          borderRadius: 3,
-                          background: "#1e5642",
-                          color: "#fff8eb",
-                        }}
-                      >
-                        {tr(CATEGORY_LABELS[puzzle.category])}
-                      </span>
-                      <h2 style={{ margin: 0, fontSize: 17, fontWeight: 900, color: "#231812", lineHeight: 1.2 }}>
-                        {tr(puzzle.title)}
-                      </h2>
-                    </div>
-                    <p
-                      className="board-rule-text"
-                      style={{ margin: 0, maxHeight: "none", overflow: "visible", fontSize: 13, lineHeight: 1.38 }}
-                      aria-label={tr(puzzle.title)}
-                    >
-                      {tr(puzzle.instruction)}
-                    </p>
-                  </div>
-
-                  <div className="board-tools" style={{ display: "flex", alignItems: "center", gap: 7, flexShrink: 0, paddingRight: 20 }}>
+                <RoundHeader category={CATEGORY_LABELS[puzzle.category]} title={puzzle.title} instruction={puzzle.instruction}
+                  solution={roundPhase === "reveal" ? { answer: puzzle.secret.sampleAnswer, text: puzzle.secret.solutionText } : undefined}>
                     <button
                       type="button"
                       className={`btn ${whiteboardOn ? "btn-primary" : "btn-ghost"}`}
-                      style={{ padding: "7px 12px", fontSize: 12.5 }}
+                     
                       onClick={() => setWhiteboardOn((v) => !v)}
                       title={tr`유리 칠판 메모 전환 (단축키 W)`}
                     >
@@ -735,7 +666,7 @@ export const SoloArena: React.FC<Props> = ({
                     <button
                       type="button"
                       className="btn btn-ghost"
-                      style={{ padding: "7px 12px", fontSize: 12.5 }}
+                     
                       onClick={() => {
                         if (!hintOpen) soundEngine.playSfx("hint");
                         setHintOpen((v) => !v);
@@ -748,7 +679,7 @@ export const SoloArena: React.FC<Props> = ({
                       <button
                         type="button"
                         className="btn btn-ghost"
-                        style={{ padding: "7px 12px", fontSize: 12.5 }}
+                       
                         onClick={() => {
                           soundEngine.playSfx("reveal");
                           setRoundPhase("reveal");
@@ -757,8 +688,7 @@ export const SoloArena: React.FC<Props> = ({
                         <Eye size={14} /> {tr`정답 보기`}
                       </button>
                     )}
-                  </div>
-                </div>
+                </RoundHeader>
 
                 <div className="board-layer-frame">
                   <div className="board-note-stack">
@@ -779,7 +709,7 @@ export const SoloArena: React.FC<Props> = ({
                 >
                   <div className="chalk-surface">
                     <WhiteboardOverlay active={whiteboardOn} resetKey={puzzle.id} />
-                    <FitBoard resetKey={`${puzzle.id}:${roundPhase}:${dock !== null}`}><PuzzleNoticeTarget.Provider value={noticeTarget}><ActionDockContext.Provider value={roundPhase === "playing" ? dock : "hidden"}>
+                    <FitBoard resetKey={`${puzzle.id}:${dock !== null || roundPhase !== "playing"}`}><PuzzleNoticeTarget.Provider value={noticeTarget}><ActionDockContext.Provider value={roundPhase === "playing" ? dock : "hidden"}>
                     <PuzzleRenderer
                       puzzle={publicPuzzle}
                       disabled={roundPhase !== "playing"}
@@ -799,8 +729,6 @@ export const SoloArena: React.FC<Props> = ({
             <span className="match-direct-answer">{tr`문제판에서 답을 선택하세요`}</span>
           </footer>}
           {roundPhase === "reveal" && <footer className="match-actionbar match-reveal-bar">
-            {!noteClosed && <section className="match-solution-note"><strong>{tr`예시 정답 · ${puzzle.secret.sampleAnswer}`}</strong><p>{tr(puzzle.secret.solutionText)}</p></section>}
-            <button className="btn btn-ghost" aria-expanded={!noteClosed} onClick={() => setNoteClosed(!noteClosed)}>{noteClosed ? tr`해설 보기` : tr`해설 접기`}</button>
             <button className="btn btn-primary" onClick={handleNext}>
               {mode === "ai_duel" || isDaily
                 ? roundIdx + 1 >= TOTAL_DUEL_ROUNDS
@@ -812,66 +740,6 @@ export const SoloArena: React.FC<Props> = ({
           </footer>}
         </div>
 
-        {/* Right: Full-Height Stacked Lined Legal Notepad for AI Studio Log */}
-        <div className="notepad-stack" style={{ height: "100%", minHeight: 0 }}>
-            <div
-              style={{
-                padding: "11px 14px 9px",
-                background: "#fffdf6",
-                borderBottom: "2px solid #c9a77c",
-                textAlign: "center",
-                flexShrink: 0,
-              }}
-            >
-              <div
-                className="serif-title"
-                style={{ fontSize: 15, fontWeight: 900, letterSpacing: 1.8, color: "#2b1b11" }}
-              >
-                {mode === "ai_duel" ? tr`대결 기록` : tr`풀이 기록`}
-              </div>
-              <div style={{ marginTop: 4, height: 1, background: "rgba(181, 31, 36, 0.35)" }} />
-            </div>
-
-            <div
-              className="notepad-lines scroll-thin"
-              style={{
-                flex: 1,
-                minHeight: 0,
-                overflowY: "auto",
-                padding: "10px 14px 14px",
-                display: "flex",
-                flexDirection: "column",
-                gap: 8,
-                fontSize: 13.5,
-                lineHeight: 1.55,
-                color: "#2b1d14",
-              }}
-            >
-              {studioLogs.map((log, i) => (
-                <div
-                  key={i}
-                  style={{
-                    padding: "5px 9px",
-                    borderRadius: 3,
-                    background: log.startsWith("🏆")
-                      ? "rgba(220, 252, 231, 0.85)"
-                      : log.startsWith("🔔")
-                        ? "rgba(254, 243, 199, 0.9)"
-                        : "transparent",
-                    borderLeft: log.startsWith("🏆")
-                      ? "3px solid #16a34a"
-                      : log.startsWith("🔔")
-                        ? "3px solid #d97706"
-                        : "2px solid #c9a77c",
-                    fontWeight: log.startsWith("💬") ? 600 : 800,
-                  }}
-                >
-                  {withIcons(log)}
-                </div>
-              ))}
-              <div ref={logEndRef} />
-            </div>
-          </div>
       </div>
       <ConfirmModal
         open={exitConfirmOpen}
