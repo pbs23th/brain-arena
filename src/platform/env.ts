@@ -1,6 +1,7 @@
 interface PortalEnv {
   BASE_URL: string;
   VITE_PORTAL?: string;
+  VITE_PORTAL_SDK?: string;
   VITE_API_ORIGIN?: string;
 }
 
@@ -8,6 +9,12 @@ const env = (import.meta as unknown as { env: PortalEnv }).env;
 
 /** True in the static build uploaded to web game portals (`npm run build:portal`) */
 export const IS_PORTAL = env.VITE_PORTAL === "1";
+
+/** True in the CrazyGames build (`npm run build:crazygames`) */
+export const IS_CRAZYGAMES = env.VITE_PORTAL_SDK === "crazygames";
+
+/** Esc also ends full screen, which portals provide themselves, so the game leaves that key alone there */
+export const isCloseKey = (e: KeyboardEvent) => !IS_PORTAL && e.key === "Escape";
 
 /** Empty on our own site, where the page and the API share an origin */
 const API_ORIGIN = env.VITE_API_ORIGIN ?? "";

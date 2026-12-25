@@ -1,5 +1,6 @@
+import { storage } from "./platform/storage";
 import { tr, useI18n } from "./i18n";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { soundEngine } from "./audio/soundEngine";
 import { AdminPage } from "./components/AdminPage";
 import { AudioControlDock } from "./components/AudioControlDock";
@@ -14,7 +15,11 @@ import { TabletopBackdrop } from "./components/TabletopProps";
 import { VoiceControlDock } from "./components/VoiceControlDock";
 import { useRoomSocket } from "./hooks/useRoomSocket";
 import { useVoiceChat } from "./hooks/useVoiceChat";
-import { assetUrl, IS_PORTAL } from "./platform/env";
+import { assetUrl, IS_CRAZYGAMES, IS_PORTAL } from "./platform/env";
+import {
+  invitedRoom, onInvitation, playAdBreak, reportLeftRoom, reportRoom, usePortalUsername, wantsInstantRoom,
+} from "./platform/crazygames";
+import { AdCurtain } from "./components/AdCurtain";
 
 type PageView = "home" | "multi_menu" | "solo_menu" | "solo_play";
 
@@ -30,7 +35,7 @@ function getOrCreatePlayerId(): string {
 
 function getInitialRoomFromUrl(): string {
   const params = new URLSearchParams(window.location.search);
-  return (params.get("room") ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+  return (invitedRoom() || (params.get("room") ?? "")).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
 }
 
 export default function App() {
@@ -41,28 +46,46 @@ export default function App() {
   return <GameApp />;
 }
 
+/** A new CrazyGames player starts in this short, easy match instead of the menu */
+const QUICK_MATCH: SoloLaunchConfig = {
+  mode: "ai_duel", difficulty: "easy", totalRounds: 5, roundTimeSec: 60, selectedType: "all", quickStart: true,
+};
+const PLAYED_KEY = "brain_arena_played";
+
 /** Saved as is, so that the default name follows the language */
 const DEFAULT_NAME = "뇌섹도전자";
 
 function GameApp() {
   useI18n(); // redraws the whole game when the language changes
   const [playerId] = useState(getOrCreatePlayerId);
-  const [savedName, setPlayerName] = useState(() => localStorage.getItem("brain_arena_name") || DEFAULT_NAME);
-  const playerName = savedName === DEFAULT_NAME ? tr(DEFAULT_NAME) : savedName;
-  const [initialRoomCode] = useState(getInitialRoomFromUrl);
-  const [page, setPage] = useState<PageView>(() => (initialRoomCode ? "multi_menu" : "home"));
+  const [savedName, setPlayerName] = useState(() => storage.getItem("brain_arena_name") || DEFAULT_NAME);
+  const portalName = usePortalUsername();
+  const playerName = portalName ?? (savedName === DEFAULT_NAME ? tr(DEFAULT_NAME) : savedName);
+  const [initialRoomCode, setInitialRoomCode] = useState(getInitialRoomFromUrl);
+  /** An invitation, or "play with friends" on CrazyGames, skips the multiplayer menu */
+  const [autoEnter, setAutoEnter] = useState<"join" | "create" | null>(() =>
+    invitedRoom() ? "join" : wantsInstantRoom() ? "create" : null
+  );
+  const [firstVisit] = useState(() => IS_CRAZYGAMES && !initialRoomCode && !autoEnter && !storage.getItem(PLAYED_KEY));
+  const [page, setPage] = useState<PageView>(() =>
+    initialRoomCode || autoEnter ? "multi_menu" : firstVisit ? "solo_play" : "home"
+  );
   const [activeRoomCode, setActiveRoomCode] = useState<string | null>(null);
-  const [soloConfig, setSoloConfig] = useState<SoloLaunchConfig | null>(null);
+  const [soloConfig, setSoloConfig] = useState<SoloLaunchConfig | null>(() => (firstVisit ? QUICK_MATCH : null));
 
   useEffect(() => {
-    localStorage.setItem("brain_arena_name", savedName);
+    if (IS_CRAZYGAMES) storage.setItem(PLAYED_KEY, "1");
+  }, []);
+
+  useEffect(() => {
+    storage.setItem("brain_arena_name", savedName);
   }, [savedName]);
 
   const [portrait, setPortrait] = useState(() => {
-    const saved = Number(localStorage.getItem("brain_arena_portrait"));
+    const saved = Number(storage.getItem("brain_arena_portrait"));
     return Number.isInteger(saved) && saved >= 0 && saved < 4 ? saved : 0;
   });
-  useEffect(() => { localStorage.setItem("brain_arena_portrait", String(portrait)); }, [portrait]);
+  useEffect(() => { storage.setItem("brain_arena_portrait", String(portrait)); }, [portrait]);
   const room = useRoomSocket(activeRoomCode, playerId, playerName, portrait);
   const isolateSpectators = Boolean(
     room.snapshot?.phase === "playing" &&
@@ -103,6 +126,43 @@ function GameApp() {
     url.searchParams.delete("room");
     window.history.replaceState({}, "", url.toString());
   };
+
+  // Another invitation accepted while the game is open
+  const acceptInvitationRef = useRef<(code: string) => void>(() => {});
+  acceptInvitationRef.current = (code) => {
+    if (code === activeRoomCode) return;
+    if (activeRoomCode) handleLeaveRoom();
+    setSoloConfig(null);
+    setInitialRoomCode(code);
+    setAutoEnter("join");
+    setPage("multi_menu");
+  };
+  useEffect(() => onInvitation((code) => acceptInvitationRef.current(code)), []);
+
+  // Friends on CrazyGames see the room, and can join while it waits in the lobby with a free seat
+  const roomPhase = room.snapshot?.phase;
+  const seatsTaken = room.snapshot?.players.filter((p) => p.connected).length ?? 0;
+  const roomJoinable = roomPhase === "lobby" && seatsTaken < (room.snapshot?.settings.matchFormat === "duel" ? 2 : 8);
+  useEffect(() => {
+    if (!activeRoomCode || !roomPhase) return;
+    // The SDK rejects updates that come faster than every 250 ms
+    const id = window.setTimeout(() => reportRoom(activeRoomCode, roomJoinable), 300);
+    return () => window.clearTimeout(id);
+  }, [activeRoomCode, roomPhase !== undefined, roomJoinable]);
+  useEffect(() => {
+    if (activeRoomCode) return reportLeftRoom;
+  }, [activeRoomCode]);
+
+  // Ad break when a match is over. After a 1:1 duel the winning board stays in view, so the ad waits for the lobby.
+  const wasDuel = Boolean(room.snapshot?.duel);
+  const lastRoom = useRef({ phase: roomPhase, duel: wasDuel });
+  useEffect(() => {
+    const before = lastRoom.current;
+    lastRoom.current = { phase: roomPhase, duel: wasDuel };
+    const matchOver = roomPhase === "finished" && before.phase === "reveal" && !wasDuel;
+    const leftDuel = roomPhase === "lobby" && before.phase === "finished" && before.duel;
+    if (matchOver || leftDuel) void playAdBreak();
+  }, [roomPhase, wasDuel]);
 
   // Sync voice chat BGM ducking
   useEffect(() => {
@@ -302,21 +362,29 @@ function GameApp() {
               initialRounds={soloConfig.totalRounds}
               roundTimeSec={soloConfig.roundTimeSec}
               initialType={soloConfig.selectedType}
+              quickStart={soloConfig.quickStart}
               onExit={() => {
                 setSoloConfig(null);
-                setPage("solo_menu");
+                setPage(soloConfig.quickStart ? "home" : "solo_menu");
               }}
             />
           )
         ) : page === "multi_menu" ? (
           <MultiplayerMenu
+            key={`${initialRoomCode}:${autoEnter}`}
+            autoEnter={autoEnter}
+            onAutoEntered={() => setAutoEnter(null)}
+            nameLocked={portalName !== null}
             playerId={playerId}
             playerName={playerName}
             setPlayerName={setPlayerName}
             portrait={portrait} onPortrait={setPortrait}
             initialRoomCode={initialRoomCode}
             onEnterRoom={handleEnterRoom}
-            onBack={() => setPage("home")}
+            onBack={() => {
+              setAutoEnter(null);
+              setPage("home");
+            }}
           />
         ) : page === "solo_menu" ? (
           <SingleplayerMenu
@@ -330,6 +398,11 @@ function GameApp() {
           />
         ) : (
           <HomeTitle
+            nameLocked={portalName !== null}
+            onQuickPlay={IS_PORTAL ? () => {
+              setSoloConfig(QUICK_MATCH);
+              setPage("solo_play");
+            } : undefined}
             playerId={playerId}
             playerName={playerName}
             setPlayerName={setPlayerName}
@@ -350,6 +423,7 @@ function GameApp() {
       )}
 
       <AudioControlDock voiceActive={voice.joined} />
+      <AdCurtain />
     </div>
   );
 }

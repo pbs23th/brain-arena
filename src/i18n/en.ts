@@ -1104,4 +1104,12 @@ export const EN: Record<string, string> = {
   "👑 {0}님이 복귀하여 방장 권한을 유지합니다.": "👑 {0} is back and stays the host.",
   "👑 방장이 {0}님으로 변경되었습니다.": "👑 {0} is the new host.",
   "스튜디오": "Studio",
+  "바로 시작": "Quick Play",
+  "게임 방법": "How to play",
+  "전구를 눌러 모두 켜세요": "Tap the bulbs to light them all",
+  "AI보다 먼저 풀면 더 높은 점수": "Beat the AI rivals for more points",
+  "막히면 힌트를 여세요": "Stuck? Open a hint",
+  "시작": "Start",
+  "잠시 후 이어집니다…": "Back in a moment…",
+  "✏️ 메모 모드 활성 (문제 클릭 차단) — [W]로 해제": "✏️ Notes are on (the puzzle is locked) — press [W] to turn them off",
 };

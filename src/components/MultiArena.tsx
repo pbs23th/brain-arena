@@ -1,7 +1,8 @@
+import { useGameplay } from "../platform/crazygames";
 import { PlayerName } from "./PlayerName";
 import { tr } from "../i18n";
 import { GameIcon, withIcons } from "./GameIcon";
-import { assetUrl, IS_PORTAL } from "../platform/env";
+import { assetUrl, IS_PORTAL, isCloseKey } from "../platform/env";
 import { FitBoard } from "./FitBoard";
 import { RoundHeader } from "./RoundHeader";
 import { BoardNote, PuzzleNoticeTarget } from "./BoardNote";
@@ -114,6 +115,7 @@ export const MultiArena: React.FC<Props> = ({
   const isSpectator = Boolean(me?.spectator);
 
   const duel = snapshot.duel ?? null;
+  useGameplay(snapshot.phase === "playing" && !(duel && duel.winnerIndex !== null));
   const briefingLeftSec =
     !duel && snapshot.phase === "playing" && snapshot.briefingEndsAt
       ? Math.max(0, (snapshot.briefingEndsAt - now) / 1000)
@@ -206,7 +208,7 @@ export const MultiArena: React.FC<Props> = ({
             target.tagName === "SELECT" ||
             target.isContentEditable)
       );
-      if (e.key === "Escape") {
+      if (isCloseKey(e)) {
         if (whiteboardOn) {
           e.preventDefault();
           setWhiteboardOn(false);

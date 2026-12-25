@@ -1,11 +1,13 @@
+import { celebrate, playAdBreak, useGameplay } from "../platform/crazygames";
 import { PlayerName } from "./PlayerName";
 import { tr } from "../i18n";
 import { withIcons } from "./GameIcon";
-import { assetUrl } from "../platform/env";
+import { assetUrl, isCloseKey } from "../platform/env";
 import { FitBoard } from "./FitBoard";
 import { RoundHeader } from "./RoundHeader";
 import { BoardNote, PuzzleNoticeTarget } from "./BoardNote";
 import { MatchRoster } from "./MatchRoster";
+import { QuickStartCard } from "./QuickStartCard";
 import { ActionDockContext } from "./PuzzleActions";
 import "./MultiArena.css";
 import "./SoloDesk.css";
@@ -65,6 +67,8 @@ interface Props {
   initialRounds?: number;
   roundTimeSec?: number;
   initialType?: PuzzleType | "all";
+  /** No menu before the match: a familiar first puzzle and a short how-to */
+  quickStart?: boolean;
   onExit: () => void;
 }
 
@@ -130,6 +134,7 @@ export const SoloArena: React.FC<Props> = ({
   initialRounds = 7,
   roundTimeSec = mode === "practice" ? 0 : 60,
   initialType = "all",
+  quickStart = false,
   onExit,
 }) => {
   const [dock, setDock] = useState<HTMLDivElement | null>(null);
@@ -145,9 +150,13 @@ export const SoloArena: React.FC<Props> = ({
   const dailyBaseSeed = useMemo(() => getDailyChallengeSeed(dailyDateKey), [dailyDateKey]);
   const TOTAL_DUEL_ROUNDS = isDaily ? 5 : initialRounds;
 
-  const [roundQueue, setRoundQueue] = useState<PuzzleType[]>(() =>
-    buildRoundQueue(ALL_CATEGORIES, TOTAL_DUEL_ROUNDS, isDaily ? dailyBaseSeed : randomSeed())
-  );
+  const [roundQueue, setRoundQueue] = useState<PuzzleType[]>(() => {
+    const queue = buildRoundQueue(ALL_CATEGORIES, TOTAL_DUEL_ROUNDS, isDaily ? dailyBaseSeed : randomSeed());
+    // Switching on the lights explains itself, so newcomers start there
+    return quickStart ? ["lights_out", ...queue.filter((t) => t !== "lights_out")].slice(0, TOTAL_DUEL_ROUNDS) as PuzzleType[] : queue;
+  });
+  /** The how-to is open: the clock and the AI rivals wait */
+  const [introOpen, setIntroOpen] = useState(quickStart);
   const [roundIdx, setRoundIdx] = useState(0);
   const currentArc = useMemo(
     () =>
@@ -182,10 +191,13 @@ export const SoloArena: React.FC<Props> = ({
   const aiSolvedCountRef = useRef(0);
   const aiRoundPlansRef = useRef<AiRoundPlan[]>([]);
   const lastTickSecRef = useRef<number | null>(null);
+  const adPendingRef = useRef(false);
 
   const timed = roundTimeSec > 0;
   const remainingSecVal = timed ? Math.max(0, roundTimeSec - elapsedSec) : Infinity;
   const isUrgentCountdown = roundPhase === "playing" && timed && remainingSecVal > 0 && remainingSecVal <= 10;
+
+  useGameplay(roundPhase === "playing" && !introOpen);
 
   // Escalate BGM to "urgent" during final 10s of a timed round
   useEffect(() => {
@@ -212,7 +224,7 @@ export const SoloArena: React.FC<Props> = ({
   }, [roundPhase, timed, remainingSecVal]);
 
   useEffect(() => {
-    if (roundPhase !== "playing") return;
+    if (roundPhase !== "playing" || introOpen) return;
     const id = window.setInterval(() => {
       const sec = (Date.now() - roundStart) / 1000;
       setElapsedSec(sec);
@@ -223,10 +235,10 @@ export const SoloArena: React.FC<Props> = ({
       }
     }, 200);
     return () => window.clearInterval(id);
-  }, [roundPhase, roundStart, timed, roundTimeSec, puzzle.type]);
+  }, [roundPhase, introOpen, roundStart, timed, roundTimeSec, puzzle.type]);
 
   useEffect(() => {
-    if (mode !== "ai_duel" || roundPhase !== "playing") return;
+    if (mode !== "ai_duel" || roundPhase !== "playing" || introOpen) return;
     aiSolvedCountRef.current = 0;
 
     const timers: number[] = [];
@@ -293,7 +305,7 @@ export const SoloArena: React.FC<Props> = ({
       timers.forEach((t) => window.clearTimeout(t));
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [puzzle.id, mode, roundPhase === "playing"]);
+  }, [puzzle.id, mode, roundPhase === "playing", introOpen]);
 
   const loadNewPuzzle = (nextType: PuzzleType, nextDiff: Difficulty, forcedSeed?: number) => {
     const p = generatePuzzle(nextType, forcedSeed ?? randomSeed(), nextDiff);
@@ -372,9 +384,19 @@ export const SoloArena: React.FC<Props> = ({
     setRoundPhase("reveal");
   };
 
-  const handleNext = () => {
+  const closeIntro = () => {
+    soundEngine.playSfx("stamp");
+    setRoundStart(Date.now());
+    setIntroOpen(false);
+  };
+
+  const handleNext = async () => {
     if (mode === "ai_duel" || isDaily) {
       if (roundIdx + 1 >= TOTAL_DUEL_ROUNDS) {
+        if (adPendingRef.current) return;
+        adPendingRef.current = true;
+        await playAdBreak();
+        adPendingRef.current = false;
         soundEngine.playSfx("victory");
         if (isDaily) {
           setMastery(
@@ -383,6 +405,7 @@ export const SoloArena: React.FC<Props> = ({
         } else {
           const bestAi = Math.max(0, ...aiList.map((a) => a.score));
           setMastery(recordSoloDuelOutcome(playerScore >= bestAi));
+          if (playerScore > 0 && playerScore >= bestAi) celebrate();
         }
         setRoundPhase("finished");
         return;
@@ -475,6 +498,13 @@ export const SoloArena: React.FC<Props> = ({
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
       if (exitConfirmOpen) return;
+      if (introOpen) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          closeIntro();
+        }
+        return;
+      }
       const target = e.target as HTMLElement | null;
       const inInput = Boolean(
         target &&
@@ -483,7 +513,7 @@ export const SoloArena: React.FC<Props> = ({
             target.tagName === "SELECT" ||
             target.isContentEditable)
       );
-      if (e.key === "Escape") {
+      if (isCloseKey(e)) {
         if (whiteboardOn) {
           e.preventDefault();
           setWhiteboardOn(false);
@@ -742,6 +772,7 @@ export const SoloArena: React.FC<Props> = ({
         </div>
 
       </div>
+      {introOpen && <QuickStartCard onStart={closeIntro} />}
       <ConfirmModal
         open={exitConfirmOpen}
         title={tr`AI 대결 중단 확인`}

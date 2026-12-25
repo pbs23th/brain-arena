@@ -1,3 +1,4 @@
+import { storage } from "../platform/storage";
 import type { PuzzleType } from "../../shared/puzzles/types";
 
 export interface PuzzleMasteryEntry {
@@ -36,7 +37,7 @@ function emptyLedger(): SoloMasteryLedger {
 
 export function loadSoloMastery(): SoloMasteryLedger {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = storage.getItem(STORAGE_KEY);
     if (!raw) return emptyLedger();
     const parsed = JSON.parse(raw) as Partial<SoloMasteryLedger>;
     return {
@@ -57,7 +58,7 @@ export function loadSoloMastery(): SoloMasteryLedger {
 
 function saveSoloMastery(ledger: SoloMasteryLedger): void {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(ledger));
+    storage.setItem(STORAGE_KEY, JSON.stringify(ledger));
   } catch {
     // ignore storage quota errors
   }

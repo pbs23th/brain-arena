@@ -1,3 +1,4 @@
+import { celebrate, playAdBreak, useGameplay } from "../platform/crazygames";
 import { PlayerName } from "./PlayerName";
 import { tr } from "../i18n";
 import { withIcons } from "./GameIcon";
@@ -74,12 +75,15 @@ export const SoloDuelArena: React.FC<Props> = ({
     return () => soundEngine.setBgmMode("lobby");
   }, [isFinished]);
 
+  useGameplay(!isFinished);
+
   // Record win/loss once per finished match
   useEffect(() => {
     if (isFinished && !recordedWinRef.current) {
       recordedWinRef.current = true;
       if (serverState.winnerIndex === humanIndex) {
         recordSoloDuelOutcome(true);
+        celebrate();
       } else if (serverState.winnerIndex === aiIndex) {
         recordSoloDuelOutcome(false);
       }
@@ -298,7 +302,7 @@ export const SoloDuelArena: React.FC<Props> = ({
                   isHost={true}
                   clockOffsetMs={0}
                   onAction={handleHumanAction}
-                  onRematch={() => startMatch(gameType, !humanFirst)}
+                  onRematch={() => void playAdBreak().then(() => startMatch(gameType, !humanFirst))}
                   onReturnLobby={onExit}
                 />
                   </FitBoard></div>

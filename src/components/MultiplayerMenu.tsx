@@ -2,7 +2,7 @@ import { MAX_NAME_LENGTH } from "../../shared/protocol";
 import { tr } from "../i18n";
 import { GameIcon, withIcons } from "./GameIcon";
 import { apiUrl } from "../platform/env";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import type { MatchFormat } from "../../shared/protocol";
 import "./MultiplayerMenu.css";
 
@@ -27,6 +27,11 @@ interface Props extends PortraitProps {
   initialRoomCode: string;
   onEnterRoom: (roomCode: string) => void;
   onBack: () => void;
+  /** Enter the invited room, or open a new one, without waiting for a click */
+  autoEnter?: "join" | "create" | null;
+  onAutoEntered?: () => void;
+  /** The name comes from the portal account */
+  nameLocked?: boolean;
 }
 
 export const MultiplayerMenu: React.FC<Props> = ({
@@ -37,6 +42,9 @@ export const MultiplayerMenu: React.FC<Props> = ({
   initialRoomCode,
   onEnterRoom,
   onBack,
+  autoEnter = null,
+  onAutoEntered,
+  nameLocked = false,
 }) => {
   const [joinCode, setJoinCode] = useState(initialRoomCode);
   const [matchFormat, setMatchFormat] = useState<MatchFormat>("ffa");
@@ -65,6 +73,7 @@ export const MultiplayerMenu: React.FC<Props> = ({
       });
       if (!res.ok) throw new Error(tr`방 생성에 실패했습니다.`);
       const data = (await res.json()) as { roomCode: string };
+      onAutoEntered?.();
       onEnterRoom(data.roomCode);
     } catch (e) {
       setErr(e instanceof Error ? e.message : tr`방 생성 중 오류가 발생했습니다.`);
@@ -73,8 +82,8 @@ export const MultiplayerMenu: React.FC<Props> = ({
     }
   };
 
-  const handleJoinRoom = async (e: React.FormEvent, overrideCode?: string, listed = false) => {
-    e.preventDefault();
+  const handleJoinRoom = async (e: React.FormEvent | null, overrideCode?: string, listed = false) => {
+    e?.preventDefault();
     if (!ensureName()) return;
     const code = (overrideCode ?? joinCode).trim().toUpperCase();
     if (code.length < 4) {
@@ -107,6 +116,7 @@ export const MultiplayerMenu: React.FC<Props> = ({
         setRefresh(n => n + 1);
         return;
       }
+      onAutoEntered?.();
       onEnterRoom(code);
     } catch (e) {
       setErr(e instanceof Error ? e.message : tr`방 참여 중 오류가 발생했습니다.`);
@@ -114,6 +124,13 @@ export const MultiplayerMenu: React.FC<Props> = ({
       setBusy(false);
     }
   };
+
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (!autoEnter || autoStarted.current) return;
+    autoStarted.current = true;
+    void (autoEnter === "join" ? handleJoinRoom(null, initialRoomCode) : handleCreateRoom());
+  }, []);
 
   const [rooms, setRooms] = useState<{ code: string; players: number; matchFormat?: MatchFormat }[]>([]);
   const [listState, setListState] = useState<"loading" | "ready" | "error">("loading");
@@ -144,7 +161,7 @@ export const MultiplayerMenu: React.FC<Props> = ({
         <section className="register-page register-host">
           <h1>{tr`멀티플레이`}</h1>
           <label className="register-name">{tr`닉네임`}
-            <input value={playerName} onChange={e => setPlayerName(e.target.value)} maxLength={MAX_NAME_LENGTH} placeholder={tr`이름 입력`} />
+            <input value={playerName} readOnly={nameLocked} onChange={e => setPlayerName(e.target.value)} maxLength={MAX_NAME_LENGTH} placeholder={tr`이름 입력`} />
           </label>
         <PortraitPicker portrait={portrait} onPortrait={onPortrait} />
           <div className="register-formats" role="group" aria-label={tr`방 대결 방식 선택`}>

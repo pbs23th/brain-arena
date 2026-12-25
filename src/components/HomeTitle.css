@@ -88,3 +88,12 @@
   .title-tools { top: auto !important; bottom: calc(100% + 12px); right: calc((100cqw - 100vw) / 2 + 10px) !important; }
   .title-tools button { white-space: nowrap; }
 }
+.title-quick {
+  display:inline-flex; align-items:center; gap:6px; padding:6px 14px; border-radius:6px; cursor:pointer;
+  border:1.5px solid #ffe3a0; background:linear-gradient(#f0b94a,#c47f1d); color:#2a1808; font-size:13px; font-weight:900;
+}
+/* Three buttons are wider than a phone: quick play gets a row of its own */
+@media (max-aspect-ratio: 1/1) {
+  .title-tools:has(.title-quick) { width:calc(100vw - 20px); flex-wrap:wrap; justify-content:center; }
+  .title-quick { flex:0 0 100%; justify-content:center; padding-block:10px; font-size:15px; }
+}

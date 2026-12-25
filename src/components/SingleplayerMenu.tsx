@@ -20,6 +20,8 @@ export interface SoloLaunchConfig {
   roundTimeSec: number;
   selectedType: PuzzleType | "all";
   duelGame?: DuelGameType;
+  /** Started without the menu: a familiar first puzzle and a short how-to */
+  quickStart?: boolean;
 }
 
 interface Props {

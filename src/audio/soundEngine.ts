@@ -1,3 +1,5 @@
+import { followMute } from "../platform/crazygames";
+import { storage } from "../platform/storage";
 export type SfxName =
   | "click"
   | "switch"
@@ -39,7 +41,7 @@ const DEFAULT_SETTINGS: AudioSettings = {
 
 function loadSettings(): AudioSettings {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = storage.getItem(STORAGE_KEY);
     if (!raw) return { ...DEFAULT_SETTINGS };
     const parsed = JSON.parse(raw) as Partial<AudioSettings>;
     return {
@@ -92,6 +94,7 @@ class TabletopSoundEngine {
 
   private bgmMode: BgmMode = "off";
   private voiceDucking = false;
+  private portalMuted = false;
   private bgmTimer: number | null = null;
   private bgmStep = 0;
   private tickToggle = false;
@@ -99,6 +102,10 @@ class TabletopSoundEngine {
   private unlocked = false;
 
   constructor() {
+    followMute((muted) => {
+      this.portalMuted = muted;
+      this.applyGains(false);
+    });
     if (typeof window !== "undefined") {
       const unlockHandler = () => {
         this.unlock();
@@ -165,7 +172,7 @@ class TabletopSoundEngine {
 
   private emit(): void {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.settings));
+      storage.setItem(STORAGE_KEY, JSON.stringify(this.settings));
     } catch {
       // ignore storage quota
     }
@@ -201,9 +208,10 @@ class TabletopSoundEngine {
   private applyGains(immediate: boolean): void {
     if (!this.ctx || !this.sfxGain || !this.bgmGain) return;
     const now = this.ctx.currentTime;
-    const targetSfx = this.settings.sfxEnabled ? this.settings.sfxVolume : 0;
+    const audible = !this.portalMuted;
+    const targetSfx = audible && this.settings.sfxEnabled ? this.settings.sfxVolume : 0;
     const duckFactor = this.voiceDucking ? 0.34 : 1;
-    const targetBgm = this.settings.bgmEnabled ? this.settings.bgmVolume * 0.42 * duckFactor : 0;
+    const targetBgm = audible && this.settings.bgmEnabled ? this.settings.bgmVolume * 0.42 * duckFactor : 0;
 
     if (immediate) {
       this.sfxGain.gain.setValueAtTime(targetSfx, now);

@@ -1,3 +1,4 @@
+import { IS_PORTAL } from "../platform/env";
 import { tr } from "../i18n";
 import React, { useEffect, useRef, useState } from "react";
 import { Eraser, PenTool, Trash2 } from "lucide-react";
@@ -143,7 +144,7 @@ export const WhiteboardOverlay: React.FC<Props> = ({ active, resetKey }) => {
             boxShadow: "0 6px 16px rgba(0,0,0,0.45)",
           }}
         >
-          {tr`✏️ 메모 모드 활성 (문제 클릭 차단) — [W] 또는 [Esc]로 해제`}
+          {IS_PORTAL ? tr`✏️ 메모 모드 활성 (문제 클릭 차단) — [W]로 해제` : tr`✏️ 메모 모드 활성 (문제 클릭 차단) — [W] 또는 [Esc]로 해제`}
         </div>
         <div
           style={{

@@ -1,4 +1,6 @@
+import { storage } from "../platform/storage";
 import { IS_PORTAL } from "../platform/env";
+import { portalLocale } from "../platform/crazygames";
 import { useEffect, useState } from "react";
 import { renderText, txt, type TextParam } from "../../shared/text";
 import { EN } from "./en";
@@ -18,12 +20,13 @@ const STORAGE_KEY = "brain_arena_locale";
 
 let currentLocale: Locale = (() => {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
+    const saved = storage.getItem(STORAGE_KEY);
     if (saved === "ko" || saved === "en" || saved === "ja") return saved;
   } catch {
     // ignore
   }
-  return IS_PORTAL ? "en" : "ko";
+  if (!IS_PORTAL) return "ko";
+  return portalLocale()?.toLowerCase().startsWith("ko") ? "ko" : "en";
 })();
 
 const listeners = new Set<(loc: Locale) => void>();
@@ -36,7 +39,7 @@ export function setLocale(next: Locale): void {
   if (currentLocale === next) return;
   currentLocale = next;
   try {
-    localStorage.setItem(STORAGE_KEY, next);
+    storage.setItem(STORAGE_KEY, next);
     if (typeof document !== "undefined") {
       document.documentElement.lang = next;
     }
@@ -89,10 +92,19 @@ export function useI18n() {
   return {
     locale,
     setLocale,
-    t: UI_STRINGS[locale],
+    t: IS_PORTAL ? portalStrings(UI_STRINGS[locale]) : UI_STRINGS[locale],
     categoryLabel: (cat: PuzzleCategory) => tr(CATEGORY_LABELS[cat]),
     puzzleTitle: (type: PuzzleType) => tr(PUZZLE_METAS[type].title),
     duelTitle: (game: DuelGameType) => tr(DUEL_GAME_METAS[game].title),
+  };
+}
+
+/** Portals have no Esc shortcut (it ends full screen) and no voice chat */
+function portalStrings(t: UiDict): UiDict {
+  return {
+    ...t,
+    closeEsc: t.closeEsc.replace(" (Esc)", ""),
+    shortcuts: t.shortcuts.filter(([key]) => key !== "Esc" && key !== "M / V"),
   };
 }
 

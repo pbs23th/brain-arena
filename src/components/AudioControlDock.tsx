@@ -1,3 +1,4 @@
+import { isCloseKey } from "../platform/env";
 import { tr } from "../i18n";
 import { GameIcon } from "./GameIcon";
 import React, { useEffect, useState } from "react";
@@ -20,7 +21,7 @@ export const AudioControlDock: React.FC<Props> = ({ voiceActive = false }) => {
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (isCloseKey(e)) {
         e.preventDefault();
         setOpen(false);
       }

@@ -1,11 +1,12 @@
+import { inviteLinkFor } from "../platform/crazygames";
 import { FitName } from "./FitName";
 import { hasLongPart, PlayerName } from "./PlayerName";
 import { tr } from "../i18n";
 import { GameIcon, withIcons } from "./GameIcon";
-import { assetUrl, IS_PORTAL } from "../platform/env";
+import { assetUrl, IS_PORTAL, isCloseKey } from "../platform/env";
 import { SolveTimeSelect } from "./SolveTimeSelect";
 import { PortraitMic, type LocalMic } from "./PortraitMic";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import "./RoomLobby.css";
 import { DUEL_GAME_METAS, type DuelGameChoice } from "../../shared/duel/types";
 import type { MatchFormat, RoomSettings, RoomSnapshot, TeamId } from "../../shared/protocol";
@@ -67,7 +68,11 @@ export const RoomLobby: React.FC<Props> = ({
   const me = snapshot.players.find((p) => p.id === playerId);
   const isHost = Boolean(me?.isHost);
 
-  const inviteUrl = `${window.location.origin}/?room=${snapshot.roomCode}`;
+  // Our own link cannot open a portal page: CrazyGames makes one, elsewhere players share the room code
+  const inviteUrl = useMemo(
+    () => (IS_PORTAL ? inviteLinkFor(snapshot.roomCode) : `${window.location.origin}/?room=${snapshot.roomCode}`),
+    [snapshot.roomCode]
+  );
 
   const copyText = async (text: string, kind: "code" | "link") => {
     try {
@@ -96,7 +101,7 @@ export const RoomLobby: React.FC<Props> = ({
   useEffect(() => {
     if (!settingsOpen && !copyFallback) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (isCloseKey(e)) {
         e.preventDefault();
         if (copyFallback) setCopyFallback(null);
         else setSettingsOpen(false);
@@ -193,8 +198,7 @@ export const RoomLobby: React.FC<Props> = ({
           >
             {withIcons(formatBadge)}
           </button>
-          {/* A portal page cannot be opened by our own link: players share the room code there */}
-          {!IS_PORTAL && <button onClick={() => copyText(inviteUrl, "link")}>{copied === "link" ? tr`복사됨` : tr`초대 링크`}</button>}
+          {inviteUrl && <button onClick={() => copyText(inviteUrl, "link")}>{copied === "link" ? tr`복사됨` : tr`초대 링크`}</button>}
           <button onClick={requestLeave}>{tr`← 방 나가기`}</button>
         </header>
         {roomError && (

@@ -1,3 +1,4 @@
+import { IS_PORTAL, isCloseKey } from "../platform/env";
 import { tr } from "../i18n";
 import React, { useEffect } from "react";
 import { createPortal } from "react-dom";
@@ -26,7 +27,7 @@ export const ConfirmModal: React.FC<Props> = ({
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (isCloseKey(e)) {
         e.preventDefault();
         e.stopPropagation();
         onCancel();
@@ -83,7 +84,7 @@ export const ConfirmModal: React.FC<Props> = ({
         </p>
         <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 6 }}>
           <button type="button" className="btn btn-ghost" onClick={onCancel} style={{ padding: "8px 14px", fontSize: 13 }}>
-            {cancelLabel} (Esc)
+            {cancelLabel}{!IS_PORTAL && " (Esc)"}
           </button>
           <button
             type="button"

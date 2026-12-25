@@ -1,8 +1,9 @@
+import { isCloseKey } from "../platform/env";
 import { MAX_NAME_LENGTH } from "../../shared/protocol";
 import { tr } from "../i18n";
 import { withIcons } from "./GameIcon";
 import React, { useEffect, useState } from "react";
-import { BookOpen, Power, Settings, X } from "lucide-react";
+import { BookOpen, Play, Power, Settings, X } from "lucide-react";
 import { ALL_DUEL_GAMES, DUEL_GAME_METAS } from "../../shared/duel";
 import { ALL_CATEGORIES, ALL_PUZZLE_TYPES, PUZZLE_METAS } from "../../shared/puzzles/types";
 import { soundEngine, type AudioSettings } from "../audio/soundEngine";
@@ -17,6 +18,9 @@ interface Props extends PortraitProps {
   setPlayerName: (name: string) => void;
   onSelectMulti: () => void;
   onSelectSolo: () => void;
+  /** The name comes from the portal account */
+  nameLocked?: boolean;
+  onQuickPlay?: () => void;
 }
 
 export const HomeTitle: React.FC<Props> = ({
@@ -25,6 +29,8 @@ export const HomeTitle: React.FC<Props> = ({
   portrait, onPortrait,
   onSelectMulti,
   onSelectSolo,
+  nameLocked = false,
+  onQuickPlay,
 }) => {
   const [modal, setModal] = useState<"guide" | "settings" | null>(null);
   const [nameWarn, setNameWarn] = useState(false);
@@ -38,7 +44,7 @@ export const HomeTitle: React.FC<Props> = ({
   useEffect(() => {
     if (!modal) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (isCloseKey(e)) {
         e.preventDefault();
         setModal(null);
       }
@@ -71,6 +77,11 @@ export const HomeTitle: React.FC<Props> = ({
             gap: 8,
           }}
         >
+          {onQuickPlay && (
+            <button type="button" className="title-quick" onClick={onQuickPlay}>
+              <Play size={14} fill="currentColor" /> {tr`바로 시작`}
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setModal("guide")}
@@ -139,6 +150,7 @@ export const HomeTitle: React.FC<Props> = ({
           <input
             aria-label={t.nicknamePlaceholder}
             value={playerName}
+            readOnly={nameLocked}
             onChange={(event) => {
               setPlayerName(event.target.value);
               if (event.target.value.trim()) setNameWarn(false);
