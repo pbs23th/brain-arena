@@ -467,3 +467,22 @@ body:has([role=dialog][aria-modal=true]) .corner-dock { visibility:hidden; }
 @media (max-width:820px) and (orientation:portrait) {
   .solo-duel-players > div > div > div:first-child { font-size:12px!important; line-height:1.05; white-space:normal; overflow-wrap:break-word; }
 }
+.match-docked-controls input:placeholder-shown { text-overflow:ellipsis; }
+@media (max-width:820px) and (orientation:portrait) {
+  .result-rows > div { padding:8px 12px!important; gap:8px; }
+  .result-rows > div > div { gap:8px!important; }
+  .result-rows .mono { width:auto!important; font-size:18px!important; }
+  .result-rows > div > div > span:last-child { font-size:14.5px!important; letter-spacing:-.02em; }
+}
+/* Five or more results: denser rows, so the buttons below stay in view */
+@media (max-width:820px) and (orientation:portrait), (orientation:landscape) and (max-height:600px) {
+  .result-rows:has(> :nth-child(5)) { gap:4px!important; margin-bottom:8px!important; }
+  .result-rows:has(> :nth-child(5)) > div { padding:2px 8px!important; }
+  .result-rows:has(> :nth-child(5)) > div > div { gap:6px!important; line-height:1.1; }
+  .result-rows:has(> :nth-child(5)) > div > div > span:last-child { font-size:13px!important; letter-spacing:-.03em; }
+  .result-rows:has(> :nth-child(5)) > div > span { font-size:15px!important; }
+  .result-rows:has(> :nth-child(5)) .result-portrait { width:26px; height:28px; }
+  .result-sheet:has(.result-rows > :nth-child(5)) > svg { display:none; }
+  .result-sheet:has(.result-rows > :nth-child(5)) > p { margin-bottom:8px!important; font-size:12.5px; }
+  .result-sheet:has(.result-rows > :nth-child(5)) .btn { padding:7px 12px; font-size:13px; }
+}

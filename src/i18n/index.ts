@@ -67,7 +67,9 @@ export function tr(first: TemplateStringsArray | string | null | undefined, ...p
 
 /** "0 / 4" and "+ - × ÷" never break across two lines */
 function keepTogether(text: string): string {
-  return text.replace(/(\d) \/ (?=\d)/g, "$1\u00a0/\u00a0").replace(/([+\-×÷]) (?=[+\-×÷](?:\s|$|[,)]))/g, "$1\u00a0");
+  return text.replace(/(\d) \/ (?=\d)/g, "$1\u00a0/\u00a0").replace(/([+\-×÷]) (?=[+\-×÷](?:\s|$|[,)]))/g, "$1\u00a0")
+    // A line may break after a hyphen even before a no-break space
+    .replace(/-\u00a0/g, "-\u2060\u00a0");
 }
 
 export function useI18n() {

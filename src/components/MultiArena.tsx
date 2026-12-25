@@ -515,7 +515,7 @@ export const MultiArena: React.FC<Props> = ({
                         border: idx === 0 ? "2px solid #b45309" : "1.5px solid #bfa680",
                       }}
                     >
-                      <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 14, minWidth: 0, textAlign: "left" }}>
                         <span
                           className="mono"
                           style={{
@@ -530,7 +530,7 @@ export const MultiArena: React.FC<Props> = ({
                         <img className="result-portrait" alt="" src={assetUrl('lobby-art/portrait-' + (p.portrait ?? snapshot.players.findIndex(player => player.id === p.id) % 4) + '.png')} />
                         <span style={{ fontWeight: 900, fontSize: 17, overflowWrap: "anywhere" }}><PlayerName name={p.name} /></span>
                       </div>
-                      <span style={{ fontSize: 22, fontWeight: 900 }}>
+                      <span style={{ fontSize: 22, fontWeight: 900, whiteSpace: "nowrap" }}>
                         {tr`${p.score}점`}
                       </span>
                     </div>
