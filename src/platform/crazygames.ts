@@ -38,7 +38,6 @@ interface CrazySdk {
   };
   user: {
     isUserAccountAvailable: boolean;
-    systemInfo?: { locale?: string };
     getUser(): Promise<CrazyUser | null>;
     addAuthListener(fn: (user: CrazyUser | null) => void): void;
   };
@@ -137,10 +136,6 @@ export function finishLoading(): void {
 /** Saved progress that follows the player's CrazyGames account; null without the SDK */
 export function portalData(): CrazySdk["data"] | null {
   return attempt((s) => s.data) ?? null;
-}
-
-export function portalLocale(): string | null {
-  return attempt((s) => s.user.systemInfo?.locale) ?? null;
 }
 
 /** The signed-in player's CrazyGames name, or null for a guest */

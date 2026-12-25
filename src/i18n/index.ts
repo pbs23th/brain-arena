@@ -1,6 +1,5 @@
 import { storage } from "../platform/storage";
 import { IS_PORTAL } from "../platform/env";
-import { portalLocale } from "../platform/crazygames";
 import { useEffect, useState } from "react";
 import { renderText, txt, type TextParam } from "../../shared/text";
 import { EN } from "./en";
@@ -16,17 +15,19 @@ export const LOCALE_LABELS: Record<Locale, string> = {
   ja: "日本語",
 };
 
+/** Languages the player can choose. Portal builds leave Korean out: they are not aimed at players in Korea. */
+export const LOCALES: Locale[] = IS_PORTAL ? ["en", "ja"] : ["ko", "en", "ja"];
+
 const STORAGE_KEY = "brain_arena_locale";
 
 let currentLocale: Locale = (() => {
   try {
     const saved = storage.getItem(STORAGE_KEY);
-    if (saved === "ko" || saved === "en" || saved === "ja") return saved;
+    if (LOCALES.includes(saved as Locale)) return saved as Locale;
   } catch {
     // ignore
   }
-  if (!IS_PORTAL) return "ko";
-  return portalLocale()?.toLowerCase().startsWith("ko") ? "ko" : "en";
+  return LOCALES[0];
 })();
 
 const listeners = new Set<(loc: Locale) => void>();

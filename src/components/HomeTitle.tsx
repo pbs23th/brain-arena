@@ -7,7 +7,7 @@ import { BookOpen, Play, Power, Settings, X } from "lucide-react";
 import { ALL_DUEL_GAMES, DUEL_GAME_METAS } from "../../shared/duel";
 import { ALL_CATEGORIES, ALL_PUZZLE_TYPES, PUZZLE_METAS } from "../../shared/puzzles/types";
 import { soundEngine, type AudioSettings } from "../audio/soundEngine";
-import { LOCALE_LABELS, useI18n, type Locale } from "../i18n";
+import { LOCALE_LABELS, LOCALES, useI18n } from "../i18n";
 import "./HomeTitle.css";
 
 import { PortraitPicker, type PortraitProps } from "./PortraitPicker";
@@ -277,7 +277,7 @@ export const HomeTitle: React.FC<Props> = ({
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "10px 12px", borderRadius: 8, background: "#f5e8cc", border: "1px solid #bfa680" }}>
                   <strong style={{ fontSize: 14 }}>{withIcons(t.languageLabel)}</strong>
                   <div style={{ display: "flex", gap: 6 }}>
-                    {(["ko", "en", "ja"] as Locale[]).map((loc) => (
+                    {LOCALES.map((loc) => (
                       <button
                         key={loc}
                         type="button"
