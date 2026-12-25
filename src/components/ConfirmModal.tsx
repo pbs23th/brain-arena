@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import React, { useEffect } from "react";
 
 interface Props {
@@ -15,8 +16,8 @@ export const ConfirmModal: React.FC<Props> = ({
   open,
   title,
   message,
-  confirmLabel = "확인",
-  cancelLabel = "취소",
+  confirmLabel = tr`확인`,
+  cancelLabel = tr`취소`,
   danger = false,
   onConfirm,
   onCancel,

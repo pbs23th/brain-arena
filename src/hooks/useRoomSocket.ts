@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { DuelAction } from "../../shared/duel/types";
 import type {
@@ -78,7 +79,7 @@ export function useRoomSocket(roomCode: string | null, playerId: string, playerN
           } else if (msg.type === "answer_result") {
             setFeedback({
               correct: msg.correct,
-              reason: msg.reason,
+              reason: tr(msg.reason),
               points: msg.points,
               cooldownUntil: msg.cooldownUntil,
               ts: Date.now(),
@@ -86,7 +87,7 @@ export function useRoomSocket(roomCode: string | null, playerId: string, playerN
           } else if (msg.type === "voice_signal") {
             voiceListenersRef.current.forEach((fn) => fn(msg.fromId, msg.payload));
           } else if (msg.type === "error") {
-            setError(msg.message);
+            setError(tr(msg.message));
           } else if (msg.type === "pong") {
             const rtt = Date.now() - msg.t;
             setClockOffsetMs(msg.serverTime + rtt / 2 - Date.now());
@@ -100,7 +101,7 @@ export function useRoomSocket(roomCode: string | null, playerId: string, playerN
           }
         },
         onError: () => {
-          setError("서버 연결이 불안정합니다. 재연결 중...");
+          setError(tr`서버 연결이 불안정합니다. 재연결 중...`);
         },
       });
       transportRef.current = transport;

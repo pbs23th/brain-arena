@@ -1,3 +1,4 @@
+import { tr } from "../../i18n";
 import { GameIcon } from "../GameIcon";
 import { PuzzleNotice } from "../BoardNote";
 import { PuzzleActions } from "../PuzzleActions";
@@ -81,11 +82,11 @@ export const TenMadeView: React.FC<Props> = ({
     setAnchor(null);
 
     if (overlap) {
-      setMsg("이미 완료한 영역과 겹칩니다!");
+      setMsg(tr`이미 완료한 영역과 겹칩니다!`);
       return;
     }
     if (sum !== 10) {
-      setMsg(`선택한 직사각형의 합이 ${sum}입니다! (정확히 10이어야 합니다)`);
+      setMsg(tr`선택한 직사각형의 합이 ${sum}입니다! (정확히 10이어야 합니다)`);
       return;
     }
 
@@ -102,15 +103,15 @@ export const TenMadeView: React.FC<Props> = ({
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12 }}>
       {isReveal ? (
         <span className="studio-pill emerald" style={{ fontSize: 13.5 }}>
-          ✨ 예시 정답 합=10 영역 {activeRects.length}개 표시
+          {tr`예시 정답 합=10 영역 ${activeRects.length}개 표시`}
         </span>
       ) : (
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center" }}>
           <span className="studio-pill amber">
-            <GameIcon e="🎯" />합 10 영역 찾기: {rects.length} / {data.requiredRects}개
+            <GameIcon e="🎯" />{tr`합 10 영역 찾기: ${rects.length} / ${data.requiredRects}개`}
           </span>
           <span className="studio-pill cyan">
-            {anchor ? "✨ 직사각형의 반대쪽 모서리 칸을 클릭하세요!" : "1) 시작 모서리 클릭 → 2) 끝 모서리 클릭"}
+            {anchor ? tr`직사각형의 반대쪽 모서리 칸을 클릭하세요!` : tr`1) 시작 모서리 클릭 → 2) 끝 모서리 클릭`}
           </span>
         </div>
       )}
@@ -182,7 +183,7 @@ export const TenMadeView: React.FC<Props> = ({
               disabled={disabled || rects.length === 0}
               onClick={() => setRects((p) => p.slice(0, -1))}
             >
-              <Undo2 size={15} /> 직전 영역 취소
+              <Undo2 size={15} />{tr` 직전 영역 취소`}
             </button>
             <button
               type="button"
@@ -194,7 +195,7 @@ export const TenMadeView: React.FC<Props> = ({
                 setMsg(null);
               }}
             >
-              <RotateCcw size={15} /> 초기화
+              <RotateCcw size={15} />{tr` 초기화`}
             </button>
           </div>
         </PuzzleActions>

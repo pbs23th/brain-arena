@@ -1,3 +1,4 @@
+import { tr } from "../../i18n";
 import React, { useEffect } from "react";
 import type { DiceCubeChoice, DiceNetData, PuzzleSubmission } from "../../../shared/puzzles/types";
 
@@ -102,10 +103,9 @@ export const DiceNetView: React.FC<Props> = ({ data, disabled, revealCanonical, 
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16 }}>
       {isReveal && (
         <span className="studio-pill emerald" style={{ fontSize: 13.5 }}>
-          ✨ 정답 하이라이트:{" "}
-          {data.subkind === "match_3d"
-            ? `${Number(canonicalStr) + 1}번 정육면체`
-            : `최종 윗면 [${canonicalStr}]`}
+          {tr`정답 하이라이트: ${data.subkind === "match_3d"
+            ? tr`${Number(canonicalStr) + 1}번 정육면체`
+            : tr`최종 윗면 [${canonicalStr}]`}`}
         </span>
       )}
 
@@ -195,7 +195,7 @@ export const DiceNetView: React.FC<Props> = ({ data, disabled, revealCanonical, 
                 }}
               >
                 <span style={{ fontSize: 11.5, color: isWinner ? "#b0d49b" : "var(--muted)" }}>
-                  {idx + 1}번 {isWinner ? "✓ 정답" : ""}
+                  {tr`${idx + 1}번 ${isWinner ? tr`✓ 정답` : ""}`}
                 </span>
                 <IsometricCubeSvg cube={cube} />
               </button>
@@ -206,14 +206,13 @@ export const DiceNetView: React.FC<Props> = ({ data, disabled, revealCanonical, 
         <>
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center" }}>
-              <span className="studio-pill amber">시작 윗면: {data.rollStartTop}</span>
-              <span className="studio-pill cyan">시작 앞면(↓방향): {data.rollStartFront}</span>
+              <span className="studio-pill amber">{tr`시작 윗면: ${data.rollStartTop}`}</span>
+              <span className="studio-pill cyan">{tr`시작 앞면(↓방향): ${data.rollStartFront}`}</span>
             </div>
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "center" }}>
               {(data.rollMoves ?? []).map((m, idx) => (
                 <span
                   key={idx}
-                  className="mono"
                   style={{
                     padding: "6px 11px",
                     borderRadius: 10,
@@ -224,7 +223,7 @@ export const DiceNetView: React.FC<Props> = ({ data, disabled, revealCanonical, 
                     fontSize: 14,
                   }}
                 >
-                  {idx + 1}. {DIR_LABELS[m]}
+                  {idx + 1}. {tr(DIR_LABELS[m])}
                 </span>
               ))}
             </div>

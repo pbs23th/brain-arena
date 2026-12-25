@@ -1,3 +1,4 @@
+import { txt } from "../text";
 import { SeededRNG } from "../prng";
 import type {
   Difficulty,
@@ -136,7 +137,7 @@ function generateNumberJumpMaze(
     rows,
     cols,
     ruleKind: "number_jump",
-    ruleDesc: `현재 칸에 적힌 숫자만큼 상하좌우 직선으로 정확히 점프해 도착점(G)에 도달하세요! (최단 ${minSteps}점프 · 최대 ${maxSteps}점프 제한)`,
+    ruleDesc: txt`현재 칸에 적힌 숫자만큼 상하좌우 직선으로 정확히 점프해 도착점(G)에 도달하세요! (최단 ${minSteps}점프 · 최대 ${maxSteps}점프 제한)`,
     cells: bestCells,
     start,
     end,
@@ -149,13 +150,13 @@ function generateNumberJumpMaze(
     type: "logic_maze",
     category: "grid",
     difficulty,
-    title: `WPC 숫자 점프 미로 (${size}×${size})`,
+    title: txt`WPC 숫자 점프 미로 (${size}×${size})`,
     instruction: payload.ruleDesc,
-    hint: `도착점(G)에서 거꾸로 역추적하면 훨씬 빠릅니다! 출발점에서 첫 점프는 (${bestPath[1][0] + 1}행 ${bestPath[1][1] + 1}열)로 이동하세요.`,
+    hint: txt`도착점(G)에서 거꾸로 역추적하면 훨씬 빠릅니다! 출발점에서 첫 점프는 (${bestPath[1][0] + 1}행 ${bestPath[1][1] + 1}열)로 이동하세요.`,
     payload,
     secret: {
-      sampleAnswer: `${minSteps}점프 경로`,
-      solutionText: `최단 경로 (${minSteps}점프): ${pathDisplay} (최대 ${maxSteps}점프 이내의 모든 유효 경로 정답 인정)`,
+      sampleAnswer: txt`${minSteps}점프 경로`,
+      solutionText: txt`최단 경로 (${minSteps}점프): ${pathDisplay} (최대 ${maxSteps}점프 이내의 모든 유효 경로 정답 인정)`,
       canonical: bestPath,
     },
   };
@@ -241,7 +242,7 @@ function generateColorCycle4Maze(
     rows,
     cols,
     ruleKind: "color_cycle4",
-    ruleDesc: `빨강(R) → 초록(G) → 파랑(B) → 노랑(Y) → 빨강(R) 4색 순서로만 이동해 도착점(G)에 도달하세요! (최단 ${minSteps}보)`,
+    ruleDesc: txt`빨강(R) → 초록(G) → 파랑(B) → 노랑(Y) → 빨강(R) 4색 순서로만 이동해 도착점(G)에 도달하세요! (최단 ${minSteps}보)`,
     cells: bestCells,
     start,
     end,
@@ -254,13 +255,13 @@ function generateColorCycle4Maze(
     type: "logic_maze",
     category: "grid",
     difficulty,
-    title: `4색 순환 논리 미로 (${size}×${size})`,
+    title: txt`4색 순환 논리 미로 (${size}×${size})`,
     instruction: payload.ruleDesc,
-    hint: `지름길 함정이 많습니다! 출발점(1,1) 다음 칸은 (${bestPath[1][0] + 1}행 ${bestPath[1][1] + 1}열) → (${bestPath[2][0] + 1}행 ${bestPath[2][1] + 1}열) 방향입니다.`,
+    hint: txt`지름길 함정이 많습니다! 출발점(1,1) 다음 칸은 (${bestPath[1][0] + 1}행 ${bestPath[1][1] + 1}열) → (${bestPath[2][0] + 1}행 ${bestPath[2][1] + 1}열) 방향입니다.`,
     payload,
     secret: {
-      sampleAnswer: `${minSteps}보 탈출`,
-      solutionText: `예시 최단 경로 (${minSteps}보): ${pathDisplay}`,
+      sampleAnswer: txt`${minSteps}보 탈출`,
+      solutionText: txt`예시 최단 경로 (${minSteps}보): ${pathDisplay}`,
       canonical: bestPath,
     },
   };
@@ -289,7 +290,7 @@ export function verifyLogicMazePuzzle(
   const { rows, cols, ruleKind, cells, start, end, maxSteps } = puzzle.payload;
 
   if (path.length - 1 > maxSteps) {
-    return { correct: false, reason: `최대 이동 제한(${maxSteps}회)을 초과했습니다.` };
+    return { correct: false, reason: txt`최대 이동 제한(${maxSteps}회)을 초과했습니다.` };
   }
 
   const first = path[0];
@@ -323,7 +324,7 @@ export function verifyLogicMazePuzzle(
         if (!validJump) {
           return {
             correct: false,
-            reason: `(${pr + 1},${pc + 1})에서는 상하좌우로 정확히 ${dist}칸 점프해야 합니다.`,
+            reason: txt`(${pr + 1},${pc + 1})에서는 상하좌우로 정확히 ${dist}칸 점프해야 합니다.`,
           };
         }
       } else {
@@ -335,7 +336,7 @@ export function verifyLogicMazePuzzle(
         if ((prevColor + 1) % 4 !== curColor) {
           return {
             correct: false,
-            reason: `${i + 1}번째 칸에서 R→G→B→Y 4색 순환 규칙을 어겼습니다.`,
+            reason: txt`${i + 1}번째 칸에서 R→G→B→Y 4색 순환 규칙을 어겼습니다.`,
           };
         }
       }
@@ -344,6 +345,6 @@ export function verifyLogicMazePuzzle(
 
   return {
     correct: true,
-    normalizedDisplay: `${path.length - 1}${ruleKind === "number_jump" ? "점프" : "보"} 만에 탈출!`,
+    normalizedDisplay: txt`${path.length - 1}${ruleKind === "number_jump" ? "점프" : "보"} 만에 탈출!`,
   };
 }

@@ -1,3 +1,4 @@
+import { tr } from "../../i18n";
 import { GameIcon } from "../GameIcon";
 import { PuzzleActions } from "../PuzzleActions";
 import React, { useEffect, useMemo, useState } from "react";
@@ -67,12 +68,12 @@ export const GyulHapView: React.FC<Props> = ({
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center", alignItems: "center" }}>
           {allHaps.length === 0 ? (
             <span className="studio-pill emerald" style={{ fontSize: 15, padding: "7px 18px" }}>
-              <GameIcon e="🔔" />정답: 결! (유효한 합이 0개입니다!)
+              <GameIcon e="🔔" />{tr`정답: 결! (유효한 합이 0개입니다!)`}
             </span>
           ) : (
             <>
               <span className="studio-pill emerald" style={{ fontSize: 13.5 }}>
-                ✨ 정답 합! 표시 (총 {allHaps.length}개 존재)
+                {tr`정답 합! 표시 (총 ${allHaps.length}개 존재)`}
               </span>
               {allHaps.length > 1 &&
                 allHaps.map((_, idx) => (
@@ -83,7 +84,7 @@ export const GyulHapView: React.FC<Props> = ({
                     style={{ padding: "5px 10px", fontSize: 12 }}
                     onClick={() => setRevealHapIdx(idx)}
                   >
-                    합 #{idx + 1}
+                    {tr`합 #${idx + 1}`}
                   </button>
                 ))}
             </>
@@ -91,7 +92,7 @@ export const GyulHapView: React.FC<Props> = ({
         </div>
       ) : (
         <div style={{ fontSize: 12.5, color: "var(--muted)", textAlign: "center" }}>
-          속성 3가지: <b>모양(● ▲ ■)</b> · <b>도형색(파랑/노랑/빨강)</b> · <b>배경색(검정/회색/흰색)</b>
+          {tr`속성 3가지: `}<b>{tr`모양(● ▲ ■)`}</b> · <b>{tr`도형색(파랑/노랑/빨강)`}</b> · <b>{tr`배경색(검정/회색/흰색)`}</b>
         </div>
       )}
 
@@ -159,7 +160,7 @@ export const GyulHapView: React.FC<Props> = ({
               disabled={disabled || selected.length !== 3}
               onClick={() => onSubmit({ selectedIndices: selected })}
             >
-              <Sparkles size={16} /> 합! 제출 ({selected.length}/3)
+              <Sparkles size={16} />{tr` 합! 제출 (${selected.length}/3)`}
             </button>
             <button
               type="button"
@@ -167,10 +168,10 @@ export const GyulHapView: React.FC<Props> = ({
               disabled={disabled}
               onClick={() => onSubmit({ gyul: true })}
             >
-              <GameIcon e="🔔" />결! (합 없음)
+              <GameIcon e="🔔" />{tr`결! (합 없음)`}
             </button>
             <button type="button" className="btn btn-ghost" disabled={disabled} onClick={() => setSelected([])}>
-              <RotateCcw size={15} /> 선택 초기화
+              <RotateCcw size={15} />{tr` 선택 초기화`}
             </button>
           </div>
         </PuzzleActions>

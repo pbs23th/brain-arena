@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import React, { createContext, useContext } from "react";
 import { createPortal } from "react-dom";
 
@@ -14,6 +15,6 @@ export function BoardNote({ children, onClose, label }: {
 }) {
   return <div className="board-notice">
     <div>{children}</div>
-    <button type="button" aria-label={label + " 닫기"} onClick={onClose}>×</button>
+    <button type="button" aria-label={tr`${label} 닫기`} onClick={onClose}>×</button>
   </div>;
 }

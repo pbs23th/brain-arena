@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import React, { useEffect, useRef, useState } from "react";
 import { Eraser, PenTool, Trash2 } from "lucide-react";
 
@@ -142,7 +143,7 @@ export const WhiteboardOverlay: React.FC<Props> = ({ active, resetKey }) => {
             boxShadow: "0 6px 16px rgba(0,0,0,0.45)",
           }}
         >
-          ✏️ 메모 모드 활성 (문제 클릭 차단) — [W] 또는 [Esc]로 해제
+          {tr`✏️ 메모 모드 활성 (문제 클릭 차단) — [W] 또는 [Esc]로 해제`}
         </div>
         <div
           style={{
@@ -169,7 +170,7 @@ export const WhiteboardOverlay: React.FC<Props> = ({ active, resetKey }) => {
                 setEraser(false);
                 setColor(c);
               }}
-              aria-label={`펜 색상 ${c}`}
+              aria-label={tr`펜 색상 ${c}`}
               style={{
                 width: 18,
                 height: 18,
@@ -191,7 +192,7 @@ export const WhiteboardOverlay: React.FC<Props> = ({ active, resetKey }) => {
               borderColor: eraser ? "#7fb3c8" : undefined,
               color: eraser ? "#7fb3c8" : undefined,
             }}
-            title="지우개"
+            title={tr`지우개`}
           >
             <Eraser size={14} />
           </button>
@@ -200,8 +201,8 @@ export const WhiteboardOverlay: React.FC<Props> = ({ active, resetKey }) => {
             onClick={clearBoard}
             className="btn btn-ghost"
             style={{ padding: "4px 8px", fontSize: 12 }}
-            title="칠판 전체 지우기"
-            aria-label="칠판 전체 지우기"
+            title={tr`칠판 전체 지우기`}
+            aria-label={tr`칠판 전체 지우기`}
           >
             <Trash2 size={14} />
           </button>

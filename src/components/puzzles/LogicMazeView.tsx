@@ -1,3 +1,4 @@
+import { tr } from "../../i18n";
 import { PuzzleActions } from "../PuzzleActions";
 import React, { useEffect, useState } from "react";
 import { RotateCcw, Undo2 } from "lucide-react";
@@ -77,17 +78,17 @@ export const LogicMazeView: React.FC<Props> = ({
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
       {isReveal ? (
         <span className="studio-pill emerald" style={{ fontSize: 13.5 }}>
-          ✨ 정답 최단 경로 표시 ({activePath.length - 1}{data.ruleKind === "number_jump" ? "점프" : "보"} · 1 → {activePath.length})
+          {tr`정답 최단 경로 표시 (${activePath.length - 1}${data.ruleKind === "number_jump" ? tr`점프` : tr`보`} · 1 → ${activePath.length})`}
         </span>
       ) : (
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center" }}>
           <span className="studio-pill cyan">
             {data.ruleKind === "number_jump"
-              ? "규칙: 현재 칸의 숫자만큼 상하좌우 직선 점프!"
-              : "규칙: R(빨) → G(초) → B(파) → Y(노) 순환"}
+              ? tr`규칙: 현재 칸의 숫자만큼 상하좌우 직선 점프!`
+              : tr`규칙: R(빨) → G(초) → B(파) → Y(노) 순환`}
           </span>
           <span className="studio-pill amber">
-            이동: {path.length - 1} / 최대 {data.maxSteps}회 (최단 {data.minSteps}회)
+            {tr`이동: ${path.length - 1} / 최대 ${data.maxSteps}회 (최단 ${data.minSteps}회)`}
           </span>
         </div>
       )}
@@ -203,10 +204,10 @@ export const LogicMazeView: React.FC<Props> = ({
               onClick={() => path.length > 1 && setPath(path.slice(0, -1))}
               disabled={disabled || path.length <= 1}
             >
-              <Undo2 size={15} /> 한 칸 뒤로
+              <Undo2 size={15} />{tr` 한 칸 뒤로`}
             </button>
             <button type="button" className="btn btn-ghost" onClick={() => setPath([data.start])} disabled={disabled}>
-              <RotateCcw size={15} /> 초기화
+              <RotateCcw size={15} />{tr` 초기화`}
             </button>
             {reachedGoal && (
               <button
@@ -215,7 +216,7 @@ export const LogicMazeView: React.FC<Props> = ({
                 disabled={disabled}
                 onClick={() => onSubmit({ mazePath: path })}
               >
-                경로 제출
+                {tr`경로 제출`}
               </button>
             )}
           </div>

@@ -34,6 +34,8 @@
   background: transparent;
   border-radius: 2.5cqw;
   cursor: pointer;
+  color: #35200f;
+  font: 800 3cqw/1 var(--font-ui);
 }
 .title-key-multi { top: 46.4%; }
 .title-key-solo { top: 61.2%; left: 33.6%; width: 32.9%; }
@@ -46,15 +48,24 @@
 }
 .title-key:active { background: #54340924; }
 .title-signature {
-  left: 46.65%;
+  left: 39.4%;
   top: 77.6%;
-  width: 14.9%;
+  width: 22.15%;
+  display: flex;
+  align-items: center;
   height: 6%;
   cursor: text;
 }
+.title-signature span {
+  flex: none;
+  width: 7.25cqw;
+  text-align: center;
+  color: #35200f;
+  font: 800 1.75cqw/1 var(--font-ui);
+}
 .title-signature input {
   box-sizing: border-box;
-  width: 78%;
+  width: 11.6cqw;
   height: 100%;
   border: 0;
   outline: 0;

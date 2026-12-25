@@ -1,3 +1,4 @@
+import { tr } from "../../i18n";
 import { GameIcon } from "../GameIcon";
 import { PuzzleActions } from "../PuzzleActions";
 import React, { useEffect, useState } from "react";
@@ -85,19 +86,19 @@ export const MemoryMazeView: React.FC<Props> = ({
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
       {isReveal ? (
         <div className="studio-pill emerald" style={{ fontSize: 13.5 }}>
-          ✨ 전체 벽 공개 & 최단 안전 경로 ({activePath.length - 1}보)
+          {tr`전체 벽 공개 & 최단 안전 경로 (${activePath.length - 1}보)`}
         </div>
       ) : memorizing ? (
         <div className="studio-pill amber" style={{ fontSize: 14, padding: "7px 16px" }}>
-          <Eye size={16} /> 벽 위치를 암기하세요! ({memLeft.toFixed(1)}초 후 사라짐)
+          <Eye size={16} />{tr` 벽 위치를 암기하세요! (${memLeft.toFixed(1)}초 후 사라짐)`}
         </div>
       ) : isStunned ? (
         <div className="studio-pill rose" style={{ fontSize: 14, padding: "7px 16px" }}>
-          <GameIcon e="💥" />숨겨진 벽에 부딪혔습니다! (잠시 대기...)
+          <GameIcon e="💥" />{tr`숨겨진 벽에 부딪혔습니다! (잠시 대기...)`}
         </div>
       ) : (
         <div className="studio-pill emerald" style={{ fontSize: 13.5 }}>
-          <GameIcon e="🚀" />기억을 떠올려 S → G 까지 안전하게 탈출하세요! (최단 {data.minSteps}보)
+          <GameIcon e="🚀" />{tr`기억을 떠올려 S → G 까지 안전하게 탈출하세요! (최단 ${data.minSteps}보)`}
         </div>
       )}
 
@@ -179,7 +180,7 @@ export const MemoryMazeView: React.FC<Props> = ({
               disabled={disabled || memorizing || path.length <= 1}
               onClick={() => setPath((p) => p.slice(0, -1))}
             >
-              <Undo2 size={15} /> 뒤로
+              <Undo2 size={15} />{tr` 뒤로`}
             </button>
             <button
               type="button"
@@ -187,7 +188,7 @@ export const MemoryMazeView: React.FC<Props> = ({
               disabled={disabled || memorizing}
               onClick={() => setPath([data.start])}
             >
-              <RotateCcw size={15} /> 처음부터
+              <RotateCcw size={15} />{tr` 처음부터`}
             </button>
           </div>
         </PuzzleActions>

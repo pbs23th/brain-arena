@@ -1,3 +1,4 @@
+import { txt } from "../text";
 import { SeededRNG } from "../prng";
 import type {
   Difficulty,
@@ -95,13 +96,13 @@ export function generateTenMadePuzzle(seed: number, difficulty: Difficulty): Puz
     type: "ten_made",
     category: "grid",
     difficulty,
-    title: `텐메이드 (합 10 묶음 ${requiredRects}개)`,
-    instruction: `숫자 격자에서 직사각형 영역(2칸 이상)의 합이 정확히 [10]이 되는 묶음을 겹치지 않게 총 ${requiredRects}개 찾아 완성하세요!`,
-    hint: `${sampleRects[0].r1 + 1}행 부근에 합이 10이 되는 직사각형이 숨어 있습니다! 큰 숫자(7~9) 옆의 작은 숫자부터 묶어보면 빠릅니다.`,
+    title: txt`텐메이드 (합 10 묶음 ${requiredRects}개)`,
+    instruction: txt`숫자 격자에서 직사각형 영역(2칸 이상)의 합이 정확히 [10]이 되는 묶음을 겹치지 않게 총 ${requiredRects}개 찾아 완성하세요!`,
+    hint: txt`${sampleRects[0].r1 + 1}행 부근에 합이 10이 되는 직사각형이 숨어 있습니다! 큰 숫자(7~9) 옆의 작은 숫자부터 묶어보면 빠릅니다.`,
     payload,
     secret: {
-      sampleAnswer: `${requiredRects}개 영역 완성`,
-      solutionText: `예시 정답 영역 ${requiredRects}개: ${sampleText} (겹치지 않는 모든 합=10 직사각형 조합이 정답 인정됩니다!)`,
+      sampleAnswer: txt`${requiredRects}개 영역 완성`,
+      solutionText: txt`예시 정답 영역 ${requiredRects}개: ${sampleText} (겹치지 않는 모든 합=10 직사각형 조합이 정답 인정됩니다!)`,
       canonical: sampleRects,
     },
   };
@@ -118,7 +119,7 @@ export function verifyTenMadePuzzle(
   const { rows, cols, cells, requiredRects } = puzzle.payload;
 
   if (!Array.isArray(rects) || rects.length < requiredRects) {
-    return { correct: false, reason: `합이 10인 직사각형 영역을 총 ${requiredRects}개 찾아야 합니다.` };
+    return { correct: false, reason: txt`합이 10인 직사각형 영역을 총 ${requiredRects}개 찾아야 합니다.` };
   }
 
   const normalized: TenMadeRect[] = [];
@@ -138,7 +139,7 @@ export function verifyTenMadePuzzle(
     const norm = { r1, c1, r2, c2 };
     const sum = rectSum(cells, cols, norm);
     if (sum !== 10) {
-      return { correct: false, reason: `${i + 1}번째 영역의 합이 ${sum}입니다. 정확히 10이어야 합니다.` };
+      return { correct: false, reason: txt`${i + 1}번째 영역의 합이 ${sum}입니다. 정확히 10이어야 합니다.` };
     }
     if (normalized.some((prev) => rectsOverlap(prev, norm))) {
       return { correct: false, reason: "이미 사용한 칸과 겹치는 영역은 선택할 수 없습니다." };
@@ -146,5 +147,5 @@ export function verifyTenMadePuzzle(
     normalized.push(norm);
   }
 
-  return { correct: true, normalizedDisplay: `합 10 영역 ${requiredRects}개 완성!` };
+  return { correct: true, normalizedDisplay: txt`합 10 영역 ${requiredRects}개 완성!` };
 }

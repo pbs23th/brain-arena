@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import { GameIcon, withIcons } from "./GameIcon";
 import { apiUrl } from "../platform/env";
 import React, { useEffect, useState } from "react";
@@ -44,7 +45,7 @@ export const MultiplayerMenu: React.FC<Props> = ({
 
   const ensureName = () => {
     if (!playerName.trim()) {
-      setErr("먼저 닉네임을 입력해 주세요!");
+      setErr(tr`먼저 닉네임을 입력해 주세요!`);
       return false;
     }
     setErr(null);
@@ -61,11 +62,11 @@ export const MultiplayerMenu: React.FC<Props> = ({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ matchFormat, visibility }),
       });
-      if (!res.ok) throw new Error("방 생성에 실패했습니다.");
+      if (!res.ok) throw new Error(tr`방 생성에 실패했습니다.`);
       const data = (await res.json()) as { roomCode: string };
       onEnterRoom(data.roomCode);
     } catch (e) {
-      setErr(e instanceof Error ? e.message : "방 생성 중 오류가 발생했습니다.");
+      setErr(e instanceof Error ? e.message : tr`방 생성 중 오류가 발생했습니다.`);
     } finally {
       setBusy(false);
     }
@@ -76,14 +77,14 @@ export const MultiplayerMenu: React.FC<Props> = ({
     if (!ensureName()) return;
     const code = (overrideCode ?? joinCode).trim().toUpperCase();
     if (code.length < 4) {
-      setErr("올바른 6자리 방 코드를 입력해 주세요.");
+      setErr(tr`올바른 6자리 방 코드를 입력해 주세요.`);
       return;
     }
     setBusy(true);
     setErr(null);
     try {
       const res = await fetch(apiUrl(`/api/rooms/${encodeURIComponent(code)}`));
-      if (!res.ok) throw new Error("방 정보를 확인할 수 없습니다.");
+      if (!res.ok) throw new Error(tr`방 정보를 확인할 수 없습니다.`);
       const info = (await res.json()) as {
         exists: boolean;
         phase: string;
@@ -91,23 +92,23 @@ export const MultiplayerMenu: React.FC<Props> = ({
         maxPlayers?: number;
       };
       if (!info.exists) {
-        setErr(`방 코드 [${code}]를 찾을 수 없습니다. 코드를 다시 확인해 주세요.`);
+        setErr(tr`방 코드 [${code}]를 찾을 수 없습니다. 코드를 다시 확인해 주세요.`);
         return;
       }
       const maxP = info.maxPlayers ?? 8;
       if (info.playerCount >= maxP) {
-        setErr(`방 정원(최대 ${maxP}명)이 가득 찼습니다.`);
+        setErr(tr`방 정원(최대 ${maxP}명)이 가득 찼습니다.`);
         setRefresh(n => n + 1);
         return;
       }
       if (listed && (info.phase !== "lobby" || info.playerCount < 1)) {
-        setErr("이미 시작했거나 참가자가 나간 방입니다.");
+        setErr(tr`이미 시작했거나 참가자가 나간 방입니다.`);
         setRefresh(n => n + 1);
         return;
       }
       onEnterRoom(code);
     } catch (e) {
-      setErr(e instanceof Error ? e.message : "방 참여 중 오류가 발생했습니다.");
+      setErr(e instanceof Error ? e.message : tr`방 참여 중 오류가 발생했습니다.`);
     } finally {
       setBusy(false);
     }
@@ -138,14 +139,14 @@ export const MultiplayerMenu: React.FC<Props> = ({
   return (
     <main className="register-screen">
       <div className="register-book">
-        <button type="button" className="register-back" onClick={onBack}>← 메뉴로</button>
+        <button type="button" className="register-back" onClick={onBack}>{tr`← 메뉴로`}</button>
         <section className="register-page register-host">
-          <h1>멀티플레이</h1>
-          <label className="register-name">닉네임
-            <input value={playerName} onChange={e => setPlayerName(e.target.value)} maxLength={16} placeholder="이름 입력" />
+          <h1>{tr`멀티플레이`}</h1>
+          <label className="register-name">{tr`닉네임`}
+            <input value={playerName} onChange={e => setPlayerName(e.target.value)} maxLength={16} placeholder={tr`이름 입력`} />
           </label>
         <PortraitPicker portrait={portrait} onPortrait={onPortrait} />
-          <div className="register-formats" role="group" aria-label="방 대결 방식 선택">
+          <div className="register-formats" role="group" aria-label={tr`방 대결 방식 선택`}>
             {FORMAT_OPTIONS.map((opt) => (
               <button
                 key={opt.value}
@@ -154,8 +155,8 @@ export const MultiplayerMenu: React.FC<Props> = ({
                 disabled={busy}
                 onClick={() => setMatchFormat(opt.value)}
               >
-                <span>{opt.label}</span>
-                <small>{opt.sub}</small>
+                <span>{tr(opt.label)}</span>
+                <small>{tr(opt.sub)}</small>
               </button>
             ))}
           </div>
@@ -167,12 +168,12 @@ export const MultiplayerMenu: React.FC<Props> = ({
               justifyContent: "center",
             }}
             role="group"
-            aria-label="방 공개 설정"
+            aria-label={tr`방 공개 설정`}
           >
             {(
               [
-                ["private", "🔒 비공개 (초대 코드)"],
-                ["public", "🌐 공개 (방 목록 노출)"],
+                ["private", tr`🔒 비공개 (초대 코드)`],
+                ["public", tr`🌐 공개 (방 목록 노출)`],
               ] as const
             ).map(([vis, label]) => (
               <button
@@ -189,7 +190,7 @@ export const MultiplayerMenu: React.FC<Props> = ({
             ))}
           </div>
           <button className="register-create" disabled={busy} onClick={handleCreateRoom}>
-            {FORMAT_OPTIONS.find((o) => o.value === matchFormat)?.createLabel ?? "새 방 만들기"}
+            {tr(FORMAT_OPTIONS.find((o) => o.value === matchFormat)?.createLabel) ?? tr`새 방 만들기`}
           </button>
           {err && <p role="alert" className="register-error">{err}</p>}
         </section>
@@ -210,7 +211,7 @@ export const MultiplayerMenu: React.FC<Props> = ({
               }}
             >
               <span style={{ fontSize: 12.5, fontWeight: 900, color: "#78350f" }}>
-                <GameIcon e="🔗" />초대/이전 방 [{initialRoomCode}]
+                <GameIcon e="🔗" />{tr`초대/이전 방 [${initialRoomCode}]`}
               </span>
               <button
                 type="button"
@@ -227,28 +228,28 @@ export const MultiplayerMenu: React.FC<Props> = ({
                   cursor: "pointer",
                 }}
               >
-                바로 입장 →
+                {tr`바로 입장 →`}
               </button>
             </div>
           )}
-          <header><h2>대기 중인 방</h2><button onClick={() => setRefresh(n => n + 1)} aria-label="방 목록 새로고침" title="새로고침">↻</button></header>
+          <header><h2>{tr`대기 중인 방`}</h2><button onClick={() => setRefresh(n => n + 1)} aria-label={tr`방 목록 새로고침`} title={tr`새로고침`}>↻</button></header>
           <div className="register-list">
-            {listState === "error" ? <p>방 목록을 불러오지 못했습니다.</p>
+            {listState === "error" ? <p>{tr`방 목록을 불러오지 못했습니다.`}</p>
               : rooms.length ? rooms.map(room => {
                 const cap = room.matchFormat === "duel" ? 2 : 8;
                 return (
                 <button key={room.code} disabled={busy || room.players >= cap} onClick={e => void handleJoinRoom(e, room.code, true)}>
                   <span className="register-room-id">
                     <b>{room.code}</b>
-                    <em className="register-tag">{FORMAT_TAG[room.matchFormat ?? "ffa"]}</em>
+                    <em className="register-tag">{tr(FORMAT_TAG[room.matchFormat ?? "ffa"])}</em>
                   </span>
-                  <span>{room.players}/{cap}명 · {room.players >= cap ? "만원" : "입장 →"}</span>
+                  <span>{tr`${room.players}/${cap}명 · ${room.players >= cap ? tr`만원` : tr`입장 →`}`}</span>
                 </button>
                 );
               }) : (
                 <div style={{ textAlign: "center", padding: "12px 6px" }}>
                   <p style={{ margin: "0 0 8px" }}>
-                    {listState === "loading" ? "방을 찾는 중…" : "공개된 대기 방이 없습니다."}
+                    {listState === "loading" ? tr`방을 찾는 중…` : tr`공개된 대기 방이 없습니다.`}
                   </p>
                   {listState === "ready" && (
                     <button
@@ -258,18 +259,18 @@ export const MultiplayerMenu: React.FC<Props> = ({
                       className="register-minor"
                       style={{ width: "auto", marginInline: "auto" }}
                     >
-                      새 방 만들기
+                      {tr`새 방 만들기`}
                     </button>
                   )}
                 </div>
               )}
           </div>
           <form onSubmit={e => void handleJoinRoom(e)}>
-            <label htmlFor="register-code">{initialRoomCode ? "초대받은 방 코드" : "초대 코드로 입장"}</label>
+            <label htmlFor="register-code">{initialRoomCode ? tr`초대받은 방 코드` : tr`초대 코드로 입장`}</label>
 
-            <div><input id="register-code" value={joinCode} maxLength={8} autoComplete="off" placeholder="방 코드 6자리"
+            <div><input id="register-code" value={joinCode} maxLength={8} autoComplete="off" placeholder={tr`방 코드 6자리`}
               onChange={e => setJoinCode(e.target.value.toUpperCase())} />
-              <button disabled={busy || !joinCode.trim()}>입장</button></div>
+              <button disabled={busy || !joinCode.trim()}>{tr`입장`}</button></div>
           </form>
         </section>
       </div>

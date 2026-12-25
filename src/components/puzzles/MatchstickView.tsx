@@ -1,3 +1,4 @@
+import { tr } from "../../i18n";
 import { GameIcon } from "../GameIcon";
 import { PuzzleActions } from "../PuzzleActions";
 import React, { useEffect, useState } from "react";
@@ -127,7 +128,7 @@ export const MatchstickView: React.FC<Props> = ({
         key={bit}
         role={interactive ? "button" : undefined}
         tabIndex={interactive ? 0 : undefined}
-        aria-label={isPresent ? `성냥개비 선택 (슬롯 ${slotIdx + 1})` : `성냥개비 놓기 (슬롯 ${slotIdx + 1})`}
+        aria-label={isPresent ? tr`성냥개비 선택 (슬롯 ${slotIdx + 1})` : tr`성냥개비 놓기 (슬롯 ${slotIdx + 1})`}
         onClick={() => handleSegmentClick(slotIdx, bit)}
         onKeyDown={(e) => {
           if (interactive && (e.key === "Enter" || e.key === " ")) {
@@ -199,19 +200,19 @@ export const MatchstickView: React.FC<Props> = ({
 
   const badgeText =
     data.submode === "expr_target"
-      ? `목표 결과값: ${data.targetValue}`
+      ? tr`목표 결과값: ${data.targetValue}`
       : data.submode === "max_num"
-        ? "목표: 만들 수 있는 가장 큰 수!"
+        ? tr`목표: 만들 수 있는 가장 큰 수!`
         : data.submode === "min_num"
-          ? "목표: 만들 수 있는 가장 작은 3자리 수!"
-          : `목표: 올바른 등식 (${data.movesAllowed}개 이동)`;
+          ? tr`목표: 만들 수 있는 가장 작은 3자리 수!`
+          : tr`목표: 올바른 등식 (${data.movesAllowed}개 이동)`;
 
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16 }}>
       {isReveal ? (
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center", alignItems: "center" }}>
           <span className="studio-pill emerald" style={{ fontSize: 13.5 }}>
-            ✨ 정답 재현: 빨간 점선(제거) → 초록 성냥(이동)
+            {tr`정답 재현: 빨간 점선(제거) → 초록 성냥(이동)`}
           </span>
           <button
             type="button"
@@ -219,7 +220,7 @@ export const MatchstickView: React.FC<Props> = ({
             style={{ padding: "6px 12px", fontSize: 12.5 }}
             onClick={() => setShowOriginalInReveal((v) => !v)}
           >
-            <Eye size={14} /> {showOriginalInReveal ? "정답 모양 보기" : "원래 문제와 비교"}
+            <Eye size={14} /> {showOriginalInReveal ? tr`정답 모양 보기` : tr`원래 문제와 비교`}
           </button>
         </div>
       ) : (
@@ -236,8 +237,8 @@ export const MatchstickView: React.FC<Props> = ({
             }}
           >
             {picked
-              ? "✨ 옮길 빈 점선 위치를 클릭하세요!"
-              : "1) 옮길 성냥개비를 클릭하고 → 2) 놓을 빈 점선 자리를 클릭하세요"}
+              ? tr`옮길 빈 점선 위치를 클릭하세요!`
+              : tr`1) 옮길 성냥개비를 클릭하고 → 2) 놓을 빈 점선 자리를 클릭하세요`}
           </div>
         </>
       )}
@@ -308,7 +309,7 @@ export const MatchstickView: React.FC<Props> = ({
                         fontSize={10}
                         fontWeight={700}
                       >
-                        {slot.kind === "op" ? "기호" : "빈자리"}
+                        {slot.kind === "op" ? tr`기호` : tr`빈자리`}
                       </text>
                     )}
                   </g>
@@ -323,10 +324,10 @@ export const MatchstickView: React.FC<Props> = ({
         <PuzzleActions>
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", justifyContent: "center" }}>
             <span className={`studio-pill ${ready ? "emerald" : "amber"}`}>
-              이동한 성냥개비: {movedCount} / {data.movesAllowed}
+              {tr`이동한 성냥개비: ${movedCount} / ${data.movesAllowed}`}
             </span>
             <button type="button" className="btn btn-ghost" onClick={reset} disabled={disabled}>
-              <RotateCcw size={15} /> 초기화
+              <RotateCcw size={15} />{tr` 초기화`}
             </button>
             <button
               type="button"
@@ -334,7 +335,7 @@ export const MatchstickView: React.FC<Props> = ({
               disabled={disabled || !ready}
               onClick={() => onSubmit({ matchstickMasks: masks })}
             >
-              성냥개비 정답 제출
+              {tr`성냥개비 정답 제출`}
             </button>
           </div>
         </PuzzleActions>

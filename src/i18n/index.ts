@@ -1,7 +1,10 @@
 import { IS_PORTAL } from "../platform/env";
 import { useEffect, useState } from "react";
-import type { DuelGameType } from "../../shared/duel/types";
-import type { PuzzleCategory, PuzzleType } from "../../shared/puzzles/types";
+import { renderText, txt, type TextParam } from "../../shared/text";
+import { EN } from "./en";
+import { JA } from "./ja";
+import { DUEL_GAME_METAS, type DuelGameType } from "../../shared/duel/types";
+import { CATEGORY_LABELS, PUZZLE_METAS, type PuzzleCategory, type PuzzleType } from "../../shared/puzzles/types";
 
 export type Locale = "ko" | "en" | "ja";
 
@@ -43,6 +46,25 @@ export function setLocale(next: Locale): void {
   listeners.forEach((fn) => fn(next));
 }
 
+/** Languages without their own dictionary entry fall back to English, never to Korean */
+function lookup(pattern: string): string | undefined {
+  if (currentLocale === "ko") return undefined;
+  const key = pattern.trim();
+  const found = (currentLocale === "ja" ? JA[key] : undefined) ?? EN[key];
+  return found && pattern.replace(key, () => found); // keeps the spaces around a sentence fragment
+}
+
+/**
+ * Text in the player's language: tr`${n}초 남음` for interface text, tr(value) for text from the engine
+ * or the server (see shared/text.ts).
+ */
+export function tr(strings: TemplateStringsArray, ...params: TextParam[]): string;
+export function tr<T extends string | null | undefined>(text: T): T;
+export function tr(first: TemplateStringsArray | string | null | undefined, ...params: TextParam[]) {
+  if (first === null || first === undefined) return first;
+  return renderText(typeof first === "string" ? first : txt(first, ...params), lookup);
+}
+
 export function useI18n() {
   const [locale, setLocState] = useState<Locale>(currentLocale);
 
@@ -61,9 +83,9 @@ export function useI18n() {
     locale,
     setLocale,
     t: UI_STRINGS[locale],
-    categoryLabel: (cat: PuzzleCategory) => CATEGORY_I18N[locale][cat],
-    puzzleTitle: (type: PuzzleType) => PUZZLE_TITLE_I18N[locale][type],
-    duelTitle: (game: DuelGameType) => DUEL_TITLE_I18N[locale][game],
+    categoryLabel: (cat: PuzzleCategory) => tr(CATEGORY_LABELS[cat]),
+    puzzleTitle: (type: PuzzleType) => tr(PUZZLE_METAS[type].title),
+    duelTitle: (game: DuelGameType) => tr(DUEL_GAME_METAS[game].title),
   };
 }
 
@@ -73,6 +95,7 @@ interface UiDict {
   closeEsc: string;
   multiplayer: string;
   singleplayer: string;
+  nameLabel: string;
   nicknamePlaceholder: string;
   nicknameRequired: string;
   guideModalTitle: string;
@@ -95,6 +118,7 @@ const UI_STRINGS: Record<Locale, UiDict> = {
     closeEsc: "닫기 (Esc)",
     multiplayer: "멀티플레이",
     singleplayer: "싱글플레이",
+    nameLabel: "닉네임",
     nicknamePlaceholder: "닉네임 입력",
     nicknameRequired: "⚠️ 먼저 닉네임을 입력해 주세요!",
     guideModalTitle: "📖 규칙 도감 (18종 퍼즐 · 4종 1:1 데스매치)",
@@ -123,12 +147,13 @@ const UI_STRINGS: Record<Locale, UiDict> = {
     closeEsc: "Close (Esc)",
     multiplayer: "Multiplayer",
     singleplayer: "Singleplayer",
+    nameLabel: "Name",
     nicknamePlaceholder: "Enter Nickname",
     nicknameRequired: "⚠️ Please enter a nickname first!",
-    guideModalTitle: "📖 Rulebook (18 Puzzles · 4 1v1 Deathmatches)",
+    guideModalTitle: "📖 Rulebook (18 Puzzles · 4 Duels)",
     settingsModalTitle: "⚙️ Settings & Shortcuts",
-    duelSectionTitle: "⚔️ 4 1v1 Deathmatches",
-    puzzleSectionTitle: "🧩 18 Non-Verbal Brain Puzzles (7 Categories)",
+    duelSectionTitle: "⚔️ 1v1 Duels (4 games)",
+    puzzleSectionTitle: "🧩 Brain Puzzles (18 types in 7 categories)",
     languageLabel: "🌐 Display Language",
     audioVolume: "🎵 Audio Volume",
     bgm: "Background Music (BGM)",
@@ -136,13 +161,13 @@ const UI_STRINGS: Record<Locale, UiDict> = {
     shortcutsTitle: "⌨️ Keyboard Shortcuts",
     quitDesktop: "Quit Game",
     shortcuts: [
-      ["SPACE", "Buzz in during Buzzer mode"],
-      ["1 ~ 6", "Quick-pick multiple choice answers"],
-      ["W", "Toggle Glass Whiteboard overlay"],
-      ["H", "Open / toggle personal hint"],
-      ["Enter", "Advance to next round on Reveal screen"],
-      ["M / V", "Toggle mic mute (M) / Push-to-Talk (Hold V)"],
-      ["Esc", "Close modals & whiteboard / Quit match prompt"],
+      ["SPACE", "Buzz in (Buzzer mode)"],
+      ["1 ~ 6", "Choose an answer in multiple-choice puzzles"],
+      ["W", "Turn glass board notes on / off"],
+      ["H", "Show / hide your hint"],
+      ["Enter", "Go to the next round from the solution"],
+      ["M / V", "Mute / unmute mic (M) · push to talk (hold V)"],
+      ["Esc", "Close windows and notes / leave the match"],
     ],
   },
   ja: {
@@ -151,6 +176,7 @@ const UI_STRINGS: Record<Locale, UiDict> = {
     closeEsc: "閉じる (Esc)",
     multiplayer: "マルチプレイ",
     singleplayer: "シングルプレイ",
+    nameLabel: "名前",
     nicknamePlaceholder: "ニックネーム入力",
     nicknameRequired: "⚠️ 先にニックネームを入力してください！",
     guideModalTitle: "📖 ルール図鑑 (18種パズル・4種1対1デスマッチ)",
@@ -172,119 +198,5 @@ const UI_STRINGS: Record<Locale, UiDict> = {
       ["M / V", "マイクミュート切替 (M) / プッシュトゥトーク (V長押し)"],
       ["Esc", "ウィンドウ・メモを閉じる / 試合中断確認"],
     ],
-  },
-};
-
-const CATEGORY_I18N: Record<Locale, Record<PuzzleCategory, string>> = {
-  ko: {
-    matchstick: "성냥개비",
-    math: "수리·연산",
-    spatial: "도형·공간",
-    grid: "격자·논리",
-    survival: "서바이벌 보드",
-    physics: "물리·도구",
-    cipher: "비언어 암호",
-  },
-  en: {
-    matchstick: "Matchsticks",
-    math: "Arithmetic",
-    spatial: "Spatial & 3D",
-    grid: "Grid Logic",
-    survival: "Survival Board",
-    physics: "Scales & Balance",
-    cipher: "Non-Verbal Cipher",
-  },
-  ja: {
-    matchstick: "マッチ棒",
-    math: "数理・計算",
-    spatial: "図形・空間",
-    grid: "グリッド論理",
-    survival: "サバイバル盤",
-    physics: "天秤・物理",
-    cipher: "非言語暗号",
-  },
-};
-
-const PUZZLE_TITLE_I18N: Record<Locale, Record<PuzzleType, string>> = {
-  ko: {
-    matchstick_eq: "성냥개비 숫자·수식",
-    matchstick_shape: "성냥개비 정사각형",
-    make_target: "타겟 수식 만들기",
-    countdown_numbers: "카운트다운 넘버스",
-    blind_equation: "블라인드 수식",
-    equation_pyramid: "수식 피라미드",
-    mensa_matrix: "3×3 패턴 매트릭스",
-    dice_net: "3D 주사위 추리",
-    pixel_number: "픽셀 넘버 (XOR)",
-    lights_out: "라이츠 아웃",
-    logic_maze: "순환 컬러 미로",
-    memory_maze: "기억의 미로",
-    ten_made: "텐 메이드 (10 만들기)",
-    gyul_hap: "결! 합!",
-    hexagon_sum: "육각 수식 보드",
-    same_number_board: "수식 길찾기",
-    balance_scale: "양팔 저울 추론",
-    cipher: "비언어 암호 해독",
-  },
-  en: {
-    matchstick_eq: "Matchstick Equations",
-    matchstick_shape: "Matchstick Squares",
-    make_target: "Target Equation",
-    countdown_numbers: "Countdown Numbers",
-    blind_equation: "Blind Equation",
-    equation_pyramid: "Equation Pyramid",
-    mensa_matrix: "3×3 Pattern Matrix",
-    dice_net: "3D Cube Deduction",
-    pixel_number: "Pixel Number (XOR)",
-    lights_out: "Lights Out",
-    logic_maze: "Cyclic Color Maze",
-    memory_maze: "Memory Maze",
-    ten_made: "Ten Made (Rectangles)",
-    gyul_hap: "Set Trio (Gyul! Hap!)",
-    hexagon_sum: "Hexagon Equation",
-    same_number_board: "Equation Path",
-    balance_scale: "Balance Scale Logic",
-    cipher: "Non-Verbal Cipher",
-  },
-  ja: {
-    matchstick_eq: "マッチ棒数式",
-    matchstick_shape: "マッチ棒正方形",
-    make_target: "ターゲット数式",
-    countdown_numbers: "カウントダウン数字",
-    blind_equation: "ブラインド数式",
-    equation_pyramid: "数式ピラミッド",
-    mensa_matrix: "3×3 パターン行列",
-    dice_net: "3D サイコロ推理",
-    pixel_number: "ピクセル数字 (XOR)",
-    lights_out: "ライツアウト",
-    logic_maze: "循環カラー迷路",
-    memory_maze: "記憶の迷路",
-    ten_made: "テンメイド (合計10)",
-    gyul_hap: "ギョル！ハプ！",
-    hexagon_sum: "六角数式ボード",
-    same_number_board: "数式ルート探索",
-    balance_scale: "天秤推理",
-    cipher: "非言語暗号解読",
-  },
-};
-
-const DUEL_TITLE_I18N: Record<Locale, Record<DuelGameType, string>> = {
-  ko: {
-    black_white: "흑과 백",
-    wall_go: "벽바둑 (Wall Go)",
-    blind_omok: "블라인드 오목",
-    monorail: "모노레일",
-  },
-  en: {
-    black_white: "Black & White",
-    wall_go: "Wall Go",
-    blind_omok: "Blind Five-in-a-Row",
-    monorail: "Monorail Loop",
-  },
-  ja: {
-    black_white: "黒と白",
-    wall_go: "壁囲碁 (Wall Go)",
-    blind_omok: "ブラインド五目並べ",
-    monorail: "モノレール",
   },
 };

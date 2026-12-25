@@ -1,3 +1,4 @@
+import { txt } from "../text";
 import { SeededRNG } from "../prng";
 import type {
   Difficulty,
@@ -166,13 +167,13 @@ export function generateMakeTargetPuzzle(seed: number, difficulty: Difficulty): 
       type: "make_target",
       category: "math",
       difficulty,
-      title: `타겟 숫자 ${target} 만들기`,
-      instruction: `주어진 4개의 숫자를 모두 딱 1번씩 사용하고 사칙연산(+, -, ×, ÷)과 괄호로 ${target}을 만드세요.`,
-      hint: `곱셈이나 나눗셈을 먼저 활용해 ${target}의 약수(예: 24라면 3×8, 4×6, 2×12)를 만들어 보세요!`,
+      title: txt`타겟 숫자 ${target} 만들기`,
+      instruction: txt`주어진 4개의 숫자를 모두 딱 1번씩 사용하고 사칙연산(+, -, ×, ÷)과 괄호로 ${target}을 만드세요.`,
+      hint: txt`곱셈이나 나눗셈을 먼저 활용해 ${target}의 약수(예: 24라면 3×8, 4×6, 2×12)를 만들어 보세요!`,
       payload,
       secret: {
         sampleAnswer: solution,
-        solutionText: `예시 정답: ${solution} = ${target} (같은 숫자를 1번씩 쓴 모든 올바른 수식이 정답 인정됩니다)`,
+        solutionText: txt`예시 정답: ${solution} = ${target} (같은 숫자를 1번씩 쓴 모든 올바른 수식이 정답 인정됩니다)`,
       },
     };
   }
@@ -215,7 +216,7 @@ export function verifyMakeTargetPuzzle(
   ) {
     return {
       correct: false,
-      reason: `주어진 카드 [${puzzle.payload.numbers.join(", ")}]를 각각 정확히 1번씩만 사용해야 합니다.`,
+      reason: txt`주어진 카드 [${puzzle.payload.numbers.join(", ")}]를 각각 정확히 1번씩만 사용해야 합니다.`,
     };
   }
 
@@ -223,7 +224,7 @@ export function verifyMakeTargetPuzzle(
     const rounded = Math.round(parsed.value * 1000) / 1000;
     return {
       correct: false,
-      reason: `계산 결과가 ${rounded}입니다. 목표값은 ${puzzle.payload.target}입니다.`,
+      reason: txt`계산 결과가 ${rounded}입니다. 목표값은 ${puzzle.payload.target}입니다.`,
     };
   }
 

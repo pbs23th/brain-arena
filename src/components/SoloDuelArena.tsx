@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import { withIcons } from "./GameIcon";
 import { assetUrl } from "../platform/env";
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -41,7 +42,7 @@ function buildLocalDuel(
   humanFirst: boolean
 ): DuelServerState {
   const humanRef: DuelPlayerRef = { id: HUMAN_ID, name: playerName, color: "#e0a63c" };
-  const aiRef: DuelPlayerRef = { id: AI_ID, name: "전략가 AI", color: "#7fb3c8" };
+  const aiRef: DuelPlayerRef = { id: AI_ID, name: tr`전략가 AI`, color: "#7fb3c8" };
   const refs: [DuelPlayerRef, DuelPlayerRef] = humanFirst ? [humanRef, aiRef] : [aiRef, humanRef];
   return createDuel(gameType, refs, Date.now(), 0);
 }
@@ -61,7 +62,7 @@ export const SoloDuelArena: React.FC<Props> = ({
   const [notice, setNotice] = useState<string | null>(null);
   const [exitConfirmOpen, setExitConfirmOpen] = useState(false);
   const [logs, setLogs] = useState<string[]>(() => [
-    `⚔️ 1:1 AI 대결 [${DUEL_GAME_METAS[initialGameType].title}] 시작!`,
+    tr`⚔️ 1:1 AI 대결 [${DUEL_GAME_METAS[initialGameType].title}] 시작!`,
   ]);
   const recordedWinRef = useRef(false);
   const logEndRef = useRef<HTMLDivElement | null>(null);
@@ -85,12 +86,12 @@ export const SoloDuelArena: React.FC<Props> = ({
       recordedWinRef.current = true;
       if (serverState.winnerIndex === humanIndex) {
         recordSoloDuelOutcome(true);
-        setLogs((prev) => [...prev.slice(-24), `👑 ${playerName}님 승리!`]);
+        setLogs((prev) => [...prev.slice(-24), tr`👑 ${playerName}님 승리!`]);
       } else if (serverState.winnerIndex === aiIndex) {
         recordSoloDuelOutcome(false);
-        setLogs((prev) => [...prev.slice(-24), `🤖 전략가 AI 승리! (${serverState.winReason ?? ""})`]);
+        setLogs((prev) => [...prev.slice(-24), tr`🤖 전략가 AI 승리! (${serverState.winReason ?? ""})`]);
       } else {
-        setLogs((prev) => [...prev.slice(-24), `🤝 무승부! (${serverState.winReason ?? ""})`]);
+        setLogs((prev) => [...prev.slice(-24), tr`🤝 무승부! (${serverState.winReason ?? ""})`]);
       }
     }
   }, [isFinished, serverState.winnerIndex, serverState.winReason, humanIndex, aiIndex, playerName]);
@@ -137,11 +138,11 @@ export const SoloDuelArena: React.FC<Props> = ({
       const next = structuredClone(prev);
       const res = applyDuelAction(next, HUMAN_ID, action, Date.now());
       if (!res.ok) {
-        setNotice(res.error ?? "실행할 수 없는 행동입니다.");
+        setNotice(tr(res.error) ?? tr`실행할 수 없는 행동입니다.`);
         return prev;
       }
       if (res.foul) {
-        setNotice("중복 착수 파울! 숨겨진 돌이 공개되고 턴이 넘어갑니다.");
+        setNotice(tr`중복 착수 파울! 숨겨진 돌이 공개되고 턴이 넘어갑니다.`);
       }
       return next;
     });
@@ -156,7 +157,7 @@ export const SoloDuelArena: React.FC<Props> = ({
       setServerState(buildLocalDuel(nextType, playerName, nextHumanFirst));
       setLogs((prev) => [
         ...prev.slice(-18),
-        `⚔️ [${DUEL_GAME_METAS[nextType].title}] 새 대결 시작! (${nextHumanFirst ? `${playerName} 선공` : "전략가 AI 선공"})`,
+        tr`⚔️ [${DUEL_GAME_METAS[nextType].title}] 새 대결 시작! (${nextHumanFirst ? tr`${playerName} 선공` : tr`전략가 AI 선공`})`,
       ]);
       soundEngine.playSfx("paper");
     },
@@ -173,29 +174,29 @@ export const SoloDuelArena: React.FC<Props> = ({
         <header className="match-heading">
           <div className="match-brand">BRAIN ARENA</div>
           <div className="match-round">
-            1:1 AI 대결 · {DUEL_GAME_METAS[gameType].title}
+            {tr`1:1 AI 대결 · ${tr(DUEL_GAME_METAS[gameType].title)}`}
           </div>
           <button
             type="button"
             className="match-exit"
             onClick={() => (isFinished ? onExit() : setExitConfirmOpen(true))}
           >
-            <ArrowLeft size={14} /> {isFinished ? "메뉴로" : "경기 중단"}
+            <ArrowLeft size={14} /> {isFinished ? tr`메뉴로` : tr`경기 중단`}
           </button>
         </header>
 
-        <aside className="match-ledger" aria-label="1:1 대결 현황">
+        <aside className="match-ledger" aria-label={tr`1:1 대결 현황`}>
           <div className="match-ledger-head">
             <PocketWatchTimer
               remainingSec={remainingSec}
               totalSec={watchTotalSec}
               urgent={!isFinished && remainingSec <= 10}
-              label={isFinished ? "대결 종료" : serverState.turnIndex === humanIndex ? "내 차례!" : "AI 생각 중"}
+              label={isFinished ? tr`대결 종료` : serverState.turnIndex === humanIndex ? tr`내 차례!` : tr`AI 생각 중`}
               size={72}
             />
             <div>
-              <h2>1:1 AI 대결</h2>
-              <span>{serverState.turnIndex === humanIndex ? "내 차례" : withIcons("🤖 AI 차례")}</span>
+              <h2>{tr`1:1 AI 대결`}</h2>
+              <span>{serverState.turnIndex === humanIndex ? tr`내 차례` : withIcons(tr`🤖 AI 차례`)}</span>
             </div>
           </div>
 
@@ -239,20 +240,20 @@ export const SoloDuelArena: React.FC<Props> = ({
                   )}
                   <div style={{ minWidth: 0, flex: 1 }}>
                     <div style={{ fontWeight: 900, fontSize: 13.5, color: "#231812" }}>
-                      {p.name} {idx === 0 ? "(선공)" : "(후공)"}
+                      {p.name} {idx === 0 ? tr`(선공)` : tr`(후공)`}
                     </div>
                     <div style={{ fontSize: 11.5, color: activeTurn ? "#92400e" : "#6b543d", fontWeight: 700 }}>
                       {isFinished
                         ? serverState.winnerIndex === idx
-                          ? withIcons("👑 승리!")
+                          ? withIcons(tr`👑 승리!`)
                           : serverState.winnerIndex === "draw"
-                            ? "무승부"
-                            : "패배"
+                            ? tr`무승부`
+                            : tr`패배`
                         : activeTurn
                           ? p.id === AI_ID
-                            ? "생각 중..."
-                            : "착수 대기"
-                          : "대기 중"}
+                            ? tr`생각 중...`
+                            : tr`착수 대기`
+                          : tr`대기 중`}
                     </div>
                   </div>
                 </div>
@@ -261,18 +262,18 @@ export const SoloDuelArena: React.FC<Props> = ({
 
             <div style={{ marginTop: 6 }}>
               <label style={{ display: "block", fontSize: 12, fontWeight: 800, color: "#4a3728", marginBottom: 4 }}>
-                종목 바로 전환
+                {tr`종목 바로 전환`}
               </label>
               <select
                 className="studio-input"
-                aria-label="1:1 AI 대결 종목"
+                aria-label={tr`1:1 AI 대결 종목`}
                 value={gameType}
                 onChange={(e) => startMatch(e.target.value as DuelGameType, true)}
                 style={{ width: "100%", padding: "6px 8px", fontSize: 13 }}
               >
                 {ALL_DUEL_GAMES.map((g) => (
                   <option key={g} value={g}>
-                    {DUEL_GAME_METAS[g].title}
+                    {tr(DUEL_GAME_METAS[g].title)}
                   </option>
                 ))}
               </select>
@@ -298,7 +299,7 @@ export const SoloDuelArena: React.FC<Props> = ({
           <div className="clipboard-paper scroll-thin">
             <div className="match-round-sheet" style={{ flex: 1 }}>
               {notice && (
-                <BoardNote label="안내" onClose={() => setNotice(null)}>
+                <BoardNote label={tr`안내`} onClose={() => setNotice(null)}>
                   <span role="status">{notice}</span>
                 </BoardNote>
               )}
@@ -328,7 +329,7 @@ export const SoloDuelArena: React.FC<Props> = ({
             }}
           >
             <div className="serif-title" style={{ fontSize: 15, fontWeight: 900, letterSpacing: 1.8, color: "#2b1b11" }}>
-              데스매치 기록
+              {tr`데스매치 기록`}
             </div>
             <div style={{ marginTop: 4, height: 1, background: "rgba(181, 31, 36, 0.35)" }} />
           </div>
@@ -358,9 +359,9 @@ export const SoloDuelArena: React.FC<Props> = ({
 
       <ConfirmModal
         open={exitConfirmOpen}
-        title="1:1 AI 대결 중단"
-        message="진행 중인 1:1 데스매치를 중단하고 싱글플레이 메뉴로 돌아가시겠습니까?"
-        confirmLabel="경기 중단"
+        title={tr`1:1 AI 대결 중단`}
+        message={tr`진행 중인 1:1 데스매치를 중단하고 싱글플레이 메뉴로 돌아가시겠습니까?`}
+        confirmLabel={tr`경기 중단`}
         danger
         onCancel={() => setExitConfirmOpen(false)}
         onConfirm={() => {

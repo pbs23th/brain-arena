@@ -1,3 +1,4 @@
+import { tr } from "../../i18n";
 import { PuzzleActions } from "../PuzzleActions";
 import React, { useEffect, useState } from "react";
 import { Eye } from "lucide-react";
@@ -91,14 +92,14 @@ export const PixelNumberView: React.FC<Props> = ({
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16 }}>
       {isReveal ? (
         <span className="studio-pill emerald" style={{ fontSize: 14, padding: "7px 16px" }}>
-          ✨ A ⊕ B 실제 겹침 결과 재현 → 정답: {String(revealCanonical)}
+          {tr`A ⊕ B 실제 겹침 결과 재현 → 정답: ${String(revealCanonical)}`}
         </span>
       ) : (
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center" }}>
-          <span className="studio-pill cyan">규칙: A ⊕ B (한쪽만 켜진 칸 = ON · 둘 다 켜지면 OFF)</span>
+          <span className="studio-pill cyan">{tr`규칙: A ⊕ B (한쪽만 켜진 칸 = ON · 둘 다 켜지면 OFF)`}</span>
           {data.memorizeSec > 0 && (
             <span className={`studio-pill ${hidden ? "rose" : "amber"}`}>
-              <Eye size={14} /> {hidden ? "패턴 숨김 완료!" : `${memLeft.toFixed(1)}초 후 패턴 숨김`}
+              <Eye size={14} /> {hidden ? tr`패턴 숨김 완료!` : tr`${memLeft.toFixed(1)}초 후 패턴 숨김`}
             </span>
           )}
         </div>
@@ -118,7 +119,7 @@ export const PixelNumberView: React.FC<Props> = ({
             gap: 8,
           }}
         >
-          <div style={{ fontSize: 12.5, fontWeight: 800, color: "#a9cfdd" }}>십의 자리 (A ⊕ B)</div>
+          <div style={{ fontSize: 12.5, fontWeight: 800, color: "#a9cfdd" }}>{tr`십의 자리 (A ⊕ B)`}</div>
           <Pixel5x5Svg mask={data.leftA} color="#7fb3c8" hidden={hidden} />
           <div style={{ fontSize: 14, fontWeight: 900, color: "#f2d184" }}>⊕</div>
           <Pixel5x5Svg mask={data.leftB} color="#7fb3c8" hidden={hidden} />
@@ -143,7 +144,7 @@ export const PixelNumberView: React.FC<Props> = ({
             gap: 8,
           }}
         >
-          <div style={{ fontSize: 12.5, fontWeight: 800, color: "#f2d184" }}>일의 자리 (A ⊕ B)</div>
+          <div style={{ fontSize: 12.5, fontWeight: 800, color: "#f2d184" }}>{tr`일의 자리 (A ⊕ B)`}</div>
           <Pixel5x5Svg mask={data.rightA} color="#e0a63c" hidden={hidden} />
           <div style={{ fontSize: 14, fontWeight: 900, color: "#f2d184" }}>⊕</div>
           <Pixel5x5Svg mask={data.rightB} color="#e0a63c" hidden={hidden} />
@@ -165,12 +166,12 @@ export const PixelNumberView: React.FC<Props> = ({
               className="studio-input mono"
               value={val}
               onChange={(e) => setVal(e.target.value)}
-              placeholder="두 자리 숫자 (예: 47)"
+              placeholder={tr`두 자리 숫자 (예: 47)`}
               disabled={disabled}
               style={{ fontSize: 18, textAlign: "center", fontWeight: 700 }}
             />
             <button type="submit" className="btn btn-primary" disabled={disabled || !val.trim()}>
-              제출
+              {tr`제출`}
             </button>
           </form>
         </PuzzleActions>

@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import React from "react";
 import { AudioLines, Mic, MicOff } from "lucide-react";
 import "./PortraitMic.css";
@@ -21,7 +22,7 @@ export function PortraitMic({ local, speaking }: { local?: LocalMic; speaking: b
     );
   }
   return speaking ? (
-    <span className="portrait-mic" data-speaking="true" role="img" aria-label="말하는 중" title="말하는 중">
+    <span className="portrait-mic" data-speaking="true" role="img" aria-label={tr`말하는 중`} title={tr`말하는 중`}>
       <AudioLines size={17} aria-hidden="true" />
     </span>
   ) : null;

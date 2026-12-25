@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { renderText } from "../../text";
 import { getRoundArcSpec } from "../../roundArc";
 import {
   ALL_CATEGORIES,
@@ -121,7 +122,7 @@ describe("All 18 Global High-Combination Puzzle Engines", () => {
         const cipherPayload = p.payload;
         expect(["baseball", "symbol_code", "binary_dots"]).toContain(cipherPayload.subkind);
         if (cipherPayload.subkind === "binary_dots") {
-          seenWeightStrings.add(p.secret.solutionText.split("에서")[0]);
+          seenWeightStrings.add(renderText(p.secret.solutionText).split("에서")[0]);
           expect(cipherPayload.clues.some((c) => c.raw === cipherPayload.targetRaw)).toBe(false);
         }
       }

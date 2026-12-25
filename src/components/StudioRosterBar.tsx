@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import { PortraitMic, type LocalMic } from "./PortraitMic";
 import React from "react";
 import { Crown, Mic, MicOff } from "lucide-react";
@@ -159,7 +160,7 @@ export const StudioRosterBar: React.FC<Props> = ({ contestants, localMic }) => {
                   <span style={{ width: 7, height: 7, borderRadius: "50%", border: "2px solid #e8bf66", background: "#23160e" }} />
                   <span style={{ width: 7, height: 7, borderRadius: "50%", border: "2px solid #e8bf66", background: "#23160e" }} />
                 </div>
-                <div className="flip-counter" aria-label={`${p.score}점`}>
+                <div className="flip-counter" aria-label={tr`${p.score}점`}>
                   {digits.map((d, idx) => (
                     <span key={idx} className="flip-digit">
                       {d}
@@ -224,7 +225,7 @@ export const StudioRosterBar: React.FC<Props> = ({ contestants, localMic }) => {
                   {p.name}
                 </span>
                 {p.isMe && (
-                  <span style={{ fontSize: 10, color: "#92400e", flexShrink: 0 }}>(나)</span>
+                  <span style={{ fontSize: 10, color: "#92400e", flexShrink: 0 }}>{tr`(나)`}</span>
                 )}
                 {p.voiceJoined &&
                   (p.voiceMuted ? (

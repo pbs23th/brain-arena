@@ -1,3 +1,4 @@
+import { tr } from "../../i18n";
 import { withIcons } from "../GameIcon";
 import React, { useEffect, useMemo, useState } from "react";
 import {
@@ -84,8 +85,8 @@ export const WallGoView: React.FC<Props> = ({ duel, playerId, onAction }) => {
             <span style={{ width: 12, height: 12, borderRadius: "50%", background: pColors[idx], border: "1.5px solid #fff" }} />
             <span>{duel.players[idx].name}</span>
             {duel.scores[idx] > 0 && (
-              <span className="mono" style={{ color: "#f5dda0" }}>
-                {duel.scores[idx]}칸
+              <span style={{ color: "#f5dda0" }}>
+                {tr`${duel.scores[idx]}칸`}
               </span>
             )}
           </div>
@@ -94,7 +95,7 @@ export const WallGoView: React.FC<Props> = ({ duel, playerId, onAction }) => {
 
       <div style={{ fontSize: 13, fontWeight: 700, color: "#fef3c7", textAlign: "center" }}>
         {withIcons(duel.lastMessage)}
-        {isMyTurn && duel.subPhase === "move" && !selectedPieceId && " (먼저 내 말을 클릭하세요)"}
+        {isMyTurn && duel.subPhase === "move" && !selectedPieceId && tr` (먼저 내 말을 클릭하세요)`}
       </div>
 
       {/* 7x7 Wall Go SVG Board */}
@@ -140,7 +141,7 @@ export const WallGoView: React.FC<Props> = ({ duel, playerId, onAction }) => {
                 key={`${r}-${c}`}
                 role={cellClickable ? "button" : undefined}
                 tabIndex={cellClickable ? 0 : undefined}
-                aria-label={`${r + 1}행 ${c + 1}열`}
+                aria-label={tr`${r + 1}행 ${c + 1}열`}
                 onClick={() => handleCellClick(r, c)}
                 onKeyDown={(e) => {
                   if (cellClickable && (e.key === "Enter" || e.key === " ")) {

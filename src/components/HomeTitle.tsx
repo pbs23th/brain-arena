@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import { withIcons } from "./GameIcon";
 import React, { useEffect, useState } from "react";
 import { BookOpen, Power, Settings, X } from "lucide-react";
@@ -129,9 +130,10 @@ export const HomeTitle: React.FC<Props> = ({
           )}
         </div>
 
-        <button className="title-key title-key-multi" type="button" onClick={() => guardAndRun(onSelectMulti)} aria-label={t.multiplayer} />
-        <button className="title-key title-key-solo" type="button" onClick={() => guardAndRun(onSelectSolo)} aria-label={t.singleplayer} />
+        <button className="title-key title-key-multi" type="button" onClick={() => guardAndRun(onSelectMulti)} >{t.multiplayer}</button>
+        <button className="title-key title-key-solo" type="button" onClick={() => guardAndRun(onSelectSolo)} >{t.singleplayer}</button>
         <label className="title-signature">
+          <span>{t.nameLabel}</span>
           <input
             aria-label={t.nicknamePlaceholder}
             value={playerName}
@@ -175,7 +177,7 @@ export const HomeTitle: React.FC<Props> = ({
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={modal === "guide" ? "뇌섹 아레나 규칙 도감" : "설정 및 단축키"}
+          aria-label={modal === "guide" ? tr`뇌섹 아레나 규칙 도감` : tr`설정 및 단축키`}
           onClick={() => setModal(null)}
           style={{
             position: "fixed",
@@ -226,8 +228,8 @@ export const HomeTitle: React.FC<Props> = ({
                       const m = DUEL_GAME_METAS[g];
                       return (
                         <div key={g} style={{ padding: "9px 11px", borderRadius: 7, background: "#f5e8cc", border: "1px solid #bfa680" }}>
-                          <div style={{ fontWeight: 900, fontSize: 14 }}>{duelTitle(g)} <span style={{ fontSize: 11.5, color: "#785535" }}>({m.source})</span></div>
-                          <div style={{ fontSize: 12.5, color: "#4a3728", marginTop: 3, lineHeight: 1.45 }}>{m.shortRule}</div>
+                          <div style={{ fontWeight: 900, fontSize: 14 }}>{duelTitle(g)} <span style={{ fontSize: 11.5, color: "#785535" }}>({tr(m.source)})</span></div>
+                          <div style={{ fontSize: 12.5, color: "#4a3728", marginTop: 3, lineHeight: 1.45 }}>{tr(m.shortRule)}</div>
                         </div>
                       );
                     })}
@@ -247,7 +249,7 @@ export const HomeTitle: React.FC<Props> = ({
                           {ALL_PUZZLE_TYPES.filter((tItem) => PUZZLE_METAS[tItem].category === cat).map((tItem) => (
                             <div key={tItem} style={{ padding: "7px 9px", borderRadius: 6, background: "#fff9ec", border: "1px solid #d4bf98" }}>
                               <div style={{ fontWeight: 800, fontSize: 13 }}>{puzzleTitle(tItem)}</div>
-                              <div style={{ fontSize: 12, color: "#5c4632", marginTop: 2 }}>{PUZZLE_METAS[tItem].shortDesc}</div>
+                              <div style={{ fontSize: 12, color: "#5c4632", marginTop: 2 }}>{tr(PUZZLE_METAS[tItem].shortDesc)}</div>
                             </div>
                           ))}
                         </div>

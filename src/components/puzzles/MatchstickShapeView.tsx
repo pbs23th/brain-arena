@@ -1,3 +1,4 @@
+import { tr } from "../../i18n";
 import { GameIcon } from "../GameIcon";
 import { PuzzleActions } from "../PuzzleActions";
 import React, { useEffect, useMemo, useState } from "react";
@@ -158,7 +159,7 @@ export const MatchstickShapeView: React.FC<Props> = ({
       {isReveal ? (
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center", alignItems: "center" }}>
           <span className="studio-pill emerald" style={{ fontSize: 13.5 }}>
-            ✨ 정답 재현: 정사각형 {liveInfo.squareCount}개 (빨간 점선 → 초록 이동)
+            {tr`정답 재현: 정사각형 ${liveInfo.squareCount}개 (빨간 점선 → 초록 이동)`}
           </span>
           <button
             type="button"
@@ -166,27 +167,25 @@ export const MatchstickShapeView: React.FC<Props> = ({
             style={{ padding: "6px 12px", fontSize: 12.5 }}
             onClick={() => setShowOriginalInReveal((v) => !v)}
           >
-            <Eye size={14} /> {showOriginalInReveal ? "정답 모양 보기" : "원래 문제와 비교"}
+            <Eye size={14} /> {showOriginalInReveal ? tr`정답 모양 보기` : tr`원래 문제와 비교`}
           </button>
         </div>
       ) : (
         <>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center" }}>
             <span className="studio-pill amber" style={{ fontSize: 13.5 }}>
-              <GameIcon e="🎯" />목표 정사각형: {data.targetSquares}개 (남는 막대 0개)
+              <GameIcon e="🎯" />{tr`목표 정사각형: ${data.targetSquares}개 (남는 막대 0개)`}
             </span>
             <span
-              className={`studio-pill ${
-                !liveInfo.hasLooseStick && liveInfo.squareCount === data.targetSquares ? "emerald" : "cyan"
-              }`}
+              className={`studio-pill ${!liveInfo.hasLooseStick && liveInfo.squareCount === data.targetSquares ? "emerald" : "cyan"}`}
             >
-              현재: {liveInfo.squareCount}개{liveInfo.hasLooseStick ? " · 삐져나온 막대 있음" : ""}
+              {tr`현재: ${liveInfo.squareCount}개${liveInfo.hasLooseStick ? tr` · 삐져나온 막대 있음` : ""}`}
             </span>
           </div>
           <div style={{ fontSize: 13, color: pickedEdge !== null ? "#a9cfdd" : "var(--muted)", fontWeight: 600 }}>
             {pickedEdge !== null
-              ? "✨ 옮길 빈 점선 변을 클릭하세요!"
-              : "1) 옮길 성냥개비를 클릭하고 → 2) 놓을 빈 점선 자리를 클릭하세요"}
+              ? tr`옮길 빈 점선 변을 클릭하세요!`
+              : tr`1) 옮길 성냥개비를 클릭하고 → 2) 놓을 빈 점선 자리를 클릭하세요`}
           </div>
         </>
       )}
@@ -239,10 +238,10 @@ export const MatchstickShapeView: React.FC<Props> = ({
         <PuzzleActions>
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", justifyContent: "center" }}>
             <span className={`studio-pill ${ready ? "emerald" : "amber"}`}>
-              이동한 성냥개비: {Math.max(removed, added)} / {data.movesAllowed}
+              {tr`이동한 성냥개비: ${Math.max(removed, added)} / ${data.movesAllowed}`}
             </span>
             <button type="button" className="btn btn-ghost" onClick={reset} disabled={disabled}>
-              <RotateCcw size={15} /> 초기화
+              <RotateCcw size={15} />{tr` 초기화`}
             </button>
             <button
               type="button"
@@ -250,7 +249,7 @@ export const MatchstickShapeView: React.FC<Props> = ({
               disabled={disabled || !ready}
               onClick={() => onSubmit({ matchstickEdges: edges })}
             >
-              도형 정답 제출
+              {tr`도형 정답 제출`}
             </button>
           </div>
         </PuzzleActions>

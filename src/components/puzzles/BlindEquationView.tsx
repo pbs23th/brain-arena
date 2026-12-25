@@ -1,3 +1,4 @@
+import { tr } from "../../i18n";
 import { PuzzleActions } from "../PuzzleActions";
 import React, { useEffect, useState } from "react";
 import type { BlindEquationData, PuzzleSubmission } from "../../../shared/puzzles/types";
@@ -32,7 +33,7 @@ export const BlindEquationView: React.FC<Props> = ({ data, puzzleId, disabled, o
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16 }}>
       <div className="studio-pill cyan" style={{ fontSize: 13 }}>
-        {data.legendNote}
+        {tr(data.legendNote)}
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 10, width: "100%", maxWidth: "var(--equation-row-width, 420px)" }}>
@@ -102,12 +103,12 @@ export const BlindEquationView: React.FC<Props> = ({ data, puzzleId, disabled, o
             className="studio-input mono"
             value={val}
             onChange={(e) => setVal(e.target.value)}
-            placeholder="★ 숫자 입력"
+            placeholder={tr`★ 숫자 입력`}
             disabled={disabled}
             style={{ fontSize: 18, textAlign: "center", fontWeight: 700 }}
           />
           <button type="submit" className="btn btn-primary" disabled={disabled || !val.trim()}>
-            제출
+            {tr`제출`}
           </button>
         </form>
       </PuzzleActions>

@@ -1,3 +1,4 @@
+import { tr } from "../../i18n";
 import { PuzzleActions } from "../PuzzleActions";
 import React, { useEffect, useState } from "react";
 import { ArrowRight, KeyRound } from "lucide-react";
@@ -26,7 +27,7 @@ export const CipherView: React.FC<Props> = ({ data, puzzleId, disabled, onSubmit
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16 }}>
       <div className="studio-pill cyan">
-        <KeyRound size={14} /> {data.prompt}
+        <KeyRound size={14} /> {tr(data.prompt)}
       </div>
 
       <div
@@ -91,12 +92,12 @@ export const CipherView: React.FC<Props> = ({ data, puzzleId, disabled, onSubmit
             className="studio-input mono"
             value={val}
             onChange={(e) => setVal(e.target.value)}
-            placeholder={`해독 정답 (${data.answerHint})`}
+            placeholder={tr`해독 정답 (${data.answerHint})`}
             disabled={disabled}
             style={{ fontSize: 18, textAlign: "center", fontWeight: 700 }}
           />
           <button type="submit" className="btn btn-primary" disabled={disabled || !val.trim()}>
-            해독 제출
+            {tr`해독 제출`}
           </button>
         </form>
       </PuzzleActions>

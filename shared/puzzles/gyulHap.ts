@@ -1,3 +1,4 @@
+import { txt } from "../text";
 import { SeededRNG } from "../prng";
 import type {
   Difficulty,
@@ -89,7 +90,7 @@ export function generateGyulHapPuzzle(seed: number, difficulty: Difficulty): Puz
   const sampleHap = haps[0];
   const sampleText = isGyul
     ? "결! (유효한 합 없음)"
-    : `합! [${sampleHap[0] + 1}, ${sampleHap[1] + 1}, ${sampleHap[2] + 1}]`;
+    : txt`합! [${sampleHap[0] + 1}, ${sampleHap[1] + 1}, ${sampleHap[2] + 1}]`;
 
   const allHapsDisplay = haps.map(([a, b, c]) => `(${a + 1}-${b + 1}-${c + 1})`).join(", ");
 
@@ -108,13 +109,13 @@ export function generateGyulHapPuzzle(seed: number, difficulty: Difficulty): Puz
     title: "결! 합! (Gyul! Hap!)",
     instruction:
       "모양·도형색·배경색 3가지 속성이 각각 '모두 같거나 모두 다른' 3장(합!)을 골라 제출하세요! 유효한 합이 하나도 없다면 [결!]을 외치세요.",
-    hint: `${pivotCard + 1}번 카드를 기준 삼아 모양·도형색·배경색이 모두 같거나 모두 다른 짝 2장을 먼저 찾아보세요. 가능한 조합이 단 하나도 없다면 [결!]입니다.`,
+    hint: txt`${pivotCard + 1}번 카드를 기준 삼아 모양·도형색·배경색이 모두 같거나 모두 다른 짝 2장을 먼저 찾아보세요. 가능한 조합이 단 하나도 없다면 [결!]입니다.`,
     payload,
     secret: {
       sampleAnswer: sampleText,
       solutionText: isGyul
         ? "이 9장에는 유효한 '합'이 단 하나도 없어 [결!]이 정답입니다!"
-        : `이 판의 유효한 합(총 ${haps.length}개): ${allHapsDisplay} (어느 1개를 찾아도 정답 인정!)`,
+        : txt`이 판의 유효한 합(총 ${haps.length}개): ${allHapsDisplay} (어느 1개를 찾아도 정답 인정!)`,
       canonical: isGyul ? { gyul: true } : { indices: sampleHap },
     },
   };
@@ -152,7 +153,7 @@ export function verifyGyulHapPuzzle(
   const [a, b, c] = sel;
   if (isValidHap(cards[a], cards[b], cards[c])) {
     const sorted = [a + 1, b + 1, c + 1].sort((x, y) => x - y);
-    return { correct: true, normalizedDisplay: `합! [${sorted.join(", ")}]` };
+    return { correct: true, normalizedDisplay: txt`합! [${sorted.join(", ")}]` };
   }
 
   return {

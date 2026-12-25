@@ -1,3 +1,4 @@
+import { renderText, stripTextMarks, txt } from "../shared/text";
 import { DurableObject } from "cloudflare:workers";
 import {
   ALL_DUEL_GAMES,
@@ -272,7 +273,7 @@ export class BrainRoom extends DurableObject<Env> {
         matchFormat === "team" ? "팀전 (최대 4:4)" : matchFormat === "duel" ? "1:1 대결" : "개인전";
       const visLabel = visibility === "public" ? "공개 방" : "비공개(초대 코드 전용)";
       this.addSystemChat(
-        `방 [${roomCode}] (${formatLabel} · ${visLabel})이 생성되었습니다! 초대 코드를 공유해 친구를 불러보세요.`
+        txt`방 [${roomCode}] (${formatLabel} · ${visLabel})이 생성되었습니다! 초대 코드를 공유해 친구를 불러보세요.`
       );
       this.ctx.waitUntil(
         this.env.DIRECTORY.getByName("lobbies")
@@ -450,7 +451,7 @@ export class BrainRoom extends DurableObject<Env> {
           }
         }
 
-        this.addSystemChat(`${player.name}님의 연결이 끊어졌습니다.`);
+        this.addSystemChat(txt`${player.name}님의 연결이 끊어졌습니다.`);
 
         // 1v1 Deathmatch unintentional disconnect: start 30s reconnect countdown before auto-forfeit
         if (
@@ -463,7 +464,7 @@ export class BrainRoom extends DurableObject<Env> {
           this.room.duel.disconnectedPlayerId = playerId;
           this.room.duel.disconnectForfeitAt = Date.now() + DUEL_DISCONNECT_FORFEIT_MS;
           this.addSystemChat(
-            `⚠️ ${player.name}님 연결 끊김 — 30초 내 미복귀 시 자동 기권 처리됩니다.`
+            txt`⚠️ ${player.name}님 연결 끊김 — 30초 내 미복귀 시 자동 기권 처리됩니다.`
           );
         }
 
@@ -515,7 +516,7 @@ export class BrainRoom extends DurableObject<Env> {
           this.room.duel.disconnectedPlayerId = null;
           this.room.duel.disconnectForfeitAt = null;
           applyDuelAction(this.room.duel, dcId, { kind: "resign" }, now);
-          this.room.duel.winReason = `${dcName}님 연결 끊김 30초 초과 자동 기권`;
+          this.room.duel.winReason = txt`${dcName}님 연결 끊김 30초 초과 자동 기권`;
           await this.checkDuelCompletion();
           this.persist();
           this.broadcastState();
@@ -540,7 +541,7 @@ export class BrainRoom extends DurableObject<Env> {
             buzzer.lockedOut = true;
             buzzer.score = Math.max(0, buzzer.score - BUZZ_FAIL_PENALTY);
             this.addSystemChat(
-              `⏰ ${buzzer.name}님의 부저 시간이 초과되었습니다! (-${BUZZ_FAIL_PENALTY}점 · 이번 라운드 기회 종료)`
+              txt`⏰ ${buzzer.name}님의 부저 시간이 초과되었습니다! (-${BUZZ_FAIL_PENALTY}점 · 이번 라운드 기회 종료)`
             );
           }
           this.resumeRoundClockAfterBuzz(now);
@@ -619,7 +620,7 @@ export class BrainRoom extends DurableObject<Env> {
   private async handleJoin(ws: WebSocket, rawId: string, rawName: string, portrait?: number): Promise<void> {
     const choice = typeof portrait === "number" && Number.isInteger(portrait) && portrait >= 0 && portrait < 4 ? portrait : undefined;
     const playerId = rawId.trim().slice(0, 40) || crypto.randomUUID();
-    const cleanName = rawName.trim().slice(0, 16) || "뇌섹플레이어";
+    const cleanName = stripTextMarks(rawName).trim().slice(0, 16) || "Player";
 
     // Block kicked players from rejoining this room session
     if (this.room.kickedIds?.includes(playerId)) {
@@ -669,7 +670,7 @@ export class BrainRoom extends DurableObject<Env> {
       ) {
         this.room.duel.disconnectedPlayerId = null;
         this.room.duel.disconnectForfeitAt = null;
-        this.addSystemChat(`✅ ${player.name}님이 1:1 대결에 복귀했습니다!`);
+        this.addSystemChat(txt`✅ ${player.name}님이 1:1 대결에 복귀했습니다!`);
       }
     } else {
       const currentConnected = this.room.players.filter((p) => p.connected).length;
@@ -677,7 +678,7 @@ export class BrainRoom extends DurableObject<Env> {
         ws.serializeAttachment({ playerId: "" });
         this.sendTo(ws, {
           type: "error",
-          message: `방 정원(최대 ${MAX_ROOM_PLAYERS}명)이 가득 찼습니다.`,
+          message: txt`방 정원(최대 ${MAX_ROOM_PLAYERS}명)이 가득 찼습니다.`,
         });
         try {
           ws.close(4008, "Room full");
@@ -728,8 +729,8 @@ export class BrainRoom extends DurableObject<Env> {
       this.room.players.push(player);
       this.addSystemChat(
         joinAsSpectator
-          ? `${player.name}님이 관전자로 입장했습니다.`
-          : `${player.name}님이 입장했습니다.`
+          ? txt`${player.name}님이 관전자로 입장했습니다.`
+          : txt`${player.name}님이 입장했습니다.`
       );
     }
 
@@ -793,7 +794,7 @@ export class BrainRoom extends DurableObject<Env> {
       target.lockedOut = true;
     }
 
-    this.addSystemChat(`🚫 ${target.name}님이 방장에 의해 퇴장되었습니다.`);
+    this.addSystemChat(txt`🚫 ${target.name}님이 방장에 의해 퇴장되었습니다.`);
     this.persist();
     this.broadcastState();
     await this.scheduleNextAlarm();
@@ -807,7 +808,7 @@ export class BrainRoom extends DurableObject<Env> {
   ): void {
     const player = this.room.players.find((p) => p.id === playerId);
     if (!player) return;
-    const text = rawText.trim().slice(0, 200);
+    const text = stripTextMarks(rawText).trim().slice(0, 200);
     if (!text) return;
 
     const now = Date.now();
@@ -952,7 +953,7 @@ export class BrainRoom extends DurableObject<Env> {
     if (!p1 || !p2) return;
 
     this.room.duelPairIds = [p1.id, p2.id];
-    this.addSystemChat(`⚔️ 1:1 출전자 지정: ${p1.name} vs ${p2.name}`);
+    this.addSystemChat(txt`⚔️ 1:1 출전자 지정: ${p1.name} vs ${p2.name}`);
     this.persist();
     this.broadcastState();
   }
@@ -979,7 +980,7 @@ export class BrainRoom extends DurableObject<Env> {
     if (!nextOpponent) return;
 
     this.room.duelPairIds = [stayPlayer.id, nextOpponent.id];
-    this.addHighlightChat(`🏆 승자 유지 로테이션: ${stayPlayer.name} vs 새 도전자 ${nextOpponent.name}!`);
+    this.addHighlightChat(txt`🏆 승자 유지 로테이션: ${stayPlayer.name} vs 새 도전자 ${nextOpponent.name}!`);
     await this.handleStartGame(ws, actorId);
   }
 
@@ -1043,7 +1044,7 @@ export class BrainRoom extends DurableObject<Env> {
 
     const meta = DUEL_GAME_METAS[chosen];
     this.addHighlightChat(
-      `🔥 상위 2인 결승 1:1 데스매치 [${meta.title}] 돌입! 1위 ${top1.name}(${top1.score}점) vs 2위 ${top2.name}(${top2.score}점)!`
+      txt`🔥 상위 2인 결승 1:1 데스매치 [${meta.title}] 돌입! 1위 ${top1.name}(${top1.score}점) vs 2위 ${top2.name}(${top2.score}점)!`
     );
     this.persist();
     this.broadcastState();
@@ -1210,7 +1211,7 @@ export class BrainRoom extends DurableObject<Env> {
 
         const meta = DUEL_GAME_METAS[chosen];
         this.addHighlightChat(
-          `⚔️ 1:1 데스매치 [${meta.title}] 시작! (${refs[0].name} vs ${refs[1].name})`
+          txt`⚔️ 1:1 데스매치 [${meta.title}] 시작! (${refs[0].name} vs ${refs[1].name})`
         );
         this.ctx.waitUntil(
           this.env.DIRECTORY.getByName("lobbies")
@@ -1235,7 +1236,7 @@ export class BrainRoom extends DurableObject<Env> {
     this.room.roundNumber = 0;
     const formatLabel = format === "team" ? "팀전" : format === "duel" ? "1:1 스피드전" : "개인전";
     this.addHighlightChat(
-      `🎬 ${formatLabel} 시작! (${this.room.settings.scoringMode === "race" ? "선착순 레이스" : "예능식 부저 독점"} · 총 ${this.room.settings.totalRounds}라운드)`
+      txt`🎬 ${formatLabel} 시작! (${this.room.settings.scoringMode === "race" ? "선착순 레이스" : "예능식 부저 독점"} · 총 ${this.room.settings.totalRounds}라운드)`
     );
     const connectedCount = connectedPlayers.length;
     this.ctx.waitUntil(
@@ -1292,19 +1293,19 @@ export class BrainRoom extends DurableObject<Env> {
         const p = this.room.players.find((pl) => pl.id === ref.id);
         if (p) p.score += 50;
       }
-      this.addHighlightChat(`🤝 1:1 데스매치 무승부! (${duel.winReason ?? ""})`);
+      this.addHighlightChat(txt`🤝 1:1 데스매치 무승부! (${duel.winReason ?? ""})`);
     } else {
       const winnerRef = duel.players[duel.winnerIndex];
       const winnerPlayer = this.room.players.find((pl) => pl.id === winnerRef.id);
       if (winnerPlayer) winnerPlayer.score += 100;
-      this.addHighlightChat(`👑 1:1 데스매치 우승: ${winnerRef.name}님! (${duel.winReason ?? ""})`);
+      this.addHighlightChat(txt`👑 1:1 데스매치 우승: ${winnerRef.name}님! (${duel.winReason ?? ""})`);
     }
 
     this.ctx.waitUntil(
       this.env.DIRECTORY.getByName("lobbies")
         .recordEvent(
           "game_finished",
-          `방 [${this.room.roomCode}] 1:1 [${DUEL_GAME_METAS[duel.gameType].title}] 종료 · ${duel.winReason ?? ""}`
+          `방 [${this.room.roomCode}] 1:1 [${DUEL_GAME_METAS[duel.gameType].title}] 종료 · ${renderText(duel.winReason ?? "")}`
         )
         .catch(() => {})
     );
@@ -1350,7 +1351,7 @@ export class BrainRoom extends DurableObject<Env> {
 
     if (arc.stageLabel) {
       this.addHighlightChat(
-        `🎬 ROUND ${this.room.roundNumber}/${this.room.settings.totalRounds} · ${arc.stageLabel}!`
+        txt`🎬 ROUND ${this.room.roundNumber}/${this.room.settings.totalRounds} · ${arc.stageLabel}!`
       );
     }
 
@@ -1393,7 +1394,7 @@ export class BrainRoom extends DurableObject<Env> {
       playerName: player.name,
       expiresAt: now + buzzMs,
     };
-    this.addHighlightChat(`🔔 ${player.name}님이 정답 부저를 눌렀습니다! (${buzzSec}초 안에 제출 · 전체 시계 일시정지)`);
+    this.addHighlightChat(txt`🔔 ${player.name}님이 정답 부저를 눌렀습니다! (${buzzSec}초 안에 제출 · 전체 시계 일시정지)`);
     this.persist();
     this.broadcastState();
     await this.scheduleNextAlarm();
@@ -1456,12 +1457,12 @@ export class BrainRoom extends DurableObject<Env> {
         this.resumeRoundClockAfterBuzz(now);
         this.room.activeBuzz = null;
         this.addSystemChat(
-          `❌ ${player.name}님 오답! (-${BUZZ_FAIL_PENALTY}점 · ${result.reason ?? "틀렸습니다"}) 다른 도전자에게 기회가 넘어갑니다!`
+          txt`❌ ${player.name}님 오답! (-${BUZZ_FAIL_PENALTY}점 · ${result.reason ?? "틀렸습니다"}) 다른 도전자에게 기회가 넘어갑니다!`
         );
         this.sendTo(ws, {
           type: "answer_result",
           correct: false,
-          reason: `${result.reason ?? "오답입니다."} (-${BUZZ_FAIL_PENALTY}점)`,
+          reason: txt`${result.reason ?? "오답입니다."} (-${BUZZ_FAIL_PENALTY}점)`,
         });
 
         const anyEligible = this.room.players.some(
@@ -1491,7 +1492,7 @@ export class BrainRoom extends DurableObject<Env> {
           this.sendTo(ws, {
             type: "answer_result",
             correct: false,
-            reason: `${result.reason ?? "오답입니다."} (-${penalty}점 · 객관식 ${RACE_CHOICE_MAX_WRONGS}회 오답으로 이번 라운드 종료)`,
+            reason: txt`${result.reason ?? "오답입니다."} (-${penalty}점 · 객관식 ${RACE_CHOICE_MAX_WRONGS}회 오답으로 이번 라운드 종료)`,
           });
 
           const anyRemaining = this.room.players.some(
@@ -1512,10 +1513,10 @@ export class BrainRoom extends DurableObject<Env> {
         const cooldownSec = Math.round(cooldownMs / 1000);
         player.cooldownUntil = now + cooldownMs;
         const suffix = isFalseGyul
-          ? ` (거짓 결! -${penalty}점 · ${cooldownSec}초 쿨타임)`
+          ? txt` (거짓 결! -${penalty}점 · ${cooldownSec}초 쿨타임)`
           : isChoicePuzzle
-            ? ` (-${penalty}점 · ${cooldownSec}초 쿨타임 · 남은 기회 ${RACE_CHOICE_MAX_WRONGS - wrongNum}회)`
-            : ` (-${penalty}점 · ${cooldownSec}초 쿨타임)`;
+            ? txt` (-${penalty}점 · ${cooldownSec}초 쿨타임 · 남은 기회 ${RACE_CHOICE_MAX_WRONGS - wrongNum}회)`
+            : txt` (-${penalty}점 · ${cooldownSec}초 쿨타임)`;
         this.sendTo(ws, {
           type: "answer_result",
           correct: false,
@@ -1567,7 +1568,7 @@ export class BrainRoom extends DurableObject<Env> {
 
     this.sendTo(ws, { type: "answer_result", correct: true, points });
     this.addHighlightChat(
-      `🏆 ${player.name}님 ${rank}등 정답! (+${points}점${mult > 1 ? ` · ×${mult}` : ""}${usedPersonalHint ? ` · 힌트 -${HINT_COST_POINTS}` : ""} · ${(elapsedMs / 1000).toFixed(1)}초)`
+      txt`🏆 ${player.name}님 ${rank}등 정답! (+${points}점${mult > 1 ? ` · ×${mult}` : ""}${usedPersonalHint ? txt` · 힌트 -${HINT_COST_POINTS}` : ""} · ${(elapsedMs / 1000).toFixed(1)}초)`
     );
 
     if (mode === "buzzer") {
@@ -1586,7 +1587,7 @@ export class BrainRoom extends DurableObject<Env> {
         const bonus = (this.room.teamBonus ??= { red: 0, blue: 0 });
         bonus[player.team] += 25;
         this.addHighlightChat(
-          `🔥 ${player.team === "red" ? "레드 팀" : "블루 팀"} 전원 정답 보너스 +25점!`
+          txt`🔥 ${player.team === "red" ? "레드 팀" : "블루 팀"} 전원 정답 보너스 +25점!`
         );
       }
     }
@@ -1610,7 +1611,7 @@ export class BrainRoom extends DurableObject<Env> {
       this.room.graceEndsAt = Math.min(this.room.roundEndsAt ?? targetGrace, targetGrace);
       const graceSec = Math.max(1, Math.round((this.room.graceEndsAt - now) / 1000));
       this.addSystemChat(
-        `⚡ 첫 정답자 탄생! 남은 도전자들은 ${graceSec}초 안에 추가 득점이 가능합니다!`
+        txt`⚡ 첫 정답자 탄생! 남은 도전자들은 ${graceSec}초 안에 추가 득점이 가능합니다!`
       );
     }
 
@@ -1675,7 +1676,7 @@ export class BrainRoom extends DurableObject<Env> {
     };
 
     if (this.room.roundWinners.length === 0) {
-      this.addSystemChat(`⏱️ 시간 종료! 이번 라운드는 정답자가 없었습니다. (예시 정답: ${this.room.reveal.sampleAnswer})`);
+      this.addSystemChat(txt`⏱️ 시간 종료! 이번 라운드는 정답자가 없었습니다. (예시 정답: ${this.room.reveal.sampleAnswer})`);
     }
 
     this.persist();
@@ -1723,13 +1724,13 @@ export class BrainRoom extends DurableObject<Env> {
       if (this.room.settings.matchFormat === "team" && teamScores) {
         const teamMsg =
           teamScores.red > teamScores.blue
-            ? `👑 최종 우승: 레드 팀 (${teamScores.red}점 vs ${teamScores.blue}점)!`
+            ? txt`👑 최종 우승: 레드 팀 (${teamScores.red}점 vs ${teamScores.blue}점)!`
             : teamScores.blue > teamScores.red
-              ? `👑 최종 우승: 블루 팀 (${teamScores.blue}점 vs ${teamScores.red}점)!`
-              : `🤝 레드 팀 vs 블루 팀 무승부 (${teamScores.red}점 : ${teamScores.blue}점)!`;
+              ? txt`👑 최종 우승: 블루 팀 (${teamScores.blue}점 vs ${teamScores.red}점)!`
+              : txt`🤝 레드 팀 vs 블루 팀 무승부 (${teamScores.red}점 : ${teamScores.blue}점)!`;
         this.addHighlightChat(teamMsg);
       } else if (top) {
-        this.addHighlightChat(`👑 최종 우승: ${top.name}님 (${top.score}점)! 수고하셨습니다!`);
+        this.addHighlightChat(txt`👑 최종 우승: ${top.name}님 (${top.score}점)! 수고하셨습니다!`);
       }
       this.ctx.waitUntil(
         this.env.DIRECTORY.getByName("lobbies")
@@ -1863,7 +1864,7 @@ export class BrainRoom extends DurableObject<Env> {
         }
       }
 
-      this.addSystemChat(`${player.name}님이 방을 나갔습니다.`);
+      this.addSystemChat(txt`${player.name}님이 방을 나갔습니다.`);
 
       if (player.isHost) {
         player.isHost = false;
@@ -1897,7 +1898,7 @@ export class BrainRoom extends DurableObject<Env> {
     target.isHost = true;
     this.room.hostGrace = null;
     this.room.creatorId = target.id;
-    this.addSystemChat(`👑 ${actor.name}님이 ${target.name}님에게 방장을 위임했습니다.`);
+    this.addSystemChat(txt`👑 ${actor.name}님이 ${target.name}님에게 방장을 위임했습니다.`);
     this.persist();
     this.broadcastState();
   }
@@ -1924,7 +1925,7 @@ export class BrainRoom extends DurableObject<Env> {
         gracePlayer.isHost = true;
         this.room.hostGrace = null;
         if (hadOtherHost) {
-          this.addSystemChat(`👑 ${gracePlayer.name}님이 복귀하여 방장 권한을 유지합니다.`);
+          this.addSystemChat(txt`👑 ${gracePlayer.name}님이 복귀하여 방장 권한을 유지합니다.`);
         }
         return;
       }
@@ -1955,7 +1956,7 @@ export class BrainRoom extends DurableObject<Env> {
     if (permanent) {
       this.room.creatorId = nextHost.id;
     }
-    this.addSystemChat(`👑 방장이 ${nextHost.name}님으로 변경되었습니다.`);
+    this.addSystemChat(txt`👑 방장이 ${nextHost.name}님으로 변경되었습니다.`);
   }
 
   // ---------- Chat & Broadcast Helpers ----------

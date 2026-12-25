@@ -1,3 +1,4 @@
+import { tr } from "../../i18n";
 import { PuzzleActions } from "../PuzzleActions";
 import React, { useEffect, useState } from "react";
 import { Delete, RotateCcw } from "lucide-react";
@@ -62,7 +63,7 @@ export const CountdownNumbersView: React.FC<Props> = ({ data, puzzleId, disabled
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", justifyContent: "center" }}>
-        <span style={{ color: "var(--muted)", fontWeight: 700 }}>3자리 목표</span>
+        <span style={{ color: "var(--muted)", fontWeight: 700 }}>{tr`3자리 목표`}</span>
         <div
           className="mono"
           style={{
@@ -77,7 +78,7 @@ export const CountdownNumbersView: React.FC<Props> = ({ data, puzzleId, disabled
         >
           {data.target}
         </div>
-        <span className="studio-pill cyan">전부 안 써도 됨 (최대 1회씩)</span>
+        <span className="studio-pill cyan">{tr`전부 안 써도 됨 (최대 1회씩)`}</span>
       </div>
 
       {/* 6 Cards */}
@@ -133,10 +134,10 @@ export const CountdownNumbersView: React.FC<Props> = ({ data, puzzleId, disabled
             {op}
           </button>
         ))}
-        <button type="button" className="btn btn-ghost" disabled={disabled} onClick={backspace} title="하나 지우기">
+        <button type="button" className="btn btn-ghost" disabled={disabled} onClick={backspace} title={tr`하나 지우기`}>
           <Delete size={16} />
         </button>
-        <button type="button" className="btn btn-ghost" disabled={disabled} onClick={clearAll} title="초기화">
+        <button type="button" className="btn btn-ghost" disabled={disabled} onClick={clearAll} title={tr`초기화`}>
           <RotateCcw size={16} />
         </button>
       </div>
@@ -148,12 +149,12 @@ export const CountdownNumbersView: React.FC<Props> = ({ data, puzzleId, disabled
             className="studio-input mono"
             value={expr}
             onChange={(e) => setExpr(e.target.value)}
-            placeholder="수식 입력 (예: (100 + 25) * 3 - 7)"
+            placeholder={tr`수식 입력 (예: (100 + 25) * 3 - 7)`}
             disabled={disabled}
             style={{ fontSize: 17, textAlign: "center", fontWeight: 700 }}
           />
           <button type="submit" className="btn btn-primary" disabled={disabled || !expr.trim()}>
-            제출
+            {tr`제출`}
           </button>
         </form>
       </PuzzleActions>

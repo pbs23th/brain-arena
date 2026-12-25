@@ -1,3 +1,4 @@
+import { txt } from "../text";
 import { SeededRNG } from "../prng";
 import type {
   Difficulty,
@@ -198,16 +199,16 @@ export function generateMatchstickShapePuzzle(
       type: "matchstick_shape",
       category: "matchstick",
       difficulty,
-      title: `성냥개비 정사각형 (${startInfo.squareCount}개 → ${targetCount}개)`,
-      instruction: `성냥개비 딱 ${movesAllowed}개를 옮겨서 정사각형을 정확히 [${targetCount}개]로 만드세요! (남거나 삐져나온 성냥개비 금지 · 큰 정사각형도 개수에 포함)`,
+      title: txt`성냥개비 정사각형 (${startInfo.squareCount}개 → ${targetCount}개)`,
+      instruction: txt`성냥개비 딱 ${movesAllowed}개를 옮겨서 정사각형을 정확히 [${targetCount}개]로 만드세요! (남거나 삐져나온 성냥개비 금지 · 큰 정사각형도 개수에 포함)`,
       hint:
         targetCount < startInfo.squareCount
           ? "정사각형끼리 맞닿은 '공유 변'을 떼어내거나, 큰 2×2 정사각형을 깨뜨리면 개수가 확 줄어듭니다!"
           : "성냥개비들이 서로 변을 공유하도록 뭉치면 더 많은 정사각형(2×2 포함)을 만들 수 있습니다!",
       payload,
       secret: {
-        sampleAnswer: `정사각형 ${targetCount}개 완성`,
-        solutionText: `성냥개비 ${movesAllowed}개를 옮겨 남는 막대 없이 정사각형 ${targetCount}개를 완성하면 모든 유효한 배치가 정답으로 인정됩니다!`,
+        sampleAnswer: txt`정사각형 ${targetCount}개 완성`,
+        solutionText: txt`성냥개비 ${movesAllowed}개를 옮겨 남는 막대 없이 정사각형 ${targetCount}개를 완성하면 모든 유효한 배치가 정답으로 인정됩니다!`,
         canonical: sample.targetEdges,
       },
     };
@@ -264,7 +265,7 @@ export function verifyMatchstickShapePuzzle(
   if (removed !== allowed || added !== allowed) {
     return {
       correct: false,
-      reason: `성냥개비를 정확히 ${allowed}개만 옮겨야 합니다. (현재 제거 ${removed}개, 추가 ${added}개)`,
+      reason: txt`성냥개비를 정확히 ${allowed}개만 옮겨야 합니다. (현재 제거 ${removed}개, 추가 ${added}개)`,
     };
   }
 
@@ -278,12 +279,12 @@ export function verifyMatchstickShapePuzzle(
   if (info.squareCount !== puzzle.payload.targetSquares) {
     return {
       correct: false,
-      reason: `현재 정사각형은 ${info.squareCount}개입니다. 목표는 정확히 ${puzzle.payload.targetSquares}개입니다!`,
+      reason: txt`현재 정사각형은 ${info.squareCount}개입니다. 목표는 정확히 ${puzzle.payload.targetSquares}개입니다!`,
     };
   }
 
   return {
     correct: true,
-    normalizedDisplay: `정사각형 ${info.squareCount}개 완성!`,
+    normalizedDisplay: txt`정사각형 ${info.squareCount}개 완성!`,
   };
 }

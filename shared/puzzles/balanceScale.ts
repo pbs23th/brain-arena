@@ -1,3 +1,4 @@
+import { txt } from "../text";
 import { SeededRNG } from "../prng";
 import type {
   BalanceScaleData,
@@ -118,7 +119,7 @@ export function generateBalanceScalePuzzle(seed: number, difficulty: Difficulty)
       ];
       ans = wA + wB + wC;
       hint = "세 저울의 무게를 모두 더하면 (●+▲+■)가 정확히 2세트씩 나옵니다!";
-      explain = `세 식의 합 ÷ 2 = ●+▲+■ = ${ans}g (●=${wA}, ▲=${wB}, ■=${wC})`;
+      explain = txt`세 식의 합 ÷ 2 = ●+▲+■ = ${ans}g (●=${wA}, ▲=${wB}, ■=${wC})`;
     } else if (variant === 1) {
       questionItems = [
         { item: "B", count: 2 },

@@ -1,3 +1,4 @@
+import { tr } from "../../i18n";
 import { GameIcon } from "../GameIcon";
 import React, { useEffect, useRef, useState } from "react";
 import { Flag, RotateCcw, Swords, Trophy, Users } from "lucide-react";
@@ -40,7 +41,7 @@ export const DuelRenderer: React.FC<Props> = ({
     return () => window.clearInterval(id);
   }, [duel.disconnectForfeitAt, duel.winnerIndex, clockOffsetMs]);
   const dcPlayerName = duel.disconnectedPlayerId
-    ? duel.players.find((p) => p.id === duel.disconnectedPlayerId)?.name ?? "출전자"
+    ? duel.players.find((p) => p.id === duel.disconnectedPlayerId)?.name ?? tr`출전자`
     : null;
   const dcLeftSec =
     duel.disconnectForfeitAt && duel.winnerIndex === null
@@ -129,10 +130,10 @@ export const DuelRenderer: React.FC<Props> = ({
       >
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
           <span className="studio-pill amber">
-            <Swords size={13} /> 1:1 데스매치 · {meta.source}
+            <Swords size={13} />{tr` 1:1 데스매치 · ${meta.source}`}
           </span>
-          <strong style={{ fontSize: 18, color: "#fffbeb" }}>{meta.title}</strong>
-          {!isDuelist && <span className="studio-pill cyan"><GameIcon e="👀" />관전 중</span>}
+          <strong style={{ fontSize: 18, color: "#fffbeb" }}>{tr(meta.title)}</strong>
+          {!isDuelist && <span className="studio-pill cyan"><GameIcon e="👀" />{tr`관전 중`}</span>}
         </div>
 
         {isDuelist && !isFinished && (
@@ -142,14 +143,14 @@ export const DuelRenderer: React.FC<Props> = ({
             style={{ padding: "5px 10px", fontSize: 12, color: "#f0b8a8", borderColor: "rgba(216, 87, 63,0.45)" }}
             onClick={() => setResignConfirmOpen(true)}
           >
-            <Flag size={13} /> 기권
+            <Flag size={13} />{tr` 기권`}
           </button>
         )}
       </div>
 
       {/* Concise Rule Hint */}
       <div style={{ fontSize: 12.5, color: "#d8ccb0", lineHeight: 1.45 }}>
-        {meta.shortRule}
+        {tr(meta.shortRule)}
       </div>
 
       {/* 30s Disconnect Reconnect Countdown Warning (G10) */}
@@ -167,7 +168,7 @@ export const DuelRenderer: React.FC<Props> = ({
             textAlign: "center",
           }}
         >
-          <GameIcon e="⚠" />{dcPlayerName}님 연결 끊김 — {dcLeftSec}초 내 미복귀 시 자동 기권 처리됩니다.
+          <GameIcon e="⚠" />{tr`${dcPlayerName}님 연결 끊김 — ${dcLeftSec}초 내 미복귀 시 자동 기권 처리됩니다.`}
         </div>
       )}
 
@@ -210,10 +211,10 @@ export const DuelRenderer: React.FC<Props> = ({
             <Trophy size={26} color="#ecc063" />
             <div>
               <div style={{ fontSize: 16, fontWeight: 900, color: "#fef3c7" }}>
-                {duel.winReason ?? "1:1 데스매치 종료!"}
+                {tr(duel.winReason) ?? tr`1:1 데스매치 종료!`}
               </div>
               <div style={{ fontSize: 12, color: "#d8ccb0" }}>
-                위 보드에서 최종 결과와 전체 기록을 확인할 수 있습니다.
+                {tr`위 보드에서 최종 결과와 전체 기록을 확인할 수 있습니다.`}
               </div>
             </div>
           </div>
@@ -227,27 +228,27 @@ export const DuelRenderer: React.FC<Props> = ({
                   onClick={onNextChallenger}
                   style={{ padding: "8px 14px", fontSize: 13 }}
                 >
-                  <Users size={14} /> <GameIcon e="🏆" />승자 유지 · 다음 도전자
+                  <Users size={14} /> <GameIcon e="🏆" />{tr`승자 유지 · 다음 도전자`}
                 </button>
               )}
               <button type="button" className="btn btn-primary" onClick={onRematch} style={{ padding: "8px 14px", fontSize: 13 }}>
-                <RotateCcw size={14} /> 다시 대결
+                <RotateCcw size={14} />{tr` 다시 대결`}
               </button>
               <button type="button" className="btn btn-ghost" onClick={onReturnLobby} style={{ padding: "8px 14px", fontSize: 13 }}>
-                대기실로
+                {tr`대기실로`}
               </button>
             </div>
           ) : (
-            <span style={{ fontSize: 12.5, color: "#d8ccb0" }}>방장의 다음 선택을 기다리는 중...</span>
+            <span style={{ fontSize: 12.5, color: "#d8ccb0" }}>{tr`방장의 다음 선택을 기다리는 중...`}</span>
           )}
         </div>
       )}
 
       <ConfirmModal
         open={resignConfirmOpen && !isFinished}
-        title="1:1 대결 기권 확인"
-        message="지금 기권하면 즉시 상대의 승리로 경기가 종료됩니다. 정말 기권하시겠습니까?"
-        confirmLabel="기권 확정"
+        title={tr`1:1 대결 기권 확인`}
+        message={tr`지금 기권하면 즉시 상대의 승리로 경기가 종료됩니다. 정말 기권하시겠습니까?`}
+        confirmLabel={tr`기권 확정`}
         danger
         onCancel={() => setResignConfirmOpen(false)}
         onConfirm={() => {

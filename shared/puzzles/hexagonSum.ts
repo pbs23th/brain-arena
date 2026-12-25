@@ -1,3 +1,4 @@
+import { txt } from "../text";
 import { SeededRNG } from "../prng";
 import type {
   Difficulty,
@@ -99,13 +100,13 @@ export function generateHexagonSumPuzzle(seed: number, difficulty: Difficulty): 
     type: "hexagon_sum",
     category: "survival",
     difficulty,
-    title: `헥사곤 (목표 합 ${target})`,
-    instruction: `육각형 보드에서 일직선으로 연속된 3칸의 합이 정확히 [${target}]이 되는 조합을 찾아 클릭하세요! (가로·좌하·우하 3축)`,
-    hint: `정답 줄의 숫자 중 하나는 [${cells[sample[1]].value}] (가운데 칸)입니다!`,
+    title: txt`헥사곤 (목표 합 ${target})`,
+    instruction: txt`육각형 보드에서 일직선으로 연속된 3칸의 합이 정확히 [${target}]이 되는 조합을 찾아 클릭하세요! (가로·좌하·우하 3축)`,
+    hint: txt`정답 줄의 숫자 중 하나는 [${cells[sample[1]].value}] (가운데 칸)입니다!`,
     payload,
     secret: {
       sampleAnswer: sampleNums,
-      solutionText: `예시 정답 줄: ${sampleNums} (이 판에는 합이 ${target}인 직선 3칸 조합이 총 ${matchingLines.length}개 있으며 모두 정답 인정!)`,
+      solutionText: txt`예시 정답 줄: ${sampleNums} (이 판에는 합이 ${target}인 직선 3칸 조합이 총 ${matchingLines.length}개 있으며 모두 정답 인정!)`,
       canonical: sample,
     },
   };
@@ -135,7 +136,7 @@ export function verifyHexagonSumPuzzle(
   const { cells, target } = puzzle.payload;
   const sum = cells[sorted[0]].value + cells[sorted[1]].value + cells[sorted[2]].value;
   if (sum !== target) {
-    return { correct: false, reason: `선택한 3칸의 합은 ${sum}입니다. 목표값은 ${target}입니다!` };
+    return { correct: false, reason: txt`선택한 3칸의 합은 ${sum}입니다. 목표값은 ${target}입니다!` };
   }
 
   return {

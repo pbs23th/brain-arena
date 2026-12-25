@@ -1,3 +1,4 @@
+import { txt } from "../text";
 import type { DuelPlayerRef, MonorailState, TrackKind, TrackPlacement, WallDir } from "./types";
 
 export const MONORAIL_SIZE = 7;
@@ -48,7 +49,7 @@ export function createMonorailDuel(
     turnStartedAt: now,
     turnEndsAt: now + MONORAIL_TURN_MS,
     winnerIndex: null,
-    lastMessage: `${players[0].name}님 선공! 일직선으로 선로 1~3개를 이어 놓으세요.`,
+    lastMessage: txt`${players[0].name}님 선공! 일직선으로 선로 1~3개를 이어 놓으세요.`,
     size,
     board,
     remainingTiles: MONORAIL_INITIAL_REMAINING,
@@ -119,7 +120,7 @@ export function validateMonorailPlacements(
     return { valid: false, reason: "한 턴에는 최대 3개까지만 놓을 수 있습니다." };
   }
   if (placements.length > remainingTiles) {
-    return { valid: false, reason: `남은 선로(${remainingTiles}개)보다 많이 놓을 수 없습니다.` };
+    return { valid: false, reason: txt`남은 선로(${remainingTiles}개)보다 많이 놓을 수 없습니다.` };
   }
 
   const nextBoard = board.map((row) => [...row]);
@@ -231,7 +232,7 @@ export function validateMonorailPlacements(
   if (nextRemaining > 0 && isSingleClosedLoop(nextBoard)) {
     return {
       valid: false,
-      reason: `남은 선로(${nextRemaining}개)가 있어 순환선을 미리 닫을 수 없습니다! 16개 선로를 모두 연결해야 합니다.`,
+      reason: txt`남은 선로(${nextRemaining}개)가 있어 순환선을 미리 닫을 수 없습니다! 16개 선로를 모두 연결해야 합니다.`,
     };
   }
 
@@ -274,8 +275,8 @@ export function applyMonorailCommit(
     state.lastTurnTiles = placements;
     state.subPhase = "finished";
     state.winnerIndex = actorIndex;
-    state.winReason = `${state.players[actorIndex].name}님 불가능 선언 반박 성공! 16타일 순환선 완성!`;
-    state.lastMessage = `🏆 ${state.winReason}`;
+    state.winReason = txt`${state.players[actorIndex].name}님 불가능 선언 반박 성공! 16타일 순환선 완성!`;
+    state.lastMessage = txt`🏆 ${state.winReason}`;
     return { ok: true };
   }
 
@@ -286,8 +287,8 @@ export function applyMonorailCommit(
   if (state.remainingTiles === 0 && isSingleClosedLoop(state.board)) {
     state.subPhase = "finished";
     state.winnerIndex = actorIndex;
-    state.winReason = `${state.players[actorIndex].name}님 16타일 모노레일 순환선 완성 승리!`;
-    state.lastMessage = `🏆 ${state.winReason}`;
+    state.winReason = txt`${state.players[actorIndex].name}님 16타일 모노레일 순환선 완성 승리!`;
+    state.lastMessage = txt`🏆 ${state.winReason}`;
     return { ok: true };
   }
 
@@ -295,8 +296,8 @@ export function applyMonorailCommit(
     const winner: 0 | 1 = actorIndex === 0 ? 1 : 0;
     state.subPhase = "finished";
     state.winnerIndex = winner;
-    state.winReason = `남은 선로를 모두 소진했으나 순환선 미완성! ${state.players[winner].name}님 승리!`;
-    state.lastMessage = `🏁 ${state.winReason}`;
+    state.winReason = txt`남은 선로를 모두 소진했으나 순환선 미완성! ${state.players[winner].name}님 승리!`;
+    state.lastMessage = txt`🏁 ${state.winReason}`;
     return { ok: true };
   }
 
@@ -304,7 +305,7 @@ export function applyMonorailCommit(
   state.turnIndex = nextTurn;
   state.turnStartedAt = now;
   state.turnEndsAt = now + MONORAIL_TURN_MS;
-  state.lastMessage = `${state.players[actorIndex].name}님이 선로 ${placements.length}개 배치 (남은 선로 ${state.remainingTiles}개). ${state.players[nextTurn].name}님 차례!`;
+  state.lastMessage = txt`${state.players[actorIndex].name}님이 선로 ${placements.length}개 배치 (남은 선로 ${state.remainingTiles}개). ${state.players[nextTurn].name}님 차례!`;
   return { ok: true };
 }
 
@@ -322,7 +323,7 @@ export function applyMonorailDeclareImpossible(
   if (state.remainingTiles > MONORAIL_IMPOSSIBLE_MAX_REMAINING) {
     return {
       ok: false,
-      error: `선로를 최소 ${MONORAIL_INITIAL_REMAINING - MONORAIL_IMPOSSIBLE_MAX_REMAINING}개 이상 배치한 뒤(남은 선로 ${MONORAIL_IMPOSSIBLE_MAX_REMAINING}개 이하)부터 불가능 선언을 할 수 있습니다.`,
+      error: txt`선로를 최소 ${MONORAIL_INITIAL_REMAINING - MONORAIL_IMPOSSIBLE_MAX_REMAINING}개 이상 배치한 뒤(남은 선로 ${MONORAIL_IMPOSSIBLE_MAX_REMAINING}개 이하)부터 불가능 선언을 할 수 있습니다.`,
     };
   }
 
@@ -332,7 +333,7 @@ export function applyMonorailDeclareImpossible(
   state.turnIndex = defender;
   state.turnStartedAt = now;
   state.turnEndsAt = now + MONORAIL_CHALLENGE_MS;
-  state.lastMessage = `🚨 ${state.players[actorIndex].name}님이 [완성 불가능]을 선언했습니다! ${state.players[defender].name}님은 남은 선로로 직접 순환선을 완성해 반박하거나 항복하세요!`;
+  state.lastMessage = txt`🚨 ${state.players[actorIndex].name}님이 [완성 불가능]을 선언했습니다! ${state.players[defender].name}님은 남은 선로로 직접 순환선을 완성해 반박하거나 항복하세요!`;
   return { ok: true };
 }
 
@@ -349,8 +350,8 @@ export function applyMonorailConcede(
   const challenger: 0 | 1 = state.challengerIndex ?? (actorIndex === 0 ? 1 : 0);
   state.subPhase = "finished";
   state.winnerIndex = challenger;
-  state.winReason = `${state.players[actorIndex].name}님 완성 불가 인정! ${state.players[challenger].name}님 승리!`;
-  state.lastMessage = `🏆 ${state.winReason}`;
+  state.winReason = txt`${state.players[actorIndex].name}님 완성 불가 인정! ${state.players[challenger].name}님 승리!`;
+  state.lastMessage = txt`🏆 ${state.winReason}`;
   return { ok: true };
 }
 
@@ -363,8 +364,8 @@ export function handleMonorailTimeout(state: MonorailState, now: number): void {
   state.winnerIndex = winner;
   state.winReason =
     wasChallenge && state.challengerIndex === winner
-      ? `${state.players[loser].name}님 반박 시간 초과! ${state.players[winner].name}님 불가능 선언 승리!`
-      : `${state.players[loser].name}님 시간 초과! ${state.players[winner].name}님 승리!`;
-  state.lastMessage = `⏰ ${state.winReason}`;
+      ? txt`${state.players[loser].name}님 반박 시간 초과! ${state.players[winner].name}님 불가능 선언 승리!`
+      : txt`${state.players[loser].name}님 시간 초과! ${state.players[winner].name}님 승리!`;
+  state.lastMessage = txt`⏰ ${state.winReason}`;
   state.turnEndsAt = now;
 }

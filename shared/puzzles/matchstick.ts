@@ -1,3 +1,4 @@
+import { txt } from "../text";
 import { SeededRNG } from "../prng";
 import type {
   Difficulty,
@@ -318,21 +319,21 @@ function generateEquationMode(rng: SeededRNG, seed: number, difficulty: Difficul
 
     const opChanged = chosen.some((s, i) => s.kind === "op" && s.mask !== trueSlots[i].mask);
     const hint = opChanged
-      ? `연산 기호(+ 또는 -)의 성냥개비를 활용해 총 ${movesAllowed}개를 옮겨보세요!`
-      : `숫자 모양(6↔9, 5↔3, 8↔9↔0)을 바꿔 총 ${movesAllowed}개를 옮겨보세요!`;
+      ? txt`연산 기호(+ 또는 -)의 성냥개비를 활용해 총 ${movesAllowed}개를 옮겨보세요!`
+      : txt`숫자 모양(6↔9, 5↔3, 8↔9↔0)을 바꿔 총 ${movesAllowed}개를 옮겨보세요!`;
 
     return {
       id: `matchstick_eq_${seed}`,
       type: "matchstick_eq",
       category: "matchstick",
       difficulty,
-      title: `성냥개비 등식 (${movesAllowed}개 이동)`,
-      instruction: `성냥개비 딱 ${movesAllowed}개를 옮겨서 올바른 등식으로 만드세요. (다중 정답 자동 인정)`,
+      title: txt`성냥개비 등식 (${movesAllowed}개 이동)`,
+      instruction: txt`성냥개비 딱 ${movesAllowed}개를 옮겨서 올바른 등식으로 만드세요. (다중 정답 자동 인정)`,
       hint,
       payload,
       secret: {
         sampleAnswer: trueEval.formatted,
-        solutionText: `${startEval.formatted} 에서 성냥개비 ${movesAllowed}개를 옮겨 ${trueEval.formatted} (또는 동등한 참인 등식)으로 만들 수 있습니다.`,
+        solutionText: txt`${startEval.formatted} 에서 성냥개비 ${movesAllowed}개를 옮겨 ${trueEval.formatted} (또는 동등한 참인 등식)으로 만들 수 있습니다.`,
         canonical: trueMasks,
       },
     };
@@ -406,13 +407,13 @@ function generateExprTargetMode(
         type: "matchstick_eq",
         category: "matchstick",
         difficulty,
-        title: `성냥개비 발상 전환 (${startNumStr} → ${target})`,
-        instruction: `숫자 ${startNumStr}에서 성냥개비 딱 2개를 움직여 결과값이 [${target}]이 되게 만드세요! (숫자 사이 빈칸에 연산자 생성 가능!)`,
+        title: txt`성냥개비 발상 전환 (${startNumStr} → ${target})`,
+        instruction: txt`숫자 ${startNumStr}에서 성냥개비 딱 2개를 움직여 결과값이 [${target}]이 되게 만드세요! (숫자 사이 빈칸에 연산자 생성 가능!)`,
         hint: "숫자만으로 만들려 하지 말고, 숫자에서 뺀 성냥개비를 숫자 사이 빈칸에 놓아 빼기(-) 기호를 만들어 보세요!",
         payload,
         secret: {
           sampleAnswer: solStr,
-          solutionText: `${startNumStr}의 숫자에서 성냥개비 2개를 빼서 숫자 사이에 '-' 기호를 넣으면 [${solStr}]이 됩니다! (다른 유효한 식도 자동 정답 인정)`,
+          solutionText: txt`${startNumStr}의 숫자에서 성냥개비 2개를 빼서 숫자 사이에 '-' 기호를 넣으면 [${solStr}]이 됩니다! (다른 유효한 식도 자동 정답 인정)`,
           canonical: trueSlots.map((s) => s.mask),
         },
       };
@@ -444,8 +445,8 @@ function generateExprTargetMode(
       type: "matchstick_eq",
       category: "matchstick",
       difficulty,
-      title: `성냥개비 발상 전환 (${startNumStr} → ${target})`,
-      instruction: `숫자 ${startNumStr}에서 성냥개비 딱 2개를 움직여 결과값이 [${target}]이 되게 만드세요! (숫자 사이 빈칸에 연산자 생성 가능!)`,
+      title: txt`성냥개비 발상 전환 (${startNumStr} → ${target})`,
+      instruction: txt`숫자 ${startNumStr}에서 성냥개비 딱 2개를 움직여 결과값이 [${target}]이 되게 만드세요! (숫자 사이 빈칸에 연산자 생성 가능!)`,
       hint: "두 숫자에서 성냥개비를 1개씩 빼서 가운데 빈칸에 '+' 기호를 만들어 보세요!",
       payload: {
         type: "matchstick_eq",
@@ -457,7 +458,7 @@ function generateExprTargetMode(
       },
       secret: {
         sampleAnswer: solStr,
-        solutionText: `${startNumStr}의 두 숫자에서 1개씩 빼서 가운데 '+' 기호를 만들면 [${solStr}]이 됩니다!`,
+        solutionText: txt`${startNumStr}의 두 숫자에서 1개씩 빼서 가운데 '+' 기호를 만들면 [${solStr}]이 됩니다!`,
         canonical: trueSlots.map((s) => s.mask),
       },
     };
@@ -535,7 +536,7 @@ function generateMaxMinMode(
         type: "matchstick_eq",
         category: "matchstick",
         difficulty,
-        title: `성냥개비 최대수 만들기 (${startStr})`,
+        title: txt`성냥개비 최대수 만들기 (${startStr})`,
         instruction: `성냥개비 딱 2개를 움직여 만들 수 있는 [가장 큰 수]를 완성하세요! (오른쪽 빈 자리 슬롯도 활용 가능!)`,
         hint:
           bestVal >= 1000
@@ -550,7 +551,7 @@ function generateMaxMinMode(
         },
         secret: {
           sampleAnswer: String(bestVal),
-          solutionText: `${startStr}에서 성냥개비 2개를 옮겨 만들 수 있는 수학적 최댓값은 [${bestVal}]입니다!`,
+          solutionText: txt`${startStr}에서 성냥개비 2개를 옮겨 만들 수 있는 수학적 최댓값은 [${bestVal}]입니다!`,
           canonical: { masks: bestMasks, optimalValue: bestVal },
         },
       };
@@ -587,7 +588,7 @@ function generateMaxMinMode(
         type: "matchstick_eq",
         category: "matchstick",
         difficulty,
-        title: `성냥개비 최소 3자리 수 (${startVal})`,
+        title: txt`성냥개비 최소 3자리 수 (${startVal})`,
         instruction: `성냥개비 딱 2개를 움직여 만들 수 있는 [가장 작은 3자리 수]를 완성하세요! (맨 앞자리는 0 불가)`,
         hint: "백의 자리 숫자를 최대한 작게 줄이고, 남는 성냥개비는 일의 자리나 십의 자리에 채워 넣어 보세요!",
         payload: {
@@ -599,7 +600,7 @@ function generateMaxMinMode(
         },
         secret: {
           sampleAnswer: String(bestVal),
-          solutionText: `${startVal}에서 성냥개비 2개를 옮겨 만들 수 있는 가장 작은 3자리 수는 [${bestVal}]입니다!`,
+          solutionText: txt`${startVal}에서 성냥개비 2개를 옮겨 만들 수 있는 가장 작은 3자리 수는 [${bestVal}]입니다!`,
           canonical: { masks: bestMasks, optimalValue: bestVal },
         },
       };
@@ -675,7 +676,7 @@ export function verifyMatchstickPuzzle(
   if (removed !== allowed || added !== allowed) {
     return {
       correct: false,
-      reason: `성냥개비를 정확히 ${allowed}개만 옮겨야 합니다. (현재 제거 ${removed}개, 추가 ${added}개)`,
+      reason: txt`성냥개비를 정확히 ${allowed}개만 옮겨야 합니다. (현재 제거 ${removed}개, 추가 ${added}개)`,
     };
   }
 
@@ -687,7 +688,7 @@ export function verifyMatchstickPuzzle(
   if (puzzle.payload.submode === "equation") {
     const ev = evaluateMatchstickEquation(nextSlots, puzzle.payload.equalsAfterIndex);
     if (!ev.valid) return { correct: false, reason: "올바른 숫자나 연산 기호 모양이 아닙니다." };
-    if (!ev.isTrue) return { correct: false, reason: `식(${ev.formatted})이 참이 아닙니다.` };
+    if (!ev.isTrue) return { correct: false, reason: txt`식(${ev.formatted})이 참이 아닙니다.` };
     return { correct: true, normalizedDisplay: ev.formatted };
   }
 
@@ -698,7 +699,7 @@ export function verifyMatchstickPuzzle(
     if (ev.value !== target) {
       return {
         correct: false,
-        reason: `현재 식(${ev.formatted})의 값은 ${ev.value}입니다. 목표값은 ${target}입니다!`,
+        reason: txt`현재 식(${ev.formatted})의 값은 ${ev.value}입니다. 목표값은 ${target}입니다!`,
       };
     }
     return { correct: true, normalizedDisplay: `${ev.formatted} = ${target}` };
@@ -720,8 +721,8 @@ export function verifyMatchstickPuzzle(
     return {
       correct: false,
       reason: isMin
-        ? `${ev.formatted}보다 더 작은 3자리 수를 만들 수 있습니다!`
-        : `${ev.formatted}보다 더 큰 수를 만들 수 있습니다!`,
+        ? txt`${ev.formatted}보다 더 작은 3자리 수를 만들 수 있습니다!`
+        : txt`${ev.formatted}보다 더 큰 수를 만들 수 있습니다!`,
     };
   }
   return { correct: true, normalizedDisplay: ev.formatted };

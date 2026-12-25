@@ -1,3 +1,4 @@
+import { tr } from "../../i18n";
 import { GameIcon } from "../GameIcon";
 import { PuzzleActions } from "../PuzzleActions";
 import React, { useEffect, useState } from "react";
@@ -56,16 +57,16 @@ export const SameNumberBoardView: React.FC<Props> = ({
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
       {isReveal ? (
-        <span className="studio-pill emerald mono" style={{ fontSize: 14.5, padding: "7px 16px" }}>
-          ✨ 정답 경로: {exprDisplay} = {data.target}
+        <span className="studio-pill emerald" style={{ fontSize: 14.5, padding: "7px 16px" }}>
+          {tr`정답 경로: ${exprDisplay} = ${data.target}`}
         </span>
       ) : (
         <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", justifyContent: "center" }}>
           <span className="studio-pill amber" style={{ fontSize: 15, padding: "7px 16px" }}>
-            <GameIcon e="🎯" />목표 숫자: {data.target}
+            <GameIcon e="🎯" />{tr`목표 숫자: ${data.target}`}
           </span>
-          <span className="studio-pill cyan mono">
-            수식: {exprDisplay || "숫자 타일부터 선택"} ({selected.length}/{data.pathLength})
+          <span className="studio-pill cyan">
+            {tr`수식: ${exprDisplay || tr`숫자 타일부터 선택`} (${selected.length}/${data.pathLength})`}
           </span>
         </div>
       )}
@@ -152,10 +153,10 @@ export const SameNumberBoardView: React.FC<Props> = ({
               disabled={disabled || selected.length === 0}
               onClick={() => setSelected((p) => p.slice(0, -1))}
             >
-              <Undo2 size={15} /> 뒤로
+              <Undo2 size={15} />{tr` 뒤로`}
             </button>
             <button type="button" className="btn btn-ghost" disabled={disabled} onClick={() => setSelected([])}>
-              <RotateCcw size={15} /> 초기화
+              <RotateCcw size={15} />{tr` 초기화`}
             </button>
             <button
               type="button"
@@ -163,7 +164,7 @@ export const SameNumberBoardView: React.FC<Props> = ({
               disabled={disabled || selected.length !== data.pathLength}
               onClick={() => onSubmit({ selectedIndices: selected })}
             >
-              수식 제출
+              {tr`수식 제출`}
             </button>
           </div>
         </PuzzleActions>

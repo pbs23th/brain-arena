@@ -1,3 +1,4 @@
+import { tr } from "../../i18n";
 import { GameIcon, withIcons } from "../GameIcon";
 import React, { useEffect, useState } from "react";
 import { MONORAIL_IMPOSSIBLE_MAX_REMAINING, TRACK_OPENINGS } from "../../../shared/duel/monorail";
@@ -132,9 +133,9 @@ export const MonorailView: React.FC<Props> = ({ duel, playerId, onAction }) => {
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
       <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", justifyContent: "center" }}>
-        <span className="studio-pill amber mono">남은 공용 선로: {duel.remainingTiles - drafts.length}개</span>
+        <span className="studio-pill amber">{tr`남은 공용 선로: ${duel.remainingTiles - drafts.length}개`}</span>
         <span className="studio-pill cyan">
-          {withIcons(isChallenge ? "🚨 불가능 반박 중 (전체 완성 필요)" : `이번 턴 배치: ${drafts.length} / ${maxPlace}`)}
+          {withIcons(isChallenge ? tr`🚨 불가능 반박 중 (전체 완성 필요)` : tr`이번 턴 배치: ${drafts.length} / ${maxPlace}`)}
         </span>
       </div>
 
@@ -208,7 +209,7 @@ export const MonorailView: React.FC<Props> = ({ duel, playerId, onAction }) => {
             onClick={() => onAction({ kind: "mono_commit", placements: drafts })}
             style={{ padding: "8px 16px", fontSize: 13.5 }}
           >
-            {withIcons(isChallenge ? "🏆 순환선 완성 반박 제출" : `선로 ${drafts.length}개 배치 확정`)}
+            {withIcons(isChallenge ? tr`🏆 순환선 완성 반박 제출` : tr`선로 ${drafts.length}개 배치 확정`)}
           </button>
           <button
             type="button"
@@ -217,7 +218,7 @@ export const MonorailView: React.FC<Props> = ({ duel, playerId, onAction }) => {
             onClick={() => setDrafts([])}
             style={{ padding: "8px 12px", fontSize: 13 }}
           >
-            초기화
+            {tr`초기화`}
           </button>
           {!isChallenge && duel.remainingTiles <= MONORAIL_IMPOSSIBLE_MAX_REMAINING && (
             <button
@@ -226,7 +227,7 @@ export const MonorailView: React.FC<Props> = ({ duel, playerId, onAction }) => {
               onClick={() => onAction({ kind: "mono_declare_impossible" })}
               style={{ padding: "8px 14px", fontSize: 13 }}
             >
-              <GameIcon e="🚨" />불가능 선언!
+              <GameIcon e="🚨" />{tr`불가능 선언!`}
             </button>
           )}
           {isChallenge && (
@@ -236,7 +237,7 @@ export const MonorailView: React.FC<Props> = ({ duel, playerId, onAction }) => {
               onClick={() => onAction({ kind: "mono_concede" })}
               style={{ padding: "8px 14px", fontSize: 13 }}
             >
-              <GameIcon e="🏳" />완성 불가 인정 (항복)
+              <GameIcon e="🏳" />{tr`완성 불가 인정 (항복)`}
             </button>
           )}
         </div>
@@ -244,7 +245,7 @@ export const MonorailView: React.FC<Props> = ({ duel, playerId, onAction }) => {
 
       {isMyTurn && (
         <div style={{ fontSize: 11.5, color: "#b5a98c" }}>
-          팁: 빈 칸 클릭 시 선로가 자동 연결되며, 다시 클릭하면 회전, 우클릭하면 제거됩니다.
+          {tr`팁: 빈 칸 클릭 시 선로가 자동 연결되며, 다시 클릭하면 회전, 우클릭하면 제거됩니다.`}
         </div>
       )}
     </div>

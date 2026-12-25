@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import { withIcons, withoutIcons } from "./GameIcon";
 import { assetUrl, IS_PORTAL } from "../platform/env";
 import React from "react";
@@ -20,17 +21,17 @@ export function MultiplayerScores({ players, format, totals, turnId, localMic }:
   function card(p: Player, rank?: number) {
     const speaking = Boolean(p.connected && p.isSpeaking);
     const local = p.isMe ? localMic : undefined;
-    const status = p.id === turnId ? "현재 차례" : p.statusTag || p.speechBubble;
+    const status = p.id === turnId ? tr`현재 차례` : p.statusTag || p.speechBubble;
     const MicIcon = p.voiceMuted || !p.voiceJoined ? MicOff : Mic;
     return (
       <div className="mp-card" key={p.id} data-mood={p.mood} data-turn={p.id === turnId}
         data-me={p.isMe} data-speaking={speaking} title={withoutIcons([p.name, status].filter(Boolean).join(" · "))}>
         {rank !== undefined && <b className="mp-rank">{rank}</b>}
         <img alt="" src={assetUrl(`lobby-art/portrait-${p.seat % 4}.png`)} />
-        <strong>{p.name}{p.isMe && " (나)"}</strong>
+        <strong>{p.name}{p.isMe && tr` (나)`}</strong>
         {!IS_PORTAL && <div className="portrait-anchor">
           {local || speaking ? <PortraitMic local={local} speaking={speaking} /> :
-            <span className="portrait-mic" aria-label={p.voiceMuted || !p.voiceJoined ? "음소거" : "마이크 켜짐"} role="img"><MicIcon /></span>}
+            <span className="portrait-mic" aria-label={p.voiceMuted || !p.voiceJoined ? tr`음소거` : tr`마이크 켜짐`} role="img"><MicIcon /></span>}
         </div>}
         <b className="mp-points">{p.score}</b>
         {status && <small>{withIcons(status)}</small>}

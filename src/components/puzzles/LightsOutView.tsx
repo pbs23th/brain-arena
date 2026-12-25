@@ -1,3 +1,4 @@
+import { tr } from "../../i18n";
 import { GameIcon } from "../GameIcon";
 import { PuzzleNotice } from "../BoardNote";
 import { PuzzleActions } from "../PuzzleActions";
@@ -92,7 +93,7 @@ export const LightsOutView: React.FC<Props> = ({
       {isReveal && solClicks ? (
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center", alignItems: "center" }}>
           <span className="studio-pill emerald">
-            ✨ 정답 자동 재생 ({Math.min(replayStep, solClicks.length)} / {solClicks.length}수)
+            {tr`정답 자동 재생 (${Math.min(replayStep, solClicks.length)} / ${solClicks.length}수)`}
           </span>
           <button
             type="button"
@@ -100,21 +101,21 @@ export const LightsOutView: React.FC<Props> = ({
             style={{ padding: "6px 12px", fontSize: 12.5 }}
             onClick={() => setReplayRunId((n) => n + 1)}
           >
-            <Play size={14} /> 다시 재생
+            <Play size={14} />{tr` 다시 재생`}
           </button>
         </div>
       ) : (
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center" }}>
           <span className={`studio-pill ${outOfMoves ? "rose" : "amber"}`}>
-            남은 클릭: {Math.max(0, data.maxMoves - clicks.length)} / {data.maxMoves}회
+            {tr`남은 클릭: ${Math.max(0, data.maxMoves - clicks.length)} / ${data.maxMoves}회`}
           </span>
-          <span className="studio-pill cyan">최적 해답: {data.parMoves}수</span>
+          <span className="studio-pill cyan">{tr`최적 해답: ${data.parMoves}수`}</span>
         </div>
       )}
 
       {outOfMoves && (
         <PuzzleNotice>
-          <GameIcon e="⚠" />클릭 횟수를 모두 사용했습니다! 이미 누른 칸을 다시 눌러 취소하거나 [초기화]를 누르세요.
+          <GameIcon e="⚠" />{tr`클릭 횟수를 모두 사용했습니다! 이미 누른 칸을 다시 눌러 취소하거나 [초기화]를 누르세요.`}
         </PuzzleNotice>
       )}
 
@@ -207,7 +208,7 @@ export const LightsOutView: React.FC<Props> = ({
         <PuzzleActions>
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
             <button type="button" className="btn btn-ghost" onClick={reset} disabled={disabled}>
-              <RotateCcw size={15} /> 초기화
+              <RotateCcw size={15} />{tr` 초기화`}
             </button>
             {allOn && (
               <button
@@ -216,7 +217,7 @@ export const LightsOutView: React.FC<Props> = ({
                 disabled={disabled}
                 onClick={() => onSubmit({ lightsClicks: clicks })}
               >
-                정답 제출
+                {tr`정답 제출`}
               </button>
             )}
           </div>

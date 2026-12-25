@@ -1,3 +1,4 @@
+import { txt } from "../text";
 import type { BlindOmokPublicState, BlindOmokServerState, DuelPlayerRef } from "./types";
 
 export const BLIND_OMOK_SIZE = 9;
@@ -16,7 +17,7 @@ export function createBlindOmokDuel(
     turnStartedAt: now,
     turnEndsAt: now + BLIND_OMOK_TURN_MS,
     winnerIndex: null,
-    lastMessage: `흑돌(${players[0].name}) 선공! 돌은 착수 후 1.6초 뒤 보이지 않게 됩니다. (턴 15초 블리츠 · 흑 3-3 금수)`,
+    lastMessage: txt`흑돌(${players[0].name}) 선공! 돌은 착수 후 1.6초 뒤 보이지 않게 됩니다. (턴 15초 블리츠 · 흑 3-3 금수)`,
     size,
     board: Array.from({ length: size }, () => Array<number>(size).fill(-1)),
     moveCount: 0,
@@ -168,7 +169,7 @@ export function applyBlindOmokPlace(
     state.turnIndex = nextTurn;
     state.turnStartedAt = now;
     state.turnEndsAt = now + BLIND_OMOK_TURN_MS;
-    state.lastMessage = `⚠️ ${state.players[actorIndex].name}님 중복 착수 파울! 숨겨진 ${existing === 0 ? "흑돌" : "백돌"}이 공개되고 턴이 넘어갑니다.`;
+    state.lastMessage = txt`⚠️ ${state.players[actorIndex].name}님 중복 착수 파울! 숨겨진 ${existing === 0 ? "흑돌" : "백돌"}이 공개되고 턴이 넘어갑니다.`;
     return { ok: true, foul: true };
   }
 
@@ -192,22 +193,22 @@ export function applyBlindOmokPlace(
   if (winLine) {
     state.winnerIndex = actorIndex;
     state.winningLine = winLine;
-    state.winReason = `${state.players[actorIndex].name}님 5목 완성! (${state.moveCount}수)`;
-    state.lastMessage = `🏆 ${state.winReason}`;
+    state.winReason = txt`${state.players[actorIndex].name}님 5목 완성! (${state.moveCount}수)`;
+    state.lastMessage = txt`🏆 ${state.winReason}`;
     return { ok: true };
   }
 
   if (state.moveCount >= state.size * state.size) {
     state.winnerIndex = "draw";
     state.winReason = "모든 칸이 채워져 무승부입니다.";
-    state.lastMessage = `🏁 ${state.winReason}`;
+    state.lastMessage = txt`🏁 ${state.winReason}`;
     return { ok: true };
   }
 
   state.turnIndex = nextTurn;
   state.turnStartedAt = now;
   state.turnEndsAt = now + BLIND_OMOK_TURN_MS;
-  state.lastMessage = `${state.players[actorIndex].name}님이 착수했습니다 (${state.moveCount}수). ${state.players[nextTurn].name}님 차례!`;
+  state.lastMessage = txt`${state.players[actorIndex].name}님이 착수했습니다 (${state.moveCount}수). ${state.players[nextTurn].name}님 차례!`;
   return { ok: true };
 }
 
@@ -216,8 +217,8 @@ export function handleBlindOmokTimeout(state: BlindOmokServerState, now: number)
   const actor = state.turnIndex;
   const winner: 0 | 1 = actor === 0 ? 1 : 0;
   state.winnerIndex = winner;
-  state.winReason = `${state.players[actor].name}님 시간 초과! ${state.players[winner].name}님 승리!`;
-  state.lastMessage = `⏰ ${state.winReason}`;
+  state.winReason = txt`${state.players[actor].name}님 시간 초과! ${state.players[winner].name}님 승리!`;
+  state.lastMessage = txt`⏰ ${state.winReason}`;
   state.turnEndsAt = now;
 }
 

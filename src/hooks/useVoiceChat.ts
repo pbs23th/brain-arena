@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RoomPlayer, VoiceSignalPayload } from "../../shared/protocol";
 import type { VoiceSignalListener } from "./useRoomSocket";
@@ -150,7 +151,7 @@ export function useVoiceChat({
         .filter((d) => d.kind === "audioinput")
         .map((d, idx) => ({
           deviceId: d.deviceId,
-          label: d.label || `마이크 ${idx + 1}`,
+          label: d.label || tr`마이크 ${idx + 1}`,
         }));
       setAudioInputs(mics);
     } catch {
@@ -528,7 +529,7 @@ export function useVoiceChat({
       try {
         if (!wantListenOnly) {
           if (!navigator.mediaDevices?.getUserMedia) {
-            throw new Error("이 브라우저에서는 마이크 음성 채팅을 지원하지 않습니다. (HTTPS 환경 필요)");
+            throw new Error(tr`이 브라우저에서는 마이크 음성 채팅을 지원하지 않습니다. (HTTPS 환경 필요)`);
           }
           const preferredId = selectedDeviceIdRef.current;
           const stream = await navigator.mediaDevices.getUserMedia({
@@ -575,13 +576,13 @@ export function useVoiceChat({
       } catch (err) {
         const name = err instanceof DOMException ? err.name : "";
         if (name === "NotAllowedError" || name === "PermissionDeniedError") {
-          setError("마이크 권한이 차단되었습니다. 브라우저 주소창에서 마이크를 허용하거나 '듣기만 참여'를 이용하세요.");
+          setError(tr`마이크 권한이 차단되었습니다. 브라우저 주소창에서 마이크를 허용하거나 '듣기만 참여'를 이용하세요.`);
         } else if (name === "NotFoundError" || name === "DevicesNotFoundError") {
-          setError("연결된 마이크를 찾을 수 없습니다. '듣기만 참여'로 친구 목소리를 들을 수 있습니다.");
+          setError(tr`연결된 마이크를 찾을 수 없습니다. '듣기만 참여'로 친구 목소리를 들을 수 있습니다.`);
         } else if (name === "NotReadableError") {
-          setError("다른 앱이 마이크를 사용 중입니다. 마이크를 해제하거나 '듣기만 참여'를 선택하세요.");
+          setError(tr`다른 앱이 마이크를 사용 중입니다. 마이크를 해제하거나 '듣기만 참여'를 선택하세요.`);
         } else {
-          setError(err instanceof Error ? err.message : "음성 채팅 연결에 실패했습니다.");
+          setError(err instanceof Error ? err.message : tr`음성 채팅 연결에 실패했습니다.`);
         }
         cleanupAll(false);
       } finally {
@@ -698,7 +699,7 @@ export function useVoiceChat({
           }
         }
       } catch {
-        setError("선택한 마이크로 전환하지 못했습니다. 다른 입력 장치를 선택해 주세요.");
+        setError(tr`선택한 마이크로 전환하지 못했습니다. 다른 입력 장치를 선택해 주세요.`);
       }
     },
     [ensureAudioContext]

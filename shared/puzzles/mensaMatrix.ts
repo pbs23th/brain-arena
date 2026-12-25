@@ -1,3 +1,4 @@
+import { txt } from "../text";
 import { SeededRNG } from "../prng";
 import type {
   Difficulty,
@@ -189,8 +190,8 @@ function generatePatternLogicMensa(
     hint: explainMap[rule].hint,
     payload,
     secret: {
-      sampleAnswer: `${correctIndex + 1}번 보기`,
-      solutionText: `정답은 ${correctIndex + 1}번 보기입니다. (${explainMap[rule].explain})`,
+      sampleAnswer: txt`${correctIndex + 1}번 보기`,
+      solutionText: txt`정답은 ${correctIndex + 1}번 보기입니다. (${explainMap[rule].explain})`,
       canonical: correctIndex,
     },
   };
@@ -296,11 +297,11 @@ function generateMultiAttrMensa(
     difficulty,
     title: "3×3 다중 규칙 매트릭스",
     instruction: "보기의 도형과 색이 비슷해 보입니다! 회전 각도·모서리 점 이동·채우기·개수 규칙을 모두 정확히 찾아내세요.",
-    hint: `오른쪽으로 갈수록 ${rotStepCol}° 회전하며, 노란 모서리 점도 매 칸 일정 방향(${dotStepCol === 1 ? "시계" : "반시계"})으로 이동합니다!`,
+    hint: txt`오른쪽으로 갈수록 ${rotStepCol}° 회전하며, 노란 모서리 점도 매 칸 일정 방향(${dotStepCol === 1 ? "시계" : "반시계"})으로 이동합니다!`,
     payload,
     secret: {
-      sampleAnswer: `${correctIndex + 1}번 보기`,
-      solutionText: `정답은 ${correctIndex + 1}번 보기입니다. (가로 ${rotStepCol}°·세로 ${rotStepRow}° 회전, 모서리 점 이동, 도형·색·패턴·개수 라틴 방진 규칙 동시 적용)`,
+      sampleAnswer: txt`${correctIndex + 1}번 보기`,
+      solutionText: txt`정답은 ${correctIndex + 1}번 보기입니다. (가로 ${rotStepCol}°·세로 ${rotStepRow}° 회전, 모서리 점 이동, 도형·색·패턴·개수 라틴 방진 규칙 동시 적용)`,
       canonical: correctIndex,
     },
   };
@@ -322,7 +323,7 @@ export function verifyMensaMatrixPuzzle(
   const chosen = Number(submission.choice);
   if (!Number.isInteger(chosen)) return { correct: false, reason: "보기를 선택해 주세요." };
   if (chosen === puzzle.secret.canonical) {
-    return { correct: true, normalizedDisplay: `${chosen + 1}번 보기` };
+    return { correct: true, normalizedDisplay: txt`${chosen + 1}번 보기` };
   }
   return { correct: false, reason: "규칙에 맞지 않는 보기입니다." };
 }

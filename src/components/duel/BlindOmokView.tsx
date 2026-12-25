@@ -1,3 +1,4 @@
+import { tr } from "../../i18n";
 import { withIcons } from "../GameIcon";
 import React, { useEffect, useState } from "react";
 import type { BlindOmokPublicState, DuelAction } from "../../../shared/duel/types";
@@ -71,10 +72,10 @@ export const BlindOmokView: React.FC<Props> = ({ duel, playerId, clockOffsetMs, 
               }}
             />
             <span>{duel.players[idx].name}</span>
-            <span style={{ fontSize: 11, color: "#b5a98c" }}>{idx === 0 ? "흑" : "백"}</span>
+            <span style={{ fontSize: 11, color: "#b5a98c" }}>{idx === 0 ? tr`흑` : tr`백`}</span>
           </div>
         ))}
-        <span className="studio-pill mono">총 {duel.moveCount}수</span>
+        <span className="studio-pill">{tr`총 ${duel.moveCount}수`}</span>
       </div>
 
       <div style={{ fontSize: 13, fontWeight: 700, color: "#fef3c7", textAlign: "center" }}>

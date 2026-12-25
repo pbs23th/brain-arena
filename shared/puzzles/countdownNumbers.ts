@@ -1,3 +1,4 @@
+import { txt } from "../text";
 import { SeededRNG } from "../prng";
 import { parseAndEvalExpression } from "./makeTarget";
 import type {
@@ -94,13 +95,13 @@ export function generateCountdownNumbersPuzzle(
       type: "countdown_numbers",
       category: "math",
       difficulty,
-      title: `카운트다운 넘버스 (${target})`,
-      instruction: `6장의 카드 중 원하는 카드만(각 최대 1번) 사칙연산과 괄호로 조합해 정확히 [${target}]을 만드세요! (다중 수식 자동 인정)`,
+      title: txt`카운트다운 넘버스 (${target})`,
+      instruction: txt`6장의 카드 중 원하는 카드만(각 최대 1번) 사칙연산과 괄호로 조합해 정확히 [${target}]을 만드세요! (다중 수식 자동 인정)`,
       hint: "큰 수(100, 25)에 작은 수를 곱해 목표 근처까지 단번에 점프한 뒤 나머지를 더하거나 빼세요!",
       payload: { type: "countdown_numbers", numbers: fallbackCards, target },
       secret: {
         sampleAnswer: sampleExpr,
-        solutionText: `예시 정답: ${sampleExpr} = ${target} (카드를 중복 없이 사용해 ${target}이 되는 모든 수식 정답 인정!)`,
+        solutionText: txt`예시 정답: ${sampleExpr} = ${target} (카드를 중복 없이 사용해 ${target}이 되는 모든 수식 정답 인정!)`,
       },
     };
   }
@@ -116,13 +117,13 @@ export function generateCountdownNumbersPuzzle(
     type: "countdown_numbers",
     category: "math",
     difficulty,
-    title: `카운트다운 넘버스 (${target})`,
-    instruction: `6장의 카드 중 원하는 개수만(각 카드 최대 1번) 사칙연산(+, -, ×, ÷)과 괄호로 조합해 정확히 [${target}]을 만드세요!`,
-    hint: `큰 수(${larges.join(", ")})를 먼저 곱해 ${target} 근처까지 근접시킨 뒤 남은 작은 카드로 오차를 줄여보세요! (전부 다 쓸 필요 없음!)`,
+    title: txt`카운트다운 넘버스 (${target})`,
+    instruction: txt`6장의 카드 중 원하는 개수만(각 카드 최대 1번) 사칙연산(+, -, ×, ÷)과 괄호로 조합해 정확히 [${target}]을 만드세요!`,
+    hint: txt`큰 수(${larges.join(", ")})를 먼저 곱해 ${target} 근처까지 근접시킨 뒤 남은 작은 카드로 오차를 줄여보세요! (전부 다 쓸 필요 없음!)`,
     payload,
     secret: {
       sampleAnswer: sampleExpr,
-      solutionText: `예시 정답: ${sampleExpr} = ${target} (주어진 카드 중 일부만 써도 정확히 ${target}이 나오면 모두 정답 인정!)`,
+      solutionText: txt`예시 정답: ${sampleExpr} = ${target} (주어진 카드 중 일부만 써도 정확히 ${target}이 나오면 모두 정답 인정!)`,
     },
   };
 }
@@ -147,7 +148,7 @@ export function verifyCountdownNumbersPuzzle(
     if (idx === -1) {
       return {
         correct: false,
-        reason: `카드에 없거나 중복 사용된 숫자(${n})가 있습니다. 주어진 6장 중 각 최대 1번만 사용하세요.`,
+        reason: txt`카드에 없거나 중복 사용된 숫자(${n})가 있습니다. 주어진 6장 중 각 최대 1번만 사용하세요.`,
       };
     }
     remaining.splice(idx, 1);
@@ -157,7 +158,7 @@ export function verifyCountdownNumbersPuzzle(
     const rounded = Math.round(parsed.value * 1000) / 1000;
     return {
       correct: false,
-      reason: `계산 결과가 ${rounded}입니다. 목표값은 ${puzzle.payload.target}입니다.`,
+      reason: txt`계산 결과가 ${rounded}입니다. 목표값은 ${puzzle.payload.target}입니다.`,
     };
   }
 

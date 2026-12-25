@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import { GameIcon } from "./GameIcon";
 import React, { useEffect, useState } from "react";
 import { Music, SlidersHorizontal, Volume2, VolumeX, X } from "lucide-react";
@@ -69,7 +70,7 @@ export const AudioControlDock: React.FC<Props> = ({ voiceActive = false }) => {
               fontWeight: 900,
             }}
           >
-            <span><GameIcon e="🎵" />사운드 설정</span>
+            <span><GameIcon e="🎵" />{tr`사운드 설정`}</span>
             <button
               type="button"
               onClick={() => setOpen(false)}
@@ -80,7 +81,7 @@ export const AudioControlDock: React.FC<Props> = ({ voiceActive = false }) => {
                 cursor: "pointer",
                 padding: 2,
               }}
-              aria-label="닫기"
+              aria-label={tr`닫기`}
             >
               <X size={14} />
             </button>
@@ -89,7 +90,7 @@ export const AudioControlDock: React.FC<Props> = ({ voiceActive = false }) => {
           {/* BGM Slider */}
           <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
             <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, fontWeight: 700 }}>
-              <span>배경음악 (BGM)</span>
+              <span>{tr`배경음악 (BGM)`}</span>
               <span className="mono" style={{ color: "#d6ba91" }}>
                 {settings.bgmEnabled ? `${Math.round(settings.bgmVolume * 100)}%` : "OFF"}
               </span>
@@ -105,14 +106,14 @@ export const AudioControlDock: React.FC<Props> = ({ voiceActive = false }) => {
                 soundEngine.updateSettings({ bgmVolume: v, bgmEnabled: v > 0 });
               }}
               style={{ width: "100%", accentColor: "#d4a03c", cursor: "pointer" }}
-              aria-label="배경음악 볼륨"
+              aria-label={tr`배경음악 볼륨`}
             />
           </div>
 
           {/* SFX Slider */}
           <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
             <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, fontWeight: 700 }}>
-              <span>효과음 (SFX)</span>
+              <span>{tr`효과음 (SFX)`}</span>
               <span className="mono" style={{ color: "#d6ba91" }}>
                 {settings.sfxEnabled ? `${Math.round(settings.sfxVolume * 100)}%` : "OFF"}
               </span>
@@ -129,13 +130,13 @@ export const AudioControlDock: React.FC<Props> = ({ voiceActive = false }) => {
               }}
               onPointerUp={() => soundEngine.playSfx("click")}
               style={{ width: "100%", accentColor: "#d4a03c", cursor: "pointer" }}
-              aria-label="효과음 볼륨"
+              aria-label={tr`효과음 볼륨`}
             />
           </div>
 
           {voiceActive && (
             <div style={{ fontSize: 11, color: "#cbe3bb", lineHeight: 1.4 }}>
-              <GameIcon e="🎧" />음성 채팅 중이라 BGM 볼륨이 자동으로 낮아져 있습니다.
+              <GameIcon e="🎧" />{tr`음성 채팅 중이라 BGM 볼륨이 자동으로 낮아져 있습니다.`}
             </div>
           )}
         </div>
@@ -163,8 +164,8 @@ export const AudioControlDock: React.FC<Props> = ({ voiceActive = false }) => {
             soundEngine.updateSettings({ bgmEnabled: next });
             soundEngine.playSfx("switch");
           }}
-          title={settings.bgmEnabled ? "배경음악 끄기" : "배경음악 켜기"}
-          aria-label={settings.bgmEnabled ? "배경음악 끄기" : "배경음악 켜기"}
+          title={settings.bgmEnabled ? tr`배경음악 끄기` : tr`배경음악 켜기`}
+          aria-label={settings.bgmEnabled ? tr`배경음악 끄기` : tr`배경음악 켜기`}
           aria-pressed={settings.bgmEnabled}
           style={{
             display: "inline-flex",
@@ -193,8 +194,8 @@ export const AudioControlDock: React.FC<Props> = ({ voiceActive = false }) => {
             soundEngine.updateSettings({ sfxEnabled: next });
             if (next) soundEngine.playSfx("click");
           }}
-          title={settings.sfxEnabled ? "효과음 끄기" : "효과음 켜기"}
-          aria-label={settings.sfxEnabled ? "효과음 끄기" : "효과음 켜기"}
+          title={settings.sfxEnabled ? tr`효과음 끄기` : tr`효과음 켜기`}
+          aria-label={settings.sfxEnabled ? tr`효과음 끄기` : tr`효과음 켜기`}
           aria-pressed={settings.sfxEnabled}
           style={{
             display: "inline-flex",
@@ -218,7 +219,7 @@ export const AudioControlDock: React.FC<Props> = ({ voiceActive = false }) => {
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          title="볼륨 세부 조절"
+          title={tr`볼륨 세부 조절`}
           style={{
             display: "inline-flex",
             alignItems: "center",
@@ -231,7 +232,7 @@ export const AudioControlDock: React.FC<Props> = ({ voiceActive = false }) => {
             color: "#f8e7bc",
             cursor: "pointer",
           }}
-          aria-label="볼륨 세부 조절"
+          aria-label={tr`볼륨 세부 조절`}
         >
           <SlidersHorizontal size={13} />
         </button>

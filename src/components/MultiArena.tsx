@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import { GameIcon, withIcons } from "./GameIcon";
 import { assetUrl } from "../platform/env";
 import { BoardNote, PuzzleNoticeTarget } from "./BoardNote";
@@ -155,18 +156,18 @@ export const MultiArena: React.FC<Props> = ({
         : roundTotalSec;
   const watchLabel = duel
     ? duel.winnerIndex !== null
-      ? "대결 종료"
+      ? tr`대결 종료`
       : duel.players[duel.turnIndex].id === playerId
-        ? "내 차례!"
-        : "상대 차례"
+        ? tr`내 차례!`
+        : tr`상대 차례`
     : snapshot.phase === "reveal"
       ? snapshot.revealPaused
-        ? "해설 일시정지"
-        : "다음 라운드"
+        ? tr`해설 일시정지`
+        : tr`다음 라운드`
       : isBriefing
-        ? "라운드 브리핑"
+        ? tr`라운드 브리핑`
         : snapshot.graceEndsAt
-          ? "추가 득점!"
+          ? tr`추가 득점!`
           : `ROUND ${snapshot.roundNumber}/${snapshot.totalRounds}`;
 
   const buzzRemainingSec = activeBuzz ? Math.max(0, Math.ceil((activeBuzz.expiresAt - now) / 1000)) : 0;
@@ -374,19 +375,19 @@ export const MultiArena: React.FC<Props> = ({
 
     if (!p.connected) {
       mood = "offline";
-      statusTag = "오프라인";
+      statusTag = tr`오프라인`;
     } else if (activeBuzz?.playerId === p.id) {
       mood = "buzzing";
-      statusTag = `🔔 정답!! (${buzzRemainingSec}s)`;
+      statusTag = tr`🔔 정답!! (${buzzRemainingSec}s)`;
     } else if (p.solvedRank) {
       mood = "solved";
-      statusTag = winInfo ? `🏆 ${p.solvedRank}등 +${winInfo.points}` : `🏆 ${p.solvedRank}등 정답!`;
+      statusTag = winInfo ? tr`🏆 ${p.solvedRank}등 +${winInfo.points}` : tr`🏆 ${p.solvedRank}등 정답!`;
     } else if (p.lockedOut) {
       mood = "wrong";
-      statusTag = "❌ 탈락";
+      statusTag = tr`❌ 탈락`;
     } else if (isCooling) {
       mood = "wrong";
-      statusTag = "💦 쿨타임";
+      statusTag = tr`💦 쿨타임`;
     }
 
     const recentChat = recentBubbleByPlayer.get(p.id);
@@ -415,27 +416,27 @@ export const MultiArena: React.FC<Props> = ({
           <div className="match-brand">BRAIN ARENA</div>
           <div className="match-round">
             {duel
-              ? `1:1 데스매치 · ${DUEL_GAME_METAS[duel.gameType].title}`
+              ? tr`1:1 데스매치 · ${DUEL_GAME_METAS[duel.gameType].title}`
               : snapshot.settings.matchFormat === "team"
-                ? `팀전 · ROUND ${snapshot.roundNumber} / ${snapshot.totalRounds}${snapshot.roundStageLabel ? ` · ${snapshot.roundStageLabel}` : ""}`
+                ? tr`팀전 · ROUND ${snapshot.roundNumber} / ${snapshot.totalRounds}${snapshot.roundStageLabel ? ` · ${tr(snapshot.roundStageLabel)}` : ""}`
                 : snapshot.settings.matchFormat === "duel"
-                  ? `1:1 스피드전 · ROUND ${snapshot.roundNumber} / ${snapshot.totalRounds}${snapshot.roundStageLabel ? ` · ${snapshot.roundStageLabel}` : ""}`
-                  : `ROUND ${snapshot.roundNumber} / ${snapshot.totalRounds}${snapshot.roundStageLabel ? ` · ${snapshot.roundStageLabel}` : ""}`}
+                  ? tr`1:1 스피드전 · ROUND ${snapshot.roundNumber} / ${snapshot.totalRounds}${snapshot.roundStageLabel ? ` · ${tr(snapshot.roundStageLabel)}` : ""}`
+                  : `ROUND ${snapshot.roundNumber} / ${snapshot.totalRounds}${snapshot.roundStageLabel ? ` · ${tr(snapshot.roundStageLabel)}` : ""}`}
           </div>
           <button type="button" className="match-exit" onClick={requestLeave}>
-            <LogOut size={14} /> {snapshot.phase === "finished" || (duel && duel.winnerIndex !== null) ? "방 나가기" : "경기 중단"}
+            <LogOut size={14} /> {snapshot.phase === "finished" || (duel && duel.winnerIndex !== null) ? tr`방 나가기` : tr`경기 중단`}
           </button>
         </header>
-        <aside className="match-ledger mp-ledger" aria-label="참가자 점수표">
+        <aside className="match-ledger mp-ledger" aria-label={tr`참가자 점수표`}>
           <div className="mp-heading">
             <PocketWatchTimer remainingSec={remainingSec} totalSec={watchTotalSec}
               urgent={snapshot.phase === "playing" && (Boolean(snapshot.graceEndsAt) || remainingSec <= 10)}
               size={60} />
             <div>
               <h2>{snapshot.settings.matchFormat === "team"
-                ? `팀전 ${studioContestants.filter(p => p.team === "red").length} : ${studioContestants.filter(p => p.team === "blue").length}`
-                : snapshot.settings.matchFormat === "duel" ? "1:1 대결" : "개인전"}</h2>
-              <small>{snapshot.roomCode} · {!duel && (mode === "race" ? "레이스 · " : "부저 · ")}{watchLabel}</small>
+                ? tr`팀전 ${studioContestants.filter(p => p.team === "red").length} : ${studioContestants.filter(p => p.team === "blue").length}`
+                : snapshot.settings.matchFormat === "duel" ? tr`1:1 대결` : tr`개인전`}</h2>
+              <small>{snapshot.roomCode} · {!duel && (mode === "race" ? tr`레이스 · ` : tr`부저 · `)}{watchLabel}</small>
             </div>
           </div>
           <MultiplayerScores players={studioContestants.filter(p => !p.spectator)}
@@ -462,8 +463,8 @@ export const MultiArena: React.FC<Props> = ({
             {duel && (
               <div className="match-round-sheet" style={{ flex: 1 }}>
                 {feedback && !feedback.correct && (
-                  <BoardNote label="안내" onClose={clearFeedback}>
-                    <span role="status">{feedback.reason ?? "실행할 수 없습니다."}</span>
+                  <BoardNote label={tr`안내`} onClose={clearFeedback}>
+                    <span role="status">{feedback.reason ?? tr`실행할 수 없습니다.`}</span>
                   </BoardNote>
                 )}
                 <div className="puzzle-stage scroll-thin" style={{ height: "auto", flex: 1, padding: "14px 12px" }}>
@@ -488,16 +489,16 @@ export const MultiArena: React.FC<Props> = ({
                 <h2 className="serif-title" style={{ margin: "0 0 6px", fontSize: 34, fontWeight: 900 }}>
                   {snapshot.settings.matchFormat === "team" && snapshot.teamScores
                     ? snapshot.teamScores.red > snapshot.teamScores.blue
-                      ? withIcons("🔴 레드 팀 최종 우승!")
+                      ? withIcons(tr`🔴 레드 팀 최종 우승!`)
                       : snapshot.teamScores.blue > snapshot.teamScores.red
-                        ? withIcons("🔵 블루 팀 최종 우승!")
-                        : withIcons("🤝 레드 vs 블루 무승부!")
-                    : "최종 결과 발표!"}
+                        ? withIcons(tr`🔵 블루 팀 최종 우승!`)
+                        : withIcons(tr`🤝 레드 vs 블루 무승부!`)
+                    : tr`최종 결과 발표!`}
                 </h2>
                 <p style={{ margin: "0 0 22px", color: "var(--muted)", fontWeight: 600 }}>
                   {snapshot.settings.matchFormat === "team" && snapshot.teamScores
-                    ? `레드 팀 ${snapshot.teamScores.red}점 vs 블루 팀 ${snapshot.teamScores.blue}점`
-                    : "모든 라운드가 종료되었습니다. 테이블 최강 두뇌를 확인하세요!"}
+                    ? tr`레드 팀 ${snapshot.teamScores.red}점 vs 블루 팀 ${snapshot.teamScores.blue}점`
+                    : tr`모든 라운드가 종료되었습니다. 테이블 최강 두뇌를 확인하세요!`}
                 </p>
 
                 <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 24 }}>
@@ -529,8 +530,8 @@ export const MultiArena: React.FC<Props> = ({
                         <img className="result-portrait" alt="" src={assetUrl('lobby-art/portrait-' + (p.portrait ?? snapshot.players.findIndex(player => player.id === p.id) % 4) + '.png')} />
                         <span style={{ fontWeight: 900, fontSize: 17 }}>{p.name}</span>
                       </div>
-                      <span className="mono" style={{ fontSize: 22, fontWeight: 900 }}>
-                        {p.score}점
+                      <span style={{ fontSize: 22, fontWeight: 900 }}>
+                        {tr`${p.score}점`}
                       </span>
                     </div>
                   ))}
@@ -553,20 +554,20 @@ export const MultiArena: React.FC<Props> = ({
                           <GameIcon e="⚔" />{" "}
                           {sortedPlayers.length >= 2 &&
                           Math.abs(sortedPlayers[0].score - sortedPlayers[1].score) <= 150
-                            ? "초접전! 상위 2인 결승 데스매치"
-                            : "상위 2인 결승 1:1 데스매치"}
+                            ? tr`초접전! 상위 2인 결승 데스매치`
+                            : tr`상위 2인 결승 1:1 데스매치`}
                         </button>
                       )}
                     <button type="button" className="btn btn-primary" onClick={onStartGame}>
-                      <RotateCcw size={16} /> 같은 멤버로 다시 대결
+                      <RotateCcw size={16} />{tr` 같은 멤버로 다시 대결`}
                     </button>
                     <button type="button" className="btn btn-ghost" onClick={onReturnLobby}>
-                      대기실 설정으로 돌아가기
+                      {tr`대기실 설정으로 돌아가기`}
                     </button>
                   </div>
                 ) : (
                   <div style={{ color: "var(--muted)", fontSize: 14.5, fontWeight: 700 }}>
-                    방장이 다음 게임을 준비 중입니다...
+                    {tr`방장이 다음 게임을 준비 중입니다...`}
                   </div>
                 )}
               </div>
@@ -589,7 +590,6 @@ export const MultiArena: React.FC<Props> = ({
                   <div className="board-caption" style={{ height: "auto", overflow: "visible" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 7, marginBottom: 2, flexWrap: "wrap" }}>
                       <span
-                        className="mono"
                         style={{
                           fontSize: 11,
                           fontWeight: 900,
@@ -599,18 +599,18 @@ export const MultiArena: React.FC<Props> = ({
                           color: "#fff8eb",
                         }}
                       >
-                        {CATEGORY_LABELS[snapshot.puzzle.category]}
+                        {tr(CATEGORY_LABELS[snapshot.puzzle.category])}
                       </span>
                       <h2 style={{ margin: 0, fontSize: 17, fontWeight: 900, color: "#231812", lineHeight: 1.2 }}>
-                        {snapshot.puzzle.title}
+                        {tr(snapshot.puzzle.title)}
                       </h2>
                     </div>
                     <p
                       className="board-rule-text"
                       style={{ margin: 0, maxHeight: "none", overflow: "visible", fontSize: 13, lineHeight: 1.38 }}
-                      aria-label={snapshot.puzzle.title}
+                      aria-label={tr(snapshot.puzzle.title)}
                     >
-                      {snapshot.puzzle.instruction}
+                      {tr(snapshot.puzzle.instruction)}
                     </p>
                   </div>
 
@@ -620,9 +620,9 @@ export const MultiArena: React.FC<Props> = ({
                         className={`btn ${whiteboardOn ? "btn-primary" : "btn-ghost"}`}
                         style={{ padding: "7px 12px", fontSize: 12.5 }}
                         onClick={() => setWhiteboardOn((v) => !v)}
-                        title="유리 칠판 메모 전환 (단축키 W)"
+                        title={tr`유리 칠판 메모 전환 (단축키 W)`}
                       >
-                        <PenTool size={14} /> {whiteboardOn ? "메모 ON [W]" : "유리 칠판 [W]"}
+                        <PenTool size={14} /> {whiteboardOn ? tr`메모 ON [W]` : tr`유리 칠판 [W]`}
                       </button>
                       <button
                         type="button"
@@ -632,13 +632,13 @@ export const MultiArena: React.FC<Props> = ({
                         onClick={() => snapshot.hintRevealed ? setHintDismissed(false) : onRequestHint()}
                         title={
                           snapshot.hintRevealed
-                            ? "개인 힌트 다시 보기 (단축키 H)"
+                            ? tr`개인 힌트 다시 보기 (단축키 H)`
                             : canRequestHint
-                              ? "나만 볼 수 있는 개인 힌트 열기 (정답 시 -25점 · 단축키 H)"
-                              : "15초 후 개인 힌트 사용 가능 (정답 시 -25점)"
+                              ? tr`나만 볼 수 있는 개인 힌트 열기 (정답 시 -25점 · 단축키 H)`
+                              : tr`15초 후 개인 힌트 사용 가능 (정답 시 -25점)`
                         }
                       >
-                        <Lightbulb size={14} color="#b45309" /> {snapshot.hintRevealed ? "힌트 [H]" : "힌트 (-25점)"}
+                        <Lightbulb size={14} color="#b45309" /> {snapshot.hintRevealed ? tr`힌트 [H]` : tr`힌트 (-25점)`}
                       </button>
                     </div>
                 </div>
@@ -646,11 +646,11 @@ export const MultiArena: React.FC<Props> = ({
                 <div className="board-layer-frame">
                   <div className="board-note-stack">
 
-                    {snapshot.phase === "playing" && snapshot.hintRevealed && !hintDismissed && <BoardNote label="힌트" onClose={() => setHintDismissed(true)}>
-                      <strong>힌트</strong> {snapshot.puzzle.hint}
+                    {snapshot.phase === "playing" && snapshot.hintRevealed && !hintDismissed && <BoardNote label={tr`힌트`} onClose={() => setHintDismissed(true)}>
+                      <strong>{tr`힌트`}</strong> {tr(snapshot.puzzle.hint)}
                     </BoardNote>}
-                    {snapshot.phase === "playing" && feedback && !feedback.correct && <BoardNote label="풀이 결과" onClose={clearFeedback}>
-                      <span role="status">{feedback.reason ?? "오답입니다!"} {isCoolingDown && ` · ${(cooldownLeftMs / 1000).toFixed(1)}초 대기`}</span>
+                    {snapshot.phase === "playing" && feedback && !feedback.correct && <BoardNote label={tr`풀이 결과`} onClose={clearFeedback}>
+                      <span role="status">{feedback.reason ?? tr`오답입니다!`} {isCoolingDown && tr` · ${(cooldownLeftMs / 1000).toFixed(1)}초 대기`}</span>
                     </BoardNote>}
                     <div className="board-local-notes" ref={setNoticeTarget} />
                   </div>
@@ -684,20 +684,20 @@ export const MultiArena: React.FC<Props> = ({
                             ROUND {snapshot.roundNumber} / {snapshot.totalRounds}
                           </span>
                           <span className="studio-pill cyan">
-                            {CATEGORY_LABELS[snapshot.puzzle.category]}
+                            {tr(CATEGORY_LABELS[snapshot.puzzle.category])}
                           </span>
                           {snapshot.roundStageLabel && (
-                            <span className="studio-pill rose">{snapshot.roundStageLabel}</span>
+                            <span className="studio-pill rose">{tr(snapshot.roundStageLabel)}</span>
                           )}
                         </div>
                         <h3 className="serif-title" style={{ margin: 0, fontSize: 28, color: "#fef3c7", fontWeight: 900 }}>
-                          {snapshot.puzzle.title}
+                          {tr(snapshot.puzzle.title)}
                         </h3>
                         <p style={{ margin: 0, maxWidth: 560, fontSize: 15, lineHeight: 1.55, color: "#e6dcc3" }}>
-                          {snapshot.puzzle.instruction}
+                          {tr(snapshot.puzzle.instruction)}
                         </p>
-                        <div className="mono" style={{ marginTop: 6, fontSize: 22, fontWeight: 900, color: "#f6d584" }}>
-                          {Math.ceil(briefingLeftSec)}초 후 시작!
+                        <div style={{ marginTop: 6, fontSize: 22, fontWeight: 900, color: "#f6d584" }}>
+                          {tr`${Math.ceil(briefingLeftSec)}초 후 시작!`}
                         </div>
                       </div>
                     )}
@@ -719,69 +719,69 @@ export const MultiArena: React.FC<Props> = ({
             )}
           </div>
           {snapshot.phase === "reveal" && snapshot.reveal && (
-            <footer className="match-actionbar match-reveal-bar" aria-label="라운드 해설">
+            <footer className="match-actionbar match-reveal-bar" aria-label={tr`라운드 해설`}>
               {closedRevealId !== snapshot.puzzle?.id && (
-                <section className="match-solution-note" id="match-solution-note" aria-label="문제 해설">
-                  <strong>예시 정답 · {snapshot.reveal.sampleAnswer}</strong>
-                  <p>{snapshot.reveal.solutionText}</p>
+                <section className="match-solution-note" id="match-solution-note" aria-label={tr`문제 해설`}>
+                  <strong>{tr`예시 정답 · ${snapshot.reveal.sampleAnswer}`}</strong>
+                  <p>{tr(snapshot.reveal.solutionText)}</p>
                   {snapshot.reveal.winners.map(w => (
-                    <span key={w.playerId}>#{w.rank} {w.playerName} (+{w.points}점 · {(w.timeMs / 1000).toFixed(1)}초) </span>
+                    <span key={w.playerId}>{tr`#${w.rank} ${w.playerName} (+${w.points}점 · ${(w.timeMs / 1000).toFixed(1)}초) `}</span>
                   ))}
                 </section>
               )}
               <button type="button" className="btn btn-ghost"
                 aria-expanded={closedRevealId !== snapshot.puzzle?.id}
                 onClick={() => setClosedRevealId(closedRevealId === snapshot.puzzle?.id ? null : snapshot.puzzle?.id ?? null)}>
-                {closedRevealId === snapshot.puzzle?.id ? "해설 보기" : "해설 접기"}
+                {closedRevealId === snapshot.puzzle?.id ? tr`해설 보기` : tr`해설 접기`}
               </button>
               <span>
                 {snapshot.revealPaused
-                  ? withIcons("⏸ 해설 일시정지 중")
-                  : `${Math.max(0, Math.ceil((snapshot.reveal.nextRoundAt - now) / 1000))}초 후 진행`}
+                  ? withIcons(tr`⏸ 해설 일시정지 중`)
+                  : tr`${Math.max(0, Math.ceil((snapshot.reveal.nextRoundAt - now) / 1000))}초 후 진행`}
               </span>
               {isHost && onToggleRevealPause && (
                 <button type="button" className="btn btn-ghost" onClick={onToggleRevealPause}>
                   {snapshot.revealPaused ? (
                     <>
-                      <Play size={14} /> 재개
+                      <Play size={14} />{tr` 재개`}
                     </>
                   ) : (
                     <>
-                      <Pause size={14} /> 해설 더 보기
+                      <Pause size={14} />{tr` 해설 더 보기`}
                     </>
                   )}
                 </button>
               )}
               {isHost && <button type="button" className="btn btn-primary" onClick={onNextRound}>
-                {snapshot.roundNumber >= snapshot.totalRounds ? "최종 결과" : "다음 라운드"} <ArrowRight size={15} />
+                {snapshot.roundNumber >= snapshot.totalRounds ? tr`최종 결과` : tr`다음 라운드`} <ArrowRight size={15} />
               </button>}
             </footer>
           )}
           {!duel && snapshot.phase === "playing" && (
-            <footer className="match-actionbar" aria-label="라운드 조작대">
+            <footer className="match-actionbar" aria-label={tr`라운드 조작대`}>
               {isSpectator ? (
-                <span><GameIcon e="👀" />현재 라운드를 관전 중입니다</span>
+                <span><GameIcon e="👀" />{tr`현재 라운드를 관전 중입니다`}</span>
               ) : isBriefing ? (
-                <span><GameIcon e="🎬" />라운드 브리핑 중 · {Math.ceil(briefingLeftSec)}초 후 시작!</span>
+                <span><GameIcon e="🎬" />{tr`라운드 브리핑 중 · ${Math.ceil(briefingLeftSec)}초 후 시작!`}</span>
               ) : (
                 <>
                   {mode === "buzzer" && !activeBuzz && !alreadySolved && !isLockedOut && (
                     <>
                       <button type="button" className="btn btn-buzzer" onClick={onBuzz} disabled={!connected || isBriefing}>
-                        <Bell size={18} /> 부저 누르기 <kbd style={{ fontSize: 11, padding: "1px 5px", borderRadius: 4, background: "rgba(0,0,0,0.28)", marginLeft: 4 }}>SPACE</kbd>
+                        <Bell size={18} />{tr` 부저 누르기 `}<kbd style={{ fontSize: 11, padding: "1px 5px", borderRadius: 4, background: "rgba(0,0,0,0.28)", marginLeft: 4 }}>SPACE</kbd>
                       </button>
                       <span style={{ fontSize: 12.5, fontWeight: 700 }}>
-                        <GameIcon e="🔔" />답을 알면 [SPACE] 또는 부저를 눌러 도전하세요!
+                        <GameIcon e="🔔" />{tr`답을 알면 [SPACE] 또는 부저를 눌러 도전하세요!`}
                       </span>
                     </>
                   )}
-                  {someoneElseBuzzes && <span>{activeBuzz?.playerName}님 도전 중 · {buzzRemainingSec}초</span>}
-                  {isLockedOut && !someoneElseBuzzes && <span>이번 라운드 관전 중</span>}
-                  {alreadySolved && <span>정답 통과 · {me?.solvedRank}등</span>}
+                  {someoneElseBuzzes && <span>{tr`${activeBuzz?.playerName}님 도전 중 · ${buzzRemainingSec}초`}</span>}
+                  {isLockedOut && !someoneElseBuzzes && <span>{tr`이번 라운드 관전 중`}</span>}
+                  {alreadySolved && <span>{tr`정답 통과 · ${me?.solvedRank}등`}</span>}
                   <div className="match-docked-controls" ref={setActionDock}
                     hidden={alreadySolved || isLockedOut || (mode === "buzzer" && !iHoldBuzz)} />
                   {!alreadySolved && !isLockedOut && (mode === "race" || iHoldBuzz) && (
-                    <span className="match-direct-answer">문제판에서 답을 선택하세요</span>
+                    <span className="match-direct-answer">{tr`문제판에서 답을 선택하세요`}</span>
                   )}
                 </>
               )}
@@ -794,20 +794,20 @@ export const MultiArena: React.FC<Props> = ({
           messages={snapshot.chat}
           onSend={onSendChat}
           disabled={!connected}
-          title="메모 · 채팅"
+          title={tr`메모 · 채팅`}
           teamMode={snapshot.settings.matchFormat === "team"}
           myTeam={me?.team}
         />
       </div>
       <ConfirmModal
         open={leaveConfirmOpen}
-        title="경기 중단 확인"
+        title={tr`경기 중단 확인`}
         message={
           duel && duel.winnerIndex === null && duel.players.some((p) => p.id === playerId)
-            ? "1:1 대결 도중에 나가면 즉시 기권 패배 처리됩니다. 정말 나가시겠습니까?"
-            : "진행 중인 경기를 중단하고 방에서 나가시겠습니까?"
+            ? tr`1:1 대결 도중에 나가면 즉시 기권 패배 처리됩니다. 정말 나가시겠습니까?`
+            : tr`진행 중인 경기를 중단하고 방에서 나가시겠습니까?`
         }
-        confirmLabel="경기 중단"
+        confirmLabel={tr`경기 중단`}
         danger
         onCancel={() => setLeaveConfirmOpen(false)}
         onConfirm={() => {

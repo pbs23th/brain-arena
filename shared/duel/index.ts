@@ -1,3 +1,4 @@
+import { txt } from "../text";
 import {
   applyBlackWhitePick,
   createBlackWhiteDuel,
@@ -93,8 +94,8 @@ export function applyDuelAction(
     if (state.gameType === "wall_go" || state.gameType === "monorail") {
       state.subPhase = "finished";
     }
-    state.winReason = `${state.players[actorIndex].name}님 기권! ${state.players[winner].name}님 승리!`;
-    state.lastMessage = `🏳️ ${state.winReason}`;
+    state.winReason = txt`${state.players[actorIndex].name}님 기권! ${state.players[winner].name}님 승리!`;
+    state.lastMessage = txt`🏳️ ${state.winReason}`;
     return { ok: true };
   }
 

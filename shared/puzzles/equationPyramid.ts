@@ -1,3 +1,4 @@
+import { txt } from "../text";
 import { SeededRNG } from "../prng";
 import { evalThreeTermExpr } from "./sameNumberBoard";
 import type {
@@ -119,13 +120,13 @@ function tryGenerateEquationPyramid(
     type: "equation_pyramid",
     category: "math",
     difficulty,
-    title: `수식 피라미드 (목표 ${target})`,
-    instruction: `피라미드에서 위·아래로 맞닿은 타일 5개(숫자→기호→숫자→기호→숫자)를 이어 결과가 [${target}]이 되게 만드세요! (곱셈 × 우선 계산)`,
-    hint: `${firstTile.row + 1}층의 숫자 '${firstTile.value}'에서 시작하는 연결 경로를 찾아보세요!`,
+    title: txt`수식 피라미드 (목표 ${target})`,
+    instruction: txt`피라미드에서 위·아래로 맞닿은 타일 5개(숫자→기호→숫자→기호→숫자)를 이어 결과가 [${target}]이 되게 만드세요! (곱셈 × 우선 계산)`,
+    hint: txt`${firstTile.row + 1}층의 숫자 '${firstTile.value}'에서 시작하는 연결 경로를 찾아보세요!`,
     payload,
     secret: {
       sampleAnswer: `${sample.expr} = ${target}`,
-      solutionText: `예시 정답 경로: ${sample.expr} = ${target} (중복 없이 맞닿은 5개 타일로 ${target}이 나오는 모든 경로 정답 인정!)`,
+      solutionText: txt`예시 정답 경로: ${sample.expr} = ${target} (중복 없이 맞닿은 5개 타일로 ${target}이 나오는 모든 경로 정답 인정!)`,
       canonical: sample.path,
     },
   };
@@ -142,7 +143,7 @@ export function verifyEquationPyramidPuzzle(
   const { tiles, target, chainLength } = puzzle.payload;
 
   if (!Array.isArray(sel) || sel.length !== chainLength) {
-    return { correct: false, reason: `맞닿은 피라미드 타일 ${chainLength}개를 순서대로 선택하세요.` };
+    return { correct: false, reason: txt`맞닿은 피라미드 타일 ${chainLength}개를 순서대로 선택하세요.` };
   }
 
   const visited = new Set<number>();
@@ -168,7 +169,7 @@ export function verifyEquationPyramidPuzzle(
   const t = sel.map((i) => tiles[i].value);
   const val = evalThreeTermExpr(Number(t[0]), t[1], Number(t[2]), t[3], Number(t[4]));
   if (val !== target) {
-    return { correct: false, reason: `현재 수식(${t.join(" ")})의 값은 ${val}입니다. 목표값은 ${target}입니다!` };
+    return { correct: false, reason: txt`현재 수식(${t.join(" ")})의 값은 ${val}입니다. 목표값은 ${target}입니다!` };
   }
 
   return { correct: true, normalizedDisplay: `${t.join(" ")} = ${target}` };

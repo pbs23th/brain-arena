@@ -1,3 +1,4 @@
+import { tr } from "../../i18n";
 import { PuzzleActions } from "../PuzzleActions";
 import React, { useEffect, useState } from "react";
 import { Delete, RotateCcw } from "lucide-react";
@@ -63,7 +64,7 @@ export const MakeTargetView: React.FC<Props> = ({ data, puzzleId, disabled, onSu
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 18 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-        <span style={{ color: "var(--muted)", fontWeight: 700 }}>목표 숫자</span>
+        <span style={{ color: "var(--muted)", fontWeight: 700 }}>{tr`목표 숫자`}</span>
         <div
           className="mono"
           style={{
@@ -127,10 +128,10 @@ export const MakeTargetView: React.FC<Props> = ({ data, puzzleId, disabled, onSu
             {op}
           </button>
         ))}
-        <button type="button" className="btn btn-ghost" disabled={disabled} onClick={backspace} title="하나 지우기">
+        <button type="button" className="btn btn-ghost" disabled={disabled} onClick={backspace} title={tr`하나 지우기`}>
           <Delete size={16} />
         </button>
-        <button type="button" className="btn btn-ghost" disabled={disabled} onClick={clearAll} title="초기화">
+        <button type="button" className="btn btn-ghost" disabled={disabled} onClick={clearAll} title={tr`초기화`}>
           <RotateCcw size={16} />
         </button>
       </div>
@@ -142,12 +143,12 @@ export const MakeTargetView: React.FC<Props> = ({ data, puzzleId, disabled, onSu
             className="studio-input mono"
             value={expr}
             onChange={(e) => setExpr(e.target.value)}
-            placeholder="직접 입력하거나 위 카드를 클릭 (예: (8 - 4) * 6)"
+            placeholder={tr`직접 입력하거나 위 카드를 클릭 (예: (8 - 4) * 6)`}
             disabled={disabled}
             style={{ fontSize: 17, textAlign: "center", fontWeight: 700 }}
           />
           <button type="submit" className="btn btn-primary" disabled={disabled || !expr.trim()}>
-            제출
+            {tr`제출`}
           </button>
         </form>
       </PuzzleActions>

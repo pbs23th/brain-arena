@@ -1,3 +1,4 @@
+import { tr } from "../../i18n";
 import { PuzzleActions } from "../PuzzleActions";
 import React, { useEffect, useState } from "react";
 import type { BalanceScaleData, PuzzleSubmission } from "../../../shared/puzzles/types";
@@ -145,12 +146,12 @@ export const BalanceScaleView: React.FC<Props> = ({ data, puzzleId, disabled, on
             className="studio-input mono"
             value={val}
             onChange={(e) => setVal(e.target.value)}
-            placeholder="무게(숫자) 입력"
+            placeholder={tr`무게(숫자) 입력`}
             disabled={disabled}
             style={{ fontSize: 18, textAlign: "center", fontWeight: 700 }}
           />
           <button type="submit" className="btn btn-primary" disabled={disabled || !val.trim()}>
-            제출
+            {tr`제출`}
           </button>
         </form>
       </PuzzleActions>

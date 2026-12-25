@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import { withIcons } from "./GameIcon";
 import { IS_PORTAL } from "../platform/env";
 import React, { useEffect, useRef, useState } from "react";
@@ -96,7 +97,7 @@ export const ChatPanel: React.FC<Props> = ({
               fontStyle: "italic",
             }}
           >
-            테이블 노트에 첫 메시지를 남겨 보세요...
+            {tr`테이블 노트에 첫 메시지를 남겨 보세요...`}
           </div>
         )}
         {messages.map((m) => {
@@ -168,7 +169,7 @@ export const ChatPanel: React.FC<Props> = ({
                     color: m.team === "blue" ? "#1d4ed8" : "#b91c1c",
                   }}
                 >
-                  [팀]
+                  {tr`[팀]`}
                 </span>
               )}
               {isSpectatorMsg && (
@@ -180,7 +181,7 @@ export const ChatPanel: React.FC<Props> = ({
                     color: "#6d28d9",
                   }}
                 >
-                  [관전]
+                  {tr`[관전]`}
                 </span>
               )}
               <span
@@ -245,9 +246,9 @@ export const ChatPanel: React.FC<Props> = ({
               flexShrink: 0,
               cursor: "pointer",
             }}
-            title="전체 채팅 / 팀 전용 채팅 전환"
+            title={tr`전체 채팅 / 팀 전용 채팅 전환`}
           >
-            {channel === "team" ? "팀" : "전체"}
+            {channel === "team" ? tr`팀` : tr`전체`}
           </button>
         )}
         <input
@@ -255,7 +256,7 @@ export const ChatPanel: React.FC<Props> = ({
           className="studio-input"
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder={channel === "team" ? "팀원에게만 메시지..." : "메모 / 채팅 입력..."}
+          placeholder={channel === "team" ? tr`팀원에게만 메시지...` : tr`메모 / 채팅 입력...`}
           maxLength={200}
           disabled={disabled}
           style={{
@@ -271,8 +272,8 @@ export const ChatPanel: React.FC<Props> = ({
           className="btn btn-primary"
           disabled={disabled || !text.trim()}
           style={{ padding: "7px 11px", borderRadius: 5 }}
-          aria-label="전송"
-          title="메시지 전송"
+          aria-label={tr`전송`}
+          title={tr`메시지 전송`}
         >
           <Feather size={15} />
         </button>

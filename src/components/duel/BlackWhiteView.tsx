@@ -1,3 +1,4 @@
+import { tr } from "../../i18n";
 import { GameIcon, withIcons } from "../GameIcon";
 import React from "react";
 import type { BlackWhitePublicState, DuelAction } from "../../../shared/duel/types";
@@ -40,19 +41,19 @@ export const BlackWhiteView: React.FC<Props> = ({ duel, playerId, onAction }) =>
                 }}
               >
                 <div style={{ fontSize: 13, fontWeight: 900, marginBottom: 4 }}>
-                  {isLead && <span style={{ color: "#f2d184", marginRight: 4 }}>★선공</span>}
+                  {isLead && <span style={{ color: "#f2d184", marginRight: 4 }}>{tr`★선공`}</span>}
                   {p.name}
-                  {myIndex === idx && <span style={{ fontSize: 11, color: "#b5a98c" }}> (나)</span>}
+                  {myIndex === idx && <span style={{ fontSize: 11, color: "#b5a98c" }}>{tr` (나)`}</span>}
                 </div>
                 <div className="mono" style={{ fontSize: 28, fontWeight: 900, color: "#fffbeb", lineHeight: 1.1 }}>
                   {duel.scores[idx]}
                 </div>
                 <div style={{ display: "flex", justifyContent: "center", gap: 8, marginTop: 6, fontSize: 11.5 }}>
                   <span style={{ padding: "1px 7px", borderRadius: 4, background: "#111827", border: "1px solid #857a63", color: "#eae0c8" }}>
-                    흑 {blk}
+                    {tr`흑 ${blk}`}
                   </span>
                   <span style={{ padding: "1px 7px", borderRadius: 4, background: "#fbf4e1", color: "#1d1912", fontWeight: 800 }}>
-                    백 {wht}
+                    {tr`백 ${wht}`}
                   </span>
                 </div>
                 {submitted && (
@@ -69,7 +70,7 @@ export const BlackWhiteView: React.FC<Props> = ({ duel, playerId, onAction }) =>
                       border: "1.5px solid #d4a03c",
                     }}
                   >
-                    제출됨: {submitted === "black" ? "흑(짝수) ?" : "백(홀수) ?"}
+                    {tr`제출됨: ${submitted === "black" ? tr`흑(짝수) ?` : tr`백(홀수) ?`}`}
                   </div>
                 )}
               </div>
@@ -99,10 +100,10 @@ export const BlackWhiteView: React.FC<Props> = ({ duel, playerId, onAction }) =>
         <div>
           <div style={{ fontSize: 12, fontWeight: 800, color: "#d8ccb0", marginBottom: 8, textAlign: "center" }}>
             {isMyTurn
-              ? "낼 타일을 선택하세요 (짝수=흑, 홀수=백)"
+              ? tr`낼 타일을 선택하세요 (짝수=흑, 홀수=백)`
               : duel.myCurrentPick !== null
-                ? `내가 낸 타일: [${duel.myCurrentPick}] — 상대 선택 대기 중...`
-                : "상대가 타일을 고르는 중..."}
+                ? tr`내가 낸 타일: [${duel.myCurrentPick}] — 상대 선택 대기 중...`
+                : tr`상대가 타일을 고르는 중...`}
           </div>
           <div style={{ display: "flex", justifyContent: "center", gap: 8, flexWrap: "wrap" }}>
             {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((num) => {
@@ -160,7 +161,7 @@ export const BlackWhiteView: React.FC<Props> = ({ duel, playerId, onAction }) =>
           }}
         >
           <div style={{ fontSize: 11.5, fontWeight: 900, color: "#e9d5ff", textAlign: "center" }}>
-            <GameIcon e="📺" />방송 관전 시점 (양측 패 실시간 공개 · 출전자와 채팅/음성 격리 중)
+            <GameIcon e="📺" />{tr`방송 관전 시점 (양측 패 실시간 공개 · 출전자와 채팅/음성 격리 중)`}
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
             {[0, 1].map((idx) => {
@@ -180,7 +181,7 @@ export const BlackWhiteView: React.FC<Props> = ({ duel, playerId, onAction }) =>
                   <div style={{ fontSize: 11.5, fontWeight: 800, color: "#f3e8ff", marginBottom: 5 }}>
                     {p.name}
                     {curPick !== null && (
-                      <span style={{ marginLeft: 6, color: "#f5dda0" }}>· 이번 패 [{curPick}]</span>
+                      <span style={{ marginLeft: 6, color: "#f5dda0" }}>{tr`· 이번 패 [${curPick}]`}</span>
                     )}
                   </div>
                   <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
@@ -251,7 +252,6 @@ export const BlackWhiteView: React.FC<Props> = ({ duel, playerId, onAction }) =>
                 {h.shades.map((sh, i) => (
                   <span
                     key={i}
-                    className="mono"
                     style={{
                       width: 22,
                       height: 22,
@@ -265,12 +265,12 @@ export const BlackWhiteView: React.FC<Props> = ({ duel, playerId, onAction }) =>
                       border: h.winnerIndex === i ? "2px solid #6fa257" : "1px solid #857a63",
                     }}
                   >
-                    {h.numbers ? h.numbers[i] : sh === "black" ? "흑" : "백"}
+                    {h.numbers ? h.numbers[i] : sh === "black" ? tr`흑` : tr`백`}
                   </span>
                 ))}
               </div>
               <div style={{ fontSize: 10, fontWeight: 800, color: h.winnerIndex === "draw" ? "#b5a98c" : "#b0d49b" }}>
-                {h.winnerIndex === "draw" ? "무승부" : duel.players[h.winnerIndex].name.slice(0, 4)}
+                {h.winnerIndex === "draw" ? tr`무승부` : duel.players[h.winnerIndex].name.slice(0, 4)}
               </div>
             </div>
           ))}

@@ -1,3 +1,4 @@
+import { txt } from "../text";
 import { SeededRNG } from "../prng";
 import type {
   Difficulty,
@@ -189,7 +190,7 @@ export function generateLightsOutPuzzle(seed: number, difficulty: Difficulty): P
         : chosenClicks.length;
 
   const coordsText = chosenClicks
-    .map((idx) => `(${Math.floor(idx / size) + 1}행 ${(idx % size) + 1}열)`)
+    .map((idx) => txt`(${Math.floor(idx / size) + 1}행 ${(idx % size) + 1}열)`)
     .join(", ");
 
   const payload: LightsOutData = {
@@ -205,13 +206,13 @@ export function generateLightsOutPuzzle(seed: number, difficulty: Difficulty): P
     type: "lights_out",
     category: "grid",
     difficulty,
-    title: `전구 스위치 ${size}×${size} (${maxMoves}회 제한)`,
-    instruction: `칸을 누르면 본인+상하좌우가 반전됩니다. 최대 ${maxMoves}개 스위치 조합으로 모든 전구를 켜세요! (같은 칸을 다시 누르면 취소·횟수 복구)`,
-    hint: `같은 칸을 다시 누르면 클릭이 취소되어 횟수가 복구됩니다! 예시 최단 풀이에 포함된 스위치 2곳: (${Math.floor(chosenClicks[0] / size) + 1}행 ${(chosenClicks[0] % size) + 1}열), (${Math.floor(chosenClicks[1] / size) + 1}행 ${(chosenClicks[1] % size) + 1}열)`,
+    title: txt`전구 스위치 ${size}×${size} (${maxMoves}회 제한)`,
+    instruction: txt`칸을 누르면 본인+상하좌우가 반전됩니다. 최대 ${maxMoves}개 스위치 조합으로 모든 전구를 켜세요! (같은 칸을 다시 누르면 취소·횟수 복구)`,
+    hint: txt`같은 칸을 다시 누르면 클릭이 취소되어 횟수가 복구됩니다! 예시 최단 풀이에 포함된 스위치 2곳: (${Math.floor(chosenClicks[0] / size) + 1}행 ${(chosenClicks[0] % size) + 1}열), (${Math.floor(chosenClicks[1] / size) + 1}행 ${(chosenClicks[1] % size) + 1}열)`,
     payload,
     secret: {
-      sampleAnswer: `${chosenClicks.length}수 해결`,
-      solutionText: `예시 최단 풀이 (${chosenClicks.length}수): ${coordsText} 스위치를 순서 상관없이 1번씩 누르면 전체 점등됩니다.`,
+      sampleAnswer: txt`${chosenClicks.length}수 해결`,
+      solutionText: txt`예시 최단 풀이 (${chosenClicks.length}수): ${coordsText} 스위치를 순서 상관없이 1번씩 누르면 전체 점등됩니다.`,
       canonical: chosenClicks,
     },
   };
@@ -243,7 +244,7 @@ export function verifyLightsOutPuzzle(
   if (reduced.length > maxMoves) {
     return {
       correct: false,
-      reason: `최대 클릭 횟수(${maxMoves}회)를 초과했습니다! 누른 칸을 다시 눌러 취소하거나 초기화하세요.`,
+      reason: txt`최대 클릭 횟수(${maxMoves}회)를 초과했습니다! 누른 칸을 다시 눌러 취소하거나 초기화하세요.`,
     };
   }
   let board = [...initial];
@@ -251,8 +252,8 @@ export function verifyLightsOutPuzzle(
     board = applyLightsOutClick(board, size, idx);
   }
   if (board.every(Boolean)) {
-    return { correct: true, normalizedDisplay: `${reduced.length}수 만에 전체 점등!` };
+    return { correct: true, normalizedDisplay: txt`${reduced.length}수 만에 전체 점등!` };
   }
   const offCount = board.filter((v) => !v).length;
-  return { correct: false, reason: `아직 꺼진 전구가 ${offCount}개 남아 있습니다.` };
+  return { correct: false, reason: txt`아직 꺼진 전구가 ${offCount}개 남아 있습니다.` };
 }

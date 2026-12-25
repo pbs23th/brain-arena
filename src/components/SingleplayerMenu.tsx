@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import { GameIcon } from "./GameIcon";
 import "./MultiplayerMenu.css";
 import "./SoloDesk.css";
@@ -46,17 +47,17 @@ export const SingleplayerMenu: React.FC<Props> = ({
   const todayKey = getTodayDateKey();
   const todayBest = loadSoloMastery().dailyChallenges[todayKey];
 
-  const difficulties = <><option value="easy">쉬움</option><option value="normal">보통</option><option value="hard">어려움</option></>;
+  const difficulties = <><option value="easy">{tr`쉬움`}</option><option value="normal">{tr`보통`}</option><option value="hard">{tr`어려움`}</option></>;
   return (
-    <main className="register-screen" aria-label="싱글플레이">
+    <main className="register-screen" aria-label={tr`싱글플레이`}>
       <div className="register-book solo-register">
-        <button type="button" className="register-back" onClick={onBack}>← 메뉴로</button>
+        <button type="button" className="register-back" onClick={onBack}>{tr`← 메뉴로`}</button>
         <section className="register-page register-host">
-          <h1>AI 대결</h1>
-          <label>난이도<select value={duelDiff} onChange={e => setDuelDiff(e.target.value as Difficulty)}>{difficulties}</select></label>
-          <label>라운드 수<select value={duelRounds} onChange={e => setDuelRounds(Number(e.target.value))}>{[5,7,10].map(n => <option key={n} value={n}>{n}라운드</option>)}</select></label>
+          <h1>{tr`AI 대결`}</h1>
+          <label>{tr`난이도`}<select value={duelDiff} onChange={e => setDuelDiff(e.target.value as Difficulty)}>{difficulties}</select></label>
+          <label>{tr`라운드 수`}<select value={duelRounds} onChange={e => setDuelRounds(Number(e.target.value))}>{[5,7,10].map(n => <option key={n} value={n}>{tr`${n}라운드`}</option>)}</select></label>
           <SolveTimeSelect seconds={duelTime} onChange={setDuelTime} />
-          <button className="register-create" onClick={() => onStartSolo({mode:"ai_duel", difficulty:duelDiff, totalRounds:duelRounds, roundTimeSec:duelTime, selectedType:"all"})}>대결 시작</button>
+          <button className="register-create" onClick={() => onStartSolo({mode:"ai_duel", difficulty:duelDiff, totalRounds:duelRounds, roundTimeSec:duelTime, selectedType:"all"})}>{tr`대결 시작`}</button>
           <button
             type="button"
             onClick={() =>
@@ -70,17 +71,17 @@ export const SingleplayerMenu: React.FC<Props> = ({
             }
             className="register-minor"
           >
-            <GameIcon e="📅" />오늘의 챌린지 ({todayKey.slice(5)}){todayBest ? ` · 최고 ${todayBest.score}점` : ""}
+            <GameIcon e="📅" />{tr`오늘의 챌린지 (${todayKey.slice(5)})${todayBest ? tr` · 최고 ${todayBest.score}점` : ""}`}
           </button>
         </section>
         <section className="register-page register-guest">
-          <h2>자유 연습</h2>
-          <label>연습 종목<select value={practiceType} onChange={e => setPracticeType(e.target.value as PuzzleType | "all")}>
-            <option value="all">전체 랜덤</option>{ALL_PUZZLE_TYPES.map(t => <option key={t} value={t}>{PUZZLE_METAS[t].categoryLabel} · {PUZZLE_METAS[t].title}</option>)}
+          <h2>{tr`자유 연습`}</h2>
+          <label>{tr`연습 종목`}<select value={practiceType} onChange={e => setPracticeType(e.target.value as PuzzleType | "all")}>
+            <option value="all">{tr`전체 랜덤`}</option>{ALL_PUZZLE_TYPES.map(t => <option key={t} value={t}>{tr(PUZZLE_METAS[t].categoryLabel)} · {tr(PUZZLE_METAS[t].title)}</option>)}
           </select></label>
-          <label>난이도<select value={practiceDiff} onChange={e => setPracticeDiff(e.target.value as Difficulty)}>{difficulties}</select></label>
+          <label>{tr`난이도`}<select value={practiceDiff} onChange={e => setPracticeDiff(e.target.value as Difficulty)}>{difficulties}</select></label>
           <SolveTimeSelect seconds={practiceTime} onChange={setPracticeTime} unlimited />
-          <button className="register-create" onClick={() => onStartSolo({mode:"practice", difficulty:practiceDiff, totalRounds:7, roundTimeSec:practiceTime, selectedType:practiceType})}>연습 시작</button>
+          <button className="register-create" onClick={() => onStartSolo({mode:"practice", difficulty:practiceDiff, totalRounds:7, roundTimeSec:practiceTime, selectedType:practiceType})}>{tr`연습 시작`}</button>
           <div
             style={{
               marginTop: 6,
@@ -93,18 +94,18 @@ export const SingleplayerMenu: React.FC<Props> = ({
             }}
           >
             <div style={{ fontSize: "clamp(11.5px, 0.95cqw, 13.5px)", fontWeight: 900, color: "#4a3728" }}>
-              <GameIcon e="⚔" />1:1 AI 대결
+              <GameIcon e="⚔" />{tr`1:1 AI 대결`}
             </div>
             <div style={{ display: "flex", gap: 6 }}>
               <select
-                aria-label="1:1 AI 데스매치 종목"
+                aria-label={tr`1:1 AI 데스매치 종목`}
                 value={soloDuelGame}
                 onChange={(e) => setSoloDuelGame(e.target.value as DuelGameType)}
                 style={{ flex: 1, padding: "4px 6px", fontSize: "clamp(11.5px, 0.9cqw, 13px)", fontWeight: 800 }}
               >
                 {ALL_DUEL_GAMES.map((g) => (
                   <option key={g} value={g}>
-                    {DUEL_GAME_METAS[g].title}
+                    {tr(DUEL_GAME_METAS[g].title)}
                   </option>
                 ))}
               </select>
@@ -122,7 +123,7 @@ export const SingleplayerMenu: React.FC<Props> = ({
                 }
                 className="register-minor"
               >
-                대결 시작
+                {tr`대결 시작`}
               </button>
             </div>
           </div>

@@ -1,3 +1,4 @@
+import { txt } from "../text";
 import { SeededRNG } from "../prng";
 import type {
   Difficulty,
@@ -98,13 +99,13 @@ export function generateMemoryMazePuzzle(seed: number, difficulty: Difficulty): 
     type: "memory_maze",
     category: "grid",
     difficulty,
-    title: `기억의 미로 (${size}×${size} · ${memorizeSec}초 암기)`,
-    instruction: `${memorizeSec}초 동안 벽(■) 위치를 암기한 뒤, 벽이 사라지면 출발점(S)에서 도착점(G)까지 벽을 피해 탈출하세요! (벽 충돌 시 해당 벽 노출 + 1.5초 경직)`,
-    hint: `최단 탈출 거리는 ${minSteps}보입니다. 출발점에서 첫 2칸은 (${bestPath[1][0] + 1},${bestPath[1][1] + 1}) → (${bestPath[2][0] + 1},${bestPath[2][1] + 1}) 방향이 안전합니다!`,
+    title: txt`기억의 미로 (${size}×${size} · ${memorizeSec}초 암기)`,
+    instruction: txt`${memorizeSec}초 동안 벽(■) 위치를 암기한 뒤, 벽이 사라지면 출발점(S)에서 도착점(G)까지 벽을 피해 탈출하세요! (벽 충돌 시 해당 벽 노출 + 1.5초 경직)`,
+    hint: txt`최단 탈출 거리는 ${minSteps}보입니다. 출발점에서 첫 2칸은 (${bestPath[1][0] + 1},${bestPath[1][1] + 1}) → (${bestPath[2][0] + 1},${bestPath[2][1] + 1}) 방향이 안전합니다!`,
     payload,
     secret: {
-      sampleAnswer: `${minSteps}보 안전 경로`,
-      solutionText: `최단 안전 경로 (${minSteps}보): ${bestPath.map(([r, c]) => `(${r + 1},${c + 1})`).join("→")}`,
+      sampleAnswer: txt`${minSteps}보 안전 경로`,
+      solutionText: txt`최단 안전 경로 (${minSteps}보): ${bestPath.map(([r, c]) => `(${r + 1},${c + 1})`).join("→")}`,
       canonical: bestPath,
     },
   };
@@ -146,7 +147,7 @@ export function verifyMemoryMazePuzzle(
     }
     seen.add(key);
     if (walls[r * cols + c]) {
-      return { correct: false, reason: `(${r + 1},${c + 1})은 숨겨진 벽입니다!` };
+      return { correct: false, reason: txt`(${r + 1},${c + 1})은 숨겨진 벽입니다!` };
     }
     if (i > 0) {
       const [pr, pc] = path[i - 1];
@@ -156,5 +157,5 @@ export function verifyMemoryMazePuzzle(
     }
   }
 
-  return { correct: true, normalizedDisplay: `${path.length - 1}보로 기억의 미로 탈출!` };
+  return { correct: true, normalizedDisplay: txt`${path.length - 1}보로 기억의 미로 탈출!` };
 }

@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import { GameIcon } from "./GameIcon";
 import React, { useEffect, useState } from "react";
 import {
@@ -90,7 +91,7 @@ export const VoiceControlDock: React.FC<Props> = ({
                 padding: 2,
                 flexShrink: 0,
               }}
-              aria-label="닫기"
+              aria-label={tr`닫기`}
             >
               <X size={14} />
             </button>
@@ -115,7 +116,7 @@ export const VoiceControlDock: React.FC<Props> = ({
                 fontFamily: "inherit",
               }}
             >
-              <Headphones size={13} /> 마이크 없이 듣기만 참여
+              <Headphones size={13} />{tr` 마이크 없이 듣기만 참여`}
             </button>
           )}
         </div>
@@ -148,7 +149,7 @@ export const VoiceControlDock: React.FC<Props> = ({
               fontWeight: 900,
             }}
           >
-            <span><GameIcon e="🎧" />음성 채널 참여자 ({voiceMembers.length}명)</span>
+            <span><GameIcon e="🎧" />{tr`음성 채널 참여자 (${voiceMembers.length}명)`}</span>
             <button
               type="button"
               onClick={() => setMixerOpen(false)}
@@ -159,7 +160,7 @@ export const VoiceControlDock: React.FC<Props> = ({
                 cursor: "pointer",
                 padding: 2,
               }}
-              aria-label="닫기"
+              aria-label={tr`닫기`}
             >
               <X size={14} />
             </button>
@@ -182,11 +183,11 @@ export const VoiceControlDock: React.FC<Props> = ({
                   checked={voice.pttMode}
                   onChange={(e) => voice.setPttMode(e.target.checked)}
                 />
-                <span>눌러서 말하기 (PTT · V 키 홀드)</span>
+                <span>{tr`눌러서 말하기 (PTT · V 키 홀드)`}</span>
               </label>
               {voice.audioInputs.length > 0 && (
                 <label style={{ display: "flex", flexDirection: "column", gap: 3, fontSize: 11.5, color: "#d6ba91" }}>
-                  <span>마이크 입력 장치</span>
+                  <span>{tr`마이크 입력 장치`}</span>
                   <select
                     value={voice.selectedDeviceId}
                     onChange={(e) => void voice.selectInputDevice(e.target.value)}
@@ -200,7 +201,7 @@ export const VoiceControlDock: React.FC<Props> = ({
                       fontFamily: "inherit",
                     }}
                   >
-                    <option value="">시스템 기본 마이크</option>
+                    <option value="">{tr`시스템 기본 마이크`}</option>
                     {voice.audioInputs.map((mic) => (
                       <option key={mic.deviceId} value={mic.deviceId}>
                         {mic.label}
@@ -255,7 +256,7 @@ export const VoiceControlDock: React.FC<Props> = ({
                         }}
                       >
                         {p.name}
-                        {isMe ? " (나)" : ""}
+                        {isMe ? tr` (나)` : ""}
                       </span>
                     </div>
 
@@ -273,7 +274,7 @@ export const VoiceControlDock: React.FC<Props> = ({
                             fontWeight: 700,
                           }}
                         >
-                          {status === "connected" ? "연결됨" : status === "failed" ? "불안정" : "연결 중"}
+                          {status === "connected" ? tr`연결됨` : status === "failed" ? tr`불안정` : tr`연결 중`}
                         </span>
                       )}
                     </div>
@@ -284,8 +285,8 @@ export const VoiceControlDock: React.FC<Props> = ({
                       <button
                         type="button"
                         onClick={() => voice.togglePeerMute(p.id)}
-                        title={isMutedPeer ? "음소거 해제" : "이 참가자 음소거"}
-                        aria-label={isMutedPeer ? `${p.name} 음소거 해제` : `${p.name} 음소거`}
+                        title={isMutedPeer ? tr`음소거 해제` : tr`이 참가자 음소거`}
+                        aria-label={isMutedPeer ? tr`${p.name} 음소거 해제` : tr`${p.name} 음소거`}
                         style={{
                           background: "transparent",
                           border: "none",
@@ -304,7 +305,7 @@ export const VoiceControlDock: React.FC<Props> = ({
                         value={Math.round(vol * 100)}
                         onChange={(e) => voice.setPeerVolume(p.id, Number(e.target.value) / 100)}
                         style={{ flex: 1, accentColor: "#d4a03c", cursor: "pointer" }}
-                        aria-label={`${p.name} 볼륨`}
+                        aria-label={tr`${p.name} 볼륨`}
                       />
                       <span className="mono" style={{ fontSize: 11, width: 32, textAlign: "right", color: "#d6ba91" }}>
                         {Math.round(vol * 100)}%
@@ -318,11 +319,11 @@ export const VoiceControlDock: React.FC<Props> = ({
           <div style={{ fontSize: 11, color: "#bfa680" }}>
             {voice.pttMode ? (
               <>
-                단축키 <b style={{ color: "#f6d584" }}>V</b> 키를 누르는 동안 송출 (PTT 활성)
+                {tr`단축키 `}<b style={{ color: "#f6d584" }}>V</b>{tr` 키를 누르는 동안 송출 (PTT 활성)`}
               </>
             ) : (
               <>
-                단축키 <b style={{ color: "#f6d584" }}>M</b>: 마이크 음소거 전환
+                {tr`단축키 `}<b style={{ color: "#f6d584" }}>M</b>{tr`: 마이크 음소거 전환`}
               </>
             )}
           </div>
@@ -367,7 +368,7 @@ export const VoiceControlDock: React.FC<Props> = ({
             }}
           >
             <Headphones size={15} />
-            {voice.joining ? "마이크 연결 중..." : "음성 채팅 참여"}
+            {voice.joining ? tr`마이크 연결 중...` : tr`음성 채팅 참여`}
             {voiceMembers.length > 0 && (
               <span
                 style={{
@@ -378,7 +379,7 @@ export const VoiceControlDock: React.FC<Props> = ({
                   fontSize: 11,
                 }}
               >
-                {voiceMembers.length}명
+                {tr`${voiceMembers.length}명`}
               </span>
             )}
           </button>
@@ -391,10 +392,10 @@ export const VoiceControlDock: React.FC<Props> = ({
               onClick={voice.toggleMute}
               title={
                 voice.listenOnly
-                  ? "듣기 전용 모드 (마이크 없음)"
+                  ? tr`듣기 전용 모드 (마이크 없음)`
                   : voice.muted
-                    ? "마이크 켜기 (M)"
-                    : "마이크 끄기 (M)"
+                    ? tr`마이크 켜기 (M)`
+                    : tr`마이크 끄기 (M)`
               }
               style={{
                 display: "inline-flex",
@@ -419,14 +420,14 @@ export const VoiceControlDock: React.FC<Props> = ({
             >
               {voice.muted || voice.listenOnly ? <MicOff size={14} /> : <Mic size={14} />}
               {voice.listenOnly
-                ? "듣기 전용"
+                ? tr`듣기 전용`
                 : voice.pttMode
                   ? voice.muted
                     ? "PTT (V)"
-                    : "송출 중 (V)"
+                    : tr`송출 중 (V)`
                   : voice.muted
-                    ? "음소거"
-                    : "마이크 ON"}
+                    ? tr`음소거`
+                    : tr`마이크 ON`}
             </button>
 
             {/* Collapsed Failed-Peer Warning Badge (G16) */}
@@ -434,7 +435,7 @@ export const VoiceControlDock: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={() => setMixerOpen(true)}
-                title="일부 참가자와 P2P 음성 연결이 불안정합니다. 클릭해 상태를 확인하세요."
+                title={tr`일부 참가자와 P2P 음성 연결이 불안정합니다. 클릭해 상태를 확인하세요.`}
                 style={{
                   display: "inline-flex",
                   alignItems: "center",
@@ -450,7 +451,7 @@ export const VoiceControlDock: React.FC<Props> = ({
                   fontFamily: "inherit",
                 }}
               >
-                <GameIcon e="⚠" />연결 오류 ({voice.failedPeerCount})
+                <GameIcon e="⚠" />{tr`연결 오류 (${voice.failedPeerCount})`}
               </button>
             )}
 
@@ -458,8 +459,8 @@ export const VoiceControlDock: React.FC<Props> = ({
             <button
               type="button"
               onClick={voice.toggleDeafen}
-              title={voice.deafened ? "스피커 켜기" : "전체 소리 끄기"}
-              aria-label={voice.deafened ? "스피커 켜기" : "전체 소리 끄기"}
+              title={voice.deafened ? tr`스피커 켜기` : tr`전체 소리 끄기`}
+              aria-label={voice.deafened ? tr`스피커 켜기` : tr`전체 소리 끄기`}
               aria-pressed={voice.deafened}
               style={{
                 display: "inline-flex",
@@ -481,8 +482,8 @@ export const VoiceControlDock: React.FC<Props> = ({
             <button
               type="button"
               onClick={() => setMixerOpen((v) => !v)}
-              title="참여자 볼륨 및 음소거 조절"
-              aria-label="참여자 볼륨 및 음성 설정 열기"
+              title={tr`참여자 볼륨 및 음소거 조절`}
+              aria-label={tr`참여자 볼륨 및 음성 설정 열기`}
               aria-expanded={mixerOpen}
               style={{
                 display: "inline-flex",
@@ -510,8 +511,8 @@ export const VoiceControlDock: React.FC<Props> = ({
                 setMixerOpen(false);
                 voice.leaveVoice();
               }}
-              title="음성 채팅 나가기"
-              aria-label="음성 채팅 나가기"
+              title={tr`음성 채팅 나가기`}
+              aria-label={tr`음성 채팅 나가기`}
               style={{
                 display: "inline-flex",
                 alignItems: "center",

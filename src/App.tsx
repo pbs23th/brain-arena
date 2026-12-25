@@ -1,3 +1,4 @@
+import { tr, useI18n } from "./i18n";
 import React, { useEffect, useState } from "react";
 import { soundEngine } from "./audio/soundEngine";
 import { AdminPage } from "./components/AdminPage";
@@ -40,19 +41,22 @@ export default function App() {
   return <GameApp />;
 }
 
+/** Saved as is, so that the default name follows the language */
+const DEFAULT_NAME = "뇌섹도전자";
+
 function GameApp() {
+  useI18n(); // redraws the whole game when the language changes
   const [playerId] = useState(getOrCreatePlayerId);
-  const [playerName, setPlayerName] = useState(
-    () => localStorage.getItem("brain_arena_name") || "뇌섹도전자"
-  );
+  const [savedName, setPlayerName] = useState(() => localStorage.getItem("brain_arena_name") || DEFAULT_NAME);
+  const playerName = savedName === DEFAULT_NAME ? tr(DEFAULT_NAME) : savedName;
   const [initialRoomCode] = useState(getInitialRoomFromUrl);
   const [page, setPage] = useState<PageView>(() => (initialRoomCode ? "multi_menu" : "home"));
   const [activeRoomCode, setActiveRoomCode] = useState<string | null>(null);
   const [soloConfig, setSoloConfig] = useState<SoloLaunchConfig | null>(null);
 
   useEffect(() => {
-    localStorage.setItem("brain_arena_name", playerName);
-  }, [playerName]);
+    localStorage.setItem("brain_arena_name", savedName);
+  }, [savedName]);
 
   const [portrait, setPortrait] = useState(() => {
     const saved = Number(localStorage.getItem("brain_arena_portrait"));
@@ -120,7 +124,7 @@ function GameApp() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           sessionId: playerId,
-          name: playerName.trim() || "방문자",
+          name: playerName.trim() || tr`방문자`,
           screen: presenceScreen,
           roomCode: activeRoomCode,
           soloMode: page === "solo_play" ? (soloConfig?.mode ?? null) : null,
@@ -186,7 +190,7 @@ function GameApp() {
   const localMic = IS_PORTAL ? undefined : {
     on: voice.joined && !voice.listenOnly && !voice.muted,
     disabled: !room.connected || voice.joining || voice.listenOnly,
-    label: voice.listenOnly ? "듣기 전용" : voice.joining ? "마이크 연결 중" : voice.joined && !voice.muted ? "내 마이크 끄기" : "내 마이크 켜기",
+    label: voice.listenOnly ? tr`듣기 전용` : voice.joining ? tr`마이크 연결 중` : voice.joined && !voice.muted ? tr`내 마이크 끄기` : tr`내 마이크 켜기`,
     toggle: () => { if (voice.joined) voice.toggleMute(); else void voice.joinVoice(); },
   };
 
@@ -212,13 +216,13 @@ function GameApp() {
                   ROOM: {activeRoomCode}
                 </div>
                 <div style={{ fontSize: 20, fontWeight: 900, marginBottom: 10 }}>
-                  테이블에 입장하는 중...
+                  {tr`테이블에 입장하는 중...`}
                 </div>
                 <div style={{ color: "var(--muted)", fontSize: 14.5, marginBottom: 24 }}>
-                  {room.error || "실시간 스튜디오 서버에 접속하고 있습니다."}
+                  {room.error || tr`실시간 스튜디오 서버에 접속하고 있습니다.`}
                 </div>
                 <button type="button" className="btn btn-ghost" onClick={handleLeaveRoom}>
-                  취소하고 돌아가기
+                  {tr`취소하고 돌아가기`}
                 </button>
               </div>
             </div>
@@ -284,7 +288,7 @@ function GameApp() {
             <SoloDuelArena
               gameType={soloConfig.duelGame ?? "black_white"}
               portrait={portrait}
-              playerName={playerName.trim() || "뇌섹도전자"}
+              playerName={playerName.trim() || tr(DEFAULT_NAME)}
               onExit={() => {
                 setSoloConfig(null);
                 setPage("solo_menu");
@@ -293,7 +297,7 @@ function GameApp() {
           ) : (
             <SoloArena
               mode={soloConfig.mode} portrait={portrait}
-              playerName={playerName.trim() || "뇌섹도전자"}
+              playerName={playerName.trim() || tr(DEFAULT_NAME)}
               initialDifficulty={soloConfig.difficulty}
               initialRounds={soloConfig.totalRounds}
               roundTimeSec={soloConfig.roundTimeSec}
@@ -317,7 +321,7 @@ function GameApp() {
         ) : page === "solo_menu" ? (
           <SingleplayerMenu
             playerId={playerId}
-            playerName={playerName.trim() || "뇌섹도전자"}
+            playerName={playerName.trim() || tr(DEFAULT_NAME)}
             onStartSolo={(cfg) => {
               setSoloConfig(cfg);
               setPage("solo_play");

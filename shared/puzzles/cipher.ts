@@ -1,3 +1,4 @@
+import { txt } from "../text";
 import { SeededRNG } from "../prng";
 import type {
   CipherData,
@@ -90,11 +91,11 @@ function generateBaseballCipher(rng: SeededRNG, seed: number, difficulty: Diffic
         difficulty,
         title: "숫자 야구 비밀코드 해독",
         instruction: "S(스트라이크)=숫자·위치 일치, B(볼)=숫자만 일치(위치 다름). 1~9 서로 다른 3자리 비밀번호를 찾으세요!",
-        hint: `첫 번째 자리 숫자는 [${secret[0]}]입니다! 0S나 2S 단서를 기준으로 위치가 확정되는 숫자를 먼저 골라보세요.`,
+        hint: txt`첫 번째 자리 숫자는 [${secret[0]}]입니다! 0S나 2S 단서를 기준으로 위치가 확정되는 숫자를 먼저 골라보세요.`,
         payload,
         secret: {
           sampleAnswer: secret,
-          solutionText: `모든 S/B 단서를 동시에 만족하는 유일한 3자리 비밀코드는 [${secret}]입니다!`,
+          solutionText: txt`모든 S/B 단서를 동시에 만족하는 유일한 3자리 비밀코드는 [${secret}]입니다!`,
           canonical: secret,
         },
       };
@@ -177,7 +178,7 @@ function generateSymbolCodeCipher(rng: SeededRNG, seed: number, difficulty: Diff
       : "각 기호에 대응하는 숫자를 찾아 금고 비밀번호를 해독하세요!",
     clues,
     targetRaw: targetRow.raw,
-    answerHint: `${targetIdxs.length}자리 숫자`,
+    answerHint: txt`${targetIdxs.length}자리 숫자`,
   };
 
   const legend = symbols.map((s) => `${s}=${map.get(s)}`).join(", ");
@@ -191,11 +192,11 @@ function generateSymbolCodeCipher(rng: SeededRNG, seed: number, difficulty: Diff
     instruction: "예시에서 각 도형 기호가 뜻하는 숫자와 배열 규칙을 파악해 마지막 암호를 숫자로 변환하세요.",
     hint: reversed
       ? "기호가 그대로 왼쪽→오른쪽이 아니라 '거꾸로(역순)' 숫자로 변환되어 있습니다!"
-      : `겹치는 기호의 위치를 비교해 보세요! (${symbols[0]}=${map.get(symbols[0])})`,
+      : txt`겹치는 기호의 위치를 비교해 보세요! (${symbols[0]}=${map.get(symbols[0])})`,
     payload,
     secret: {
       sampleAnswer: targetRow.encoded,
-      solutionText: `기호 대응표: ${legend}${reversed ? " (변환 후 숫자를 거꾸로 뒤집기!)" : ""} → 정답: [${targetRow.encoded}]`,
+      solutionText: txt`기호 대응표: ${legend}${reversed ? " (변환 후 숫자를 거꾸로 뒤집기!)" : ""} → 정답: [${targetRow.encoded}]`,
       canonical: targetRow.encoded,
     },
   };
@@ -308,7 +309,7 @@ function generateBinaryDotsCipher(rng: SeededRNG, seed: number, difficulty: Diff
     payload,
     secret: {
       sampleAnswer: String(ans),
-      solutionText: `왼쪽부터 각 칸의 자리값(${weights.join(", ")})에서 채워진 점(●) 합: ${sumExpr} = ${ans}`,
+      solutionText: txt`왼쪽부터 각 칸의 자리값(${weights.join(", ")})에서 채워진 점(●) 합: ${sumExpr} = ${ans}`,
       canonical: String(ans),
     },
   };

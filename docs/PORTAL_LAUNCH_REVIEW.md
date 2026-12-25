@@ -37,7 +37,7 @@ Poki는 웹 독점 계약을 선호한다(기본 5년, 다른 웹 포털 게시 
 
 ### 두 포털 공통
 
-1. **영어화** — CrazyGames 필수. 현재 번역은 홈 화면과 종목명 정도다. 한국어 줄이 화면 코드 약 600줄, 엔진 433줄, 서버 78줄 남아 있다. 서버와 엔진은 문장 대신 메시지 키를 보내도록 바꾼다.
+1. **영어화** — 완료(`portal/i18n-en`). 한국어 원문이 사전의 키다. 서버와 엔진은 원문과 값을 보내고, 화면이 플레이어 언어로 바꾼다(`shared/text.ts`, `src/i18n/en.ts`). 새 문장을 추가하고 영어를 빠뜨리면 테스트가 실패한다. 일본어는 홈 화면의 이름만 있고 나머지는 영어로 나온다. 관리자 화면은 한국어로 둔다.
 2. **타이틀 이미지 교체** — "멀티플레이", "싱글플레이", "닉네임", "초상화 변경"이 그림에 그려져 있다. 글자 없는 이미지로 바꾸고 HTML 글자를 얹는다. 로비 그림의 "[Type message...]"도 지운다.
 3. **작은 화면** — 907×510에서 `gyul_hap` 카드 9장 중 6장만 보인다. 640×360에서는 퍼즐이 첫 화면 밖에 있다. CrazyGames는 821×462부터, Poki는 640×360부터 확인한다. 글자는 11px 이상이어야 한다.
 4. **첫 플레이까지 한 번 클릭** — CrazyGames Full 기준. 홈에 빠른 시작(봇 대전)을 둔다.
@@ -77,3 +77,16 @@ Poki는 웹 독점 계약을 선호한다(기본 5년, 다른 웹 포털 게시 
 - CrazyGames: [기술](https://docs.crazygames.com/requirements/technical/), [게임플레이](https://docs.crazygames.com/requirements/gameplay/), [멀티플레이](https://docs.crazygames.com/requirements/multiplayer/), [출시 단계](https://docs.crazygames.com/requirements/intro/)
 - Poki: [품질 요건](https://developers.poki.com/guide/requirements-quality), [외부 자원](https://developers.poki.com/guide/external-resources-policy), [안전](https://developers.poki.com/guide/content-player-safety)
 - 두 곳 모두 음성 채팅 규정은 찾지 못했다. CrazyGames의 독점 관련 조건도 확인하지 못했다.
+
+## CrazyGames 접수와 품질 가이드라인
+
+접수는 2027년 1월 10일에 다시 열린다고 한다(사용자 전달, 공식 문서에서는 확인하지 못함).
+[품질 가이드라인](https://docs.crazygames.com/requirements/quality/)은 필수가 아니라 권장이다. 아래는 지금 게임과 비교한 결과다.
+
+| 항목 | 상태 | 처리할 곳 |
+|---|---|---|
+| 자연스러운 영어, 흔한 이름이나 남의 이름과 혼동 금지 | 반영. 영어 종목명 변경: Wall Territory, Six-Card Target, Triple Match, Light the Grid, Shade Duel | `portal/i18n-en` |
+| 처음 온 사람이 바로 들어가는 짧고 건너뛸 수 있는 안내, 글보다 그림 | 없음. 지금은 규칙 도감뿐이다 | `portal/crazygames` |
+| Esc 키 피하기(전체 화면이 풀림) | 창 닫기와 경기 중단에 Esc 사용 중 | `portal/crazygames` |
+| 혼자 하기를 친구와 하기만큼 눈에 띄게 | 충족(타이틀의 두 버튼) | - |
+| 기기에 맞는 화면 | 작은 화면에서 11px보다 작은 글자, 스크롤해야 보이는 보드가 있음 | `portal/small-screen` |

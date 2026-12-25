@@ -1,3 +1,4 @@
+import { txt } from "../text";
 import { SeededRNG } from "../prng";
 import type {
   BlindEquationData,
@@ -88,7 +89,7 @@ export function generateBlindEquationPuzzle(seed: number, difficulty: Difficulty
         type: "blind_equation",
         rows,
         questionLabel: "★ = ?",
-        legendNote: `★, ●, ▲는 서로 다른 2~${maxVal} 사이의 자연수 · [?]는 +, -, × 중 하나`,
+        legendNote: txt`★, ●, ▲는 서로 다른 2~${maxVal} 사이의 자연수 · [?]는 +, -, × 중 하나`,
       };
 
       const v = validTuples[0];
@@ -98,14 +99,14 @@ export function generateBlindEquationPuzzle(seed: number, difficulty: Difficulty
         category: "math",
         difficulty,
         title: "블라인드 수식 추론",
-        instruction: `가려진 연산 기호([?]: +, -, ×)와 서로 다른 자연수(★, ●, ▲: 2~${maxVal})를 모두 추론해 [★]의 값을 구하세요!`,
+        instruction: txt`가려진 연산 기호([?]: +, -, ×)와 서로 다른 자연수(★, ●, ▲: 2~${maxVal})를 모두 추론해 [★]의 값을 구하세요!`,
         hint: hideOp1
-          ? `첫 번째 식의 가려진 연산 기호([?])는 '${v.op1}' 입니다! 이를 바탕으로 ● 후보를 먼저 좁혀 보세요.`
-          : `세 번째 식의 가려진 연산 기호([?])는 '${v.op3}' 입니다! 첫 번째 식과 합 식을 함께 활용해 보세요.`,
+          ? txt`첫 번째 식의 가려진 연산 기호([?])는 '${v.op1}' 입니다! 이를 바탕으로 ● 후보를 먼저 좁혀 보세요.`
+          : txt`세 번째 식의 가려진 연산 기호([?])는 '${v.op3}' 입니다! 첫 번째 식과 합 식을 함께 활용해 보세요.`,
         payload,
         secret: {
           sampleAnswer: String(star),
-          solutionText: `●=${v.circle} (${v.circle} ${v.op1} ${k1} = ${r1}), ▲=${v.tri} (${v.circle} ${v.op2} ${v.tri} = ${r2}), ★=${star} (${star} ${v.op3} ${v.tri} = ${r3}, 합=${r4})`,
+          solutionText: txt`●=${v.circle} (${v.circle} ${v.op1} ${k1} = ${r1}), ▲=${v.tri} (${v.circle} ${v.op2} ${v.tri} = ${r2}), ★=${star} (${star} ${v.op3} ${v.tri} = ${r3}, 합=${r4})`,
           canonical: star,
         },
       };

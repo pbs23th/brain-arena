@@ -1,3 +1,4 @@
+import { txt } from "../text";
 import type {
   BlackWhitePublicState,
   BlackWhiteServerState,
@@ -25,7 +26,7 @@ export function createBlackWhiteDuel(
     turnStartedAt: now,
     turnEndsAt: now + BW_TURN_MS,
     winnerIndex: null,
-    lastMessage: `1라운드 시작! ${players[firstLead].name}님이 선공으로 타일을 선택합니다.`,
+    lastMessage: txt`1라운드 시작! ${players[firstLead].name}님이 선공으로 타일을 선택합니다.`,
     round: 1,
     leadIndex: firstLead,
     hands: [[...fullHand], [...fullHand]],
@@ -66,7 +67,7 @@ export function applyBlackWhitePick(
     state.turnIndex = otherIndex;
     state.turnStartedAt = now;
     state.turnEndsAt = now + BW_TURN_MS;
-    state.lastMessage = `${state.players[actorIndex].name}님이 [${shadeLabel}] 타일을 냈습니다! ${state.players[otherIndex].name}님 차례입니다.`;
+    state.lastMessage = txt`${state.players[actorIndex].name}님이 [${shadeLabel}] 타일을 냈습니다! ${state.players[otherIndex].name}님 차례입니다.`;
     return { ok: true };
   }
 
@@ -93,8 +94,8 @@ export function applyBlackWhitePick(
 
   const roundMsg =
     roundWinner === "draw"
-      ? `${state.round}라운드 무승부! (점수 변화 없음)`
-      : `${state.round}라운드 ${state.players[roundWinner].name}님 승리! (${state.scores[0]} : ${state.scores[1]})`;
+      ? txt`${state.round}라운드 무승부! (점수 변화 없음)`
+      : txt`${state.round}라운드 ${state.players[roundWinner].name}님 승리! (${state.scores[0]} : ${state.scores[1]})`;
 
   // Check match end: first to 5, after 9 rounds, OR mathematical clinch (leader ahead by more than remaining rounds!)
   const remainingRounds = 9 - state.round;
@@ -108,9 +109,9 @@ export function applyBlackWhitePick(
           : "draw";
     state.winReason =
       state.winnerIndex === "draw"
-        ? `9라운드 최종 동점 (${state.scores[0]} : ${state.scores[1]})`
-        : `${state.players[state.winnerIndex].name}님 최종 승리! (${state.scores[0]} : ${state.scores[1]}${clinched && state.round < 9 && state.scores[state.winnerIndex] < 5 ? " · 조기 확정" : ""})`;
-    state.lastMessage = `🏁 ${state.winReason}`;
+        ? txt`9라운드 최종 동점 (${state.scores[0]} : ${state.scores[1]})`
+        : txt`${state.players[state.winnerIndex].name}님 최종 승리! (${state.scores[0]} : ${state.scores[1]}${clinched && state.round < 9 && state.scores[state.winnerIndex] < 5 ? " · 조기 확정" : ""})`;
+    state.lastMessage = txt`🏁 ${state.winReason}`;
     return { ok: true };
   }
 
@@ -121,7 +122,7 @@ export function applyBlackWhitePick(
   state.turnIndex = nextLead;
   state.turnStartedAt = now;
   state.turnEndsAt = now + BW_TURN_MS;
-  state.lastMessage = `${roundMsg} → ${state.round}라운드 선공: ${state.players[nextLead].name}님`;
+  state.lastMessage = txt`${roundMsg} → ${state.round}라운드 선공: ${state.players[nextLead].name}님`;
   return { ok: true };
 }
 
@@ -133,8 +134,8 @@ export function handleBlackWhiteTimeout(state: BlackWhiteServerState, now: numbe
   if (ct[actor] >= 2) {
     const winner: 0 | 1 = actor === 0 ? 1 : 0;
     state.winnerIndex = winner;
-    state.winReason = `${state.players[actor].name}님 2연속 시간 초과 기권! ${state.players[winner].name}님 승리!`;
-    state.lastMessage = `⏰ ${state.winReason}`;
+    state.winReason = txt`${state.players[actor].name}님 2연속 시간 초과 기권! ${state.players[winner].name}님 승리!`;
+    state.lastMessage = txt`⏰ ${state.winReason}`;
     state.turnEndsAt = now;
     return;
   }

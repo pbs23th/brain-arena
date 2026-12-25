@@ -1,3 +1,4 @@
+import { tr } from "../../i18n";
 import { GameIcon } from "../GameIcon";
 import { PuzzleActions } from "../PuzzleActions";
 import React, { useEffect, useState } from "react";
@@ -63,15 +64,15 @@ export const HexagonSumView: React.FC<Props> = ({
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
       {isReveal ? (
         <span className="studio-pill emerald" style={{ fontSize: 14, padding: "7px 16px" }}>
-          ✨ 정답 직선 조합: {activeSel.map((id) => data.cells[id].value).join(" + ")} = {data.target}
+          {tr`정답 직선 조합: ${activeSel.map((id) => data.cells[id].value).join(" + ")} = ${data.target}`}
         </span>
       ) : (
         <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", justifyContent: "center" }}>
           <span className="studio-pill amber" style={{ fontSize: 15, padding: "7px 16px" }}>
-            <GameIcon e="🎯" />목표 합: {data.target}
+            <GameIcon e="🎯" />{tr`목표 합: ${data.target}`}
           </span>
-          <span className="studio-pill cyan mono">
-            선택 합계: {curSum} ({selected.length}/3칸)
+          <span className="studio-pill cyan">
+            {tr`선택 합계: ${curSum} (${selected.length}/3칸)`}
           </span>
         </div>
       )}
@@ -151,7 +152,7 @@ export const HexagonSumView: React.FC<Props> = ({
         <PuzzleActions>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center" }}>
             <button type="button" className="btn btn-ghost" disabled={disabled} onClick={() => setSelected([])}>
-              <RotateCcw size={15} /> 초기화
+              <RotateCcw size={15} />{tr` 초기화`}
             </button>
             <button
               type="button"
@@ -159,7 +160,7 @@ export const HexagonSumView: React.FC<Props> = ({
               disabled={disabled || selected.length !== 3}
               onClick={() => onSubmit({ selectedIndices: selected })}
             >
-              일직선 3칸 제출
+              {tr`일직선 3칸 제출`}
             </button>
           </div>
         </PuzzleActions>

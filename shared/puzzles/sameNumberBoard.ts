@@ -1,3 +1,4 @@
+import { txt } from "../text";
 import { SeededRNG } from "../prng";
 import type {
   Difficulty,
@@ -115,13 +116,13 @@ export function generateSameNumberBoardPuzzle(
     type: "same_number_board",
     category: "survival",
     difficulty,
-    title: `같은 숫자 찾기 (목표 ${target})`,
-    instruction: `4×4 보드에서 상하좌우로 인접한 5칸(숫자→기호→숫자→기호→숫자)을 이어 결과가 [${target}]이 되는 수식을 만드세요! (곱셈 × 우선 계산)`,
-    hint: `(${startCell.r + 1}행 ${startCell.c + 1}열)의 숫자 '${startCell.value}'에서 출발하는 경로를 찾아보세요!`,
+    title: txt`같은 숫자 찾기 (목표 ${target})`,
+    instruction: txt`4×4 보드에서 상하좌우로 인접한 5칸(숫자→기호→숫자→기호→숫자)을 이어 결과가 [${target}]이 되는 수식을 만드세요! (곱셈 × 우선 계산)`,
+    hint: txt`(${startCell.r + 1}행 ${startCell.c + 1}열)의 숫자 '${startCell.value}'에서 출발하는 경로를 찾아보세요!`,
     payload,
     secret: {
       sampleAnswer: `${sample.expr} = ${target}`,
-      solutionText: `예시 경로: ${sample.expr} = ${target} (같은 칸 중복 없이 인접 5칸으로 ${target}이 나오는 모든 경로 정답 인정!)`,
+      solutionText: txt`예시 경로: ${sample.expr} = ${target} (같은 칸 중복 없이 인접 5칸으로 ${target}이 나오는 모든 경로 정답 인정!)`,
       canonical: sample.path,
     },
   };
@@ -138,7 +139,7 @@ export function verifySameNumberBoardPuzzle(
   const { size, cells, target, pathLength } = puzzle.payload;
 
   if (!Array.isArray(sel) || sel.length !== pathLength) {
-    return { correct: false, reason: `인접한 타일 ${pathLength}개(숫자-기호-숫자-기호-숫자)를 순서대로 선택하세요.` };
+    return { correct: false, reason: txt`인접한 타일 ${pathLength}개(숫자-기호-숫자-기호-숫자)를 순서대로 선택하세요.` };
   }
 
   const visited = new Set<number>();
@@ -168,7 +169,7 @@ export function verifySameNumberBoardPuzzle(
   const t = sel.map((i) => cells[i].value);
   const val = evalThreeTermExpr(Number(t[0]), t[1], Number(t[2]), t[3], Number(t[4]));
   if (val !== target) {
-    return { correct: false, reason: `선택한 식(${t.join(" ")})의 결과는 ${val}입니다. 목표값은 ${target}입니다!` };
+    return { correct: false, reason: txt`선택한 식(${t.join(" ")})의 결과는 ${val}입니다. 목표값은 ${target}입니다!` };
   }
 
   return { correct: true, normalizedDisplay: `${t.join(" ")} = ${target}` };

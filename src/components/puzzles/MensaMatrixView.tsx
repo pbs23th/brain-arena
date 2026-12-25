@@ -1,3 +1,4 @@
+import { tr } from "../../i18n";
 import React, { useEffect } from "react";
 import type { MensaCell, MensaMatrixData, PuzzleSubmission } from "../../../shared/puzzles/types";
 
@@ -183,7 +184,7 @@ export const MensaMatrixView: React.FC<Props> = ({
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 18 }}>
       {isReveal && (
         <span className="studio-pill emerald" style={{ fontSize: 13.5 }}>
-          ✨ 9번째 칸에 정답({correctIdx + 1}번 보기) 적용!
+          {tr`9번째 칸에 정답(${correctIdx + 1}번 보기) 적용!`}
         </span>
       )}
 
@@ -294,7 +295,7 @@ export const MensaMatrixView: React.FC<Props> = ({
                   }}
                 >
                   <span style={{ fontSize: 11, color: isWinner ? "#b0d49b" : "var(--muted)" }}>
-                    {idx + 1}번 {isWinner ? "✓" : ""}
+                    {tr`${idx + 1}번 ${isWinner ? "✓" : ""}`}
                   </span>
                   <Pattern3x3Svg mask={mask} color={isWinner ? "#8dbb74" : color} size={64} />
                 </button>
@@ -321,7 +322,7 @@ export const MensaMatrixView: React.FC<Props> = ({
                   }}
                 >
                   <span style={{ fontSize: 11, color: isWinner ? "#b0d49b" : "var(--muted)" }}>
-                    {idx + 1}번 {isWinner ? "✓" : ""}
+                    {tr`${idx + 1}번 ${isWinner ? "✓" : ""}`}
                   </span>
                   <MensaCellSvg cell={opt} size={66} uid={`${puzzleId}_o_${idx}`} />
                 </button>

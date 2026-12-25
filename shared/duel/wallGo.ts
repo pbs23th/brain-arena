@@ -1,3 +1,4 @@
+import { txt } from "../text";
 import type { DuelPlayerRef, WallDir, WallGoState } from "./types";
 
 export const WALL_GO_SIZE = 7;
@@ -23,7 +24,7 @@ export function createWallGoDuel(
     turnStartedAt: now,
     turnEndsAt: now + WALL_GO_TURN_MS,
     winnerIndex: null,
-    lastMessage: `말 배치 단계: ${players[0].name}님이 첫 번째 말을 놓아주세요.`,
+    lastMessage: txt`말 배치 단계: ${players[0].name}님이 첫 번째 말을 놓아주세요.`,
     size,
     subPhase: "place",
     pieces: [],
@@ -166,9 +167,9 @@ function finalizeWallGo(state: WallGoState, evalRes: ReturnType<typeof evaluateW
         : "draw";
   state.winReason =
     state.winnerIndex === "draw"
-      ? `영토 동점! (${evalRes.scores[0]}칸 : ${evalRes.scores[1]}칸)`
-      : `${state.players[state.winnerIndex].name}님 영토 승리! (${evalRes.scores[0]}칸 : ${evalRes.scores[1]}칸)`;
-  state.lastMessage = `🏁 모든 말이 분리되었습니다! ${state.winReason}`;
+      ? txt`영토 동점! (${evalRes.scores[0]}칸 : ${evalRes.scores[1]}칸)`
+      : txt`${state.players[state.winnerIndex].name}님 영토 승리! (${evalRes.scores[0]}칸 : ${evalRes.scores[1]}칸)`;
+  state.lastMessage = txt`🏁 모든 말이 분리되었습니다! ${state.winReason}`;
 }
 
 export function applyWallGoPlace(
@@ -206,14 +207,14 @@ export function applyWallGoPlace(
     state.turnIndex = nextTurn;
     state.turnStartedAt = now;
     state.turnEndsAt = now + WALL_GO_TURN_MS;
-    state.lastMessage = `말 배치 (${state.pieces.length}/4): ${state.players[nextTurn].name}님이 말을 배치하세요.`;
+    state.lastMessage = txt`말 배치 (${state.pieces.length}/4): ${state.players[nextTurn].name}님이 말을 배치하세요.`;
   } else {
     // Snake draft was P0 -> P1 -> P1 -> P0; grant P1 first move to balance P0's double placement tempo
     state.subPhase = "move";
     state.turnIndex = 1;
     state.turnStartedAt = now;
     state.turnEndsAt = now + WALL_GO_TURN_MS;
-    state.lastMessage = `배치 완료! ${state.players[1].name}님 선공: 말을 0~2칸 이동 후 벽을 세우세요.`;
+    state.lastMessage = txt`배치 완료! ${state.players[1].name}님 선공: 말을 0~2칸 이동 후 벽을 세우세요.`;
   }
   return { ok: true };
 }
@@ -245,7 +246,7 @@ export function applyWallGoMove(
   piece.c = toC;
   state.activePieceId = piece.id;
   state.subPhase = "wall";
-  state.lastMessage = `${state.players[actorIndex].name}님: 도착한 칸의 한 변에 벽을 세우세요.`;
+  state.lastMessage = txt`${state.players[actorIndex].name}님: 도착한 칸의 한 변에 벽을 세우세요.`;
   return { ok: true };
 }
 
@@ -289,7 +290,7 @@ export function applyWallGoWall(
   if (evalRes.separated || state.wallsPlaced >= (state.maxWalls ?? MAX_WALL_GO_WALLS)) {
     finalizeWallGo(state, evalRes);
     if (!evalRes.separated) {
-      state.lastMessage = `🏁 최대 벽(${state.maxWalls ?? MAX_WALL_GO_WALLS}개) 도달! 확정 영토 집계: ${state.winReason}`;
+      state.lastMessage = txt`🏁 최대 벽(${state.maxWalls ?? MAX_WALL_GO_WALLS}개) 도달! 확정 영토 집계: ${state.winReason}`;
     }
     return { ok: true };
   }
@@ -309,7 +310,7 @@ export function applyWallGoWall(
   state.turnIndex = nextTurn;
   state.turnStartedAt = now;
   state.turnEndsAt = now + WALL_GO_TURN_MS;
-  state.lastMessage = `${state.players[nextTurn].name}님 차례입니다. 말을 0~2칸 이동하고 벽을 세우세요.`;
+  state.lastMessage = txt`${state.players[nextTurn].name}님 차례입니다. 말을 0~2칸 이동하고 벽을 세우세요.`;
   return { ok: true };
 }
 
@@ -323,8 +324,8 @@ export function handleWallGoTimeout(state: WallGoState, now: number): void {
     state.subPhase = "finished";
     state.activePieceId = null;
     state.winnerIndex = winner;
-    state.winReason = `${state.players[actor].name}님 2연속 시간 초과 기권! ${state.players[winner].name}님 승리!`;
-    state.lastMessage = `⏰ ${state.winReason}`;
+    state.winReason = txt`${state.players[actor].name}님 2연속 시간 초과 기권! ${state.players[winner].name}님 승리!`;
+    state.lastMessage = txt`⏰ ${state.winReason}`;
     state.turnEndsAt = now;
     return;
   }

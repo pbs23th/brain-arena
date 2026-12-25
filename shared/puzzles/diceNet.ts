@@ -1,3 +1,4 @@
+import { txt } from "../text";
 import { SeededRNG } from "../prng";
 import type {
   DiceCubeChoice,
@@ -247,11 +248,11 @@ function generateMatch3DCube(rng: SeededRNG, seed: number, difficulty: Difficult
     difficulty,
     title: "3D 주사위 입체 추리",
     instruction: "인쇄된 무늬가 바깥쪽으로 오도록 전개도를 접었을 때, 실제로 만들 수 있는 올바른 정육면체 딱 1개를 고르세요! (시계/반시계 방향 함정 주의)",
-    hint: `전개도를 접으면 [${oppHintLabelA}]와 [${oppHintLabelB}]는 서로 마주보는 면이라 동시에 보일 수 없습니다! 마주보는 면이 붙은 보기부터 소거한 뒤 시계/반시계 방향을 확인하세요.`,
+    hint: txt`전개도를 접으면 [${oppHintLabelA}]와 [${oppHintLabelB}]는 서로 마주보는 면이라 동시에 보일 수 없습니다! 마주보는 면이 붙은 보기부터 소거한 뒤 시계/반시계 방향을 확인하세요.`,
     payload,
     secret: {
-      sampleAnswer: `${correctIdx + 1}번 주사위 (위:${ansCube.top}, 앞:${ansCube.front}, 우:${ansCube.right})`,
-      solutionText: `정답은 ${correctIdx + 1}번 주사위입니다! 나머지 보기는 마주보는 면이 붙어 있거나, 3개 면의 시계/반시계 회전 방향이 반대로 뒤집힌 거울상 함정입니다.`,
+      sampleAnswer: txt`${correctIdx + 1}번 주사위 (위:${ansCube.top}, 앞:${ansCube.front}, 우:${ansCube.right})`,
+      solutionText: txt`정답은 ${correctIdx + 1}번 주사위입니다! 나머지 보기는 마주보는 면이 붙어 있거나, 3개 면의 시계/반시계 회전 방향이 반대로 뒤집힌 거울상 함정입니다.`,
       canonical: String(correctIdx),
     },
   };
@@ -335,12 +336,12 @@ function generateRollPathDice(rng: SeededRNG, seed: number, difficulty: Difficul
     category: "spatial",
     difficulty,
     title: "주사위 전개도 굴리기 추리",
-    instruction: `전개도를 인쇄면이 바깥으로 오게 접은 뒤, 윗면=[${startTopLabel}], 앞면(아래 방향)=[${startFrontLabel}] 상태로 놓고 [${pathText}] 순서대로 ${moveCount}번 굴렸을 때 최종 윗면은?`,
+    instruction: txt`전개도를 인쇄면이 바깥으로 오게 접은 뒤, 윗면=[${startTopLabel}], 앞면(아래 방향)=[${startFrontLabel}] 상태로 놓고 [${pathText}] 순서대로 ${moveCount}번 굴렸을 때 최종 윗면은?`,
     hint: "주사위를 오른쪽(→)으로 굴리면 왼쪽 면이 윗면이 되고, 아래(↓)로 굴리면 뒷면(앞면의 반대편)이 윗면이 됩니다! 한 단계씩 유리 칠판에 적어보세요.",
     payload,
     secret: {
       sampleAnswer: answerLabel,
-      solutionText: `시작(위:${startTopLabel}, 앞:${startFrontLabel})에서 [${pathText}] 경로로 ${moveCount}회 굴리면 최종 윗면은 [${answerLabel}]입니다.`,
+      solutionText: txt`시작(위:${startTopLabel}, 앞:${startFrontLabel})에서 [${pathText}] 경로로 ${moveCount}회 굴리면 최종 윗면은 [${answerLabel}]입니다.`,
       canonical: answerLabel,
     },
   };
@@ -363,8 +364,8 @@ export function verifyDiceNetPuzzle(
   if (chosen === String(puzzle.secret.canonical)) {
     const display =
       puzzle.payload.type === "dice_net" && puzzle.payload.subkind === "match_3d"
-        ? `${Number(chosen) + 1}번 주사위`
-        : `[${chosen}] 면`;
+        ? txt`${Number(chosen) + 1}번 주사위`
+        : txt`[${chosen}] 면`;
     return { correct: true, normalizedDisplay: display };
   }
   return { correct: false, reason: "3D 회전 방향이나 굴리기 결과가 일치하지 않습니다." };

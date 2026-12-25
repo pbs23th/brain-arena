@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import { GameIcon, withIcons } from "./GameIcon";
 import { assetUrl, IS_PORTAL } from "../platform/env";
 import { SolveTimeSelect } from "./SolveTimeSelect";
@@ -108,14 +109,14 @@ export const RoomLobby: React.FC<Props> = ({
   const duelGame: DuelGameChoice = settings.duelGame ?? "black_white";
   const formatBadge =
     matchFormat === "team"
-      ? "⚔️ 팀전"
+      ? tr`⚔️ 팀전`
       : matchFormat === "duel"
         ? duelGame === "speed_puzzles"
-          ? "⚡ 1:1 스피드"
+          ? tr`⚡ 1:1 스피드`
           : duelGame === "random_deathmatch"
-            ? "🎲 1:1 랜덤"
-            : `⚔️ 1:1 ${DUEL_GAME_METAS[duelGame].title}`
-        : "👤 개인전";
+            ? tr`🎲 1:1 랜덤`
+            : tr`⚔️ 1:1 ${DUEL_GAME_METAS[duelGame].title}`
+        : tr`👤 개인전`;
   const active = snapshot.players.filter(p => p.connected);
   const host = active.find(p => p.isHost) ?? active[0];
   const pairedP1 = snapshot.duelPairIds
@@ -135,9 +136,9 @@ export const RoomLobby: React.FC<Props> = ({
   const blueCount = active.filter((p) => p.team === "blue").length;
   const startBlockReason =
     deathmatch && active.length < 2
-      ? "1:1 데스매치는 2명 이상 필요합니다"
+      ? tr`1:1 데스매치는 2명 이상 필요합니다`
       : matchFormat === "team" && (redCount === 0 || blueCount === 0)
-        ? "레드·블루 팀에 최소 1명씩 필요합니다"
+        ? tr`레드·블루 팀에 최소 1명씩 필요합니다`
         : null;
   const canStart = isHost && !startBlockReason;
 
@@ -161,20 +162,20 @@ export const RoomLobby: React.FC<Props> = ({
             <span aria-hidden="true">＋</span>}
           {p && <PortraitMic local={mine ? localMic : undefined} speaking={speaking} />}
         </div>
-        <strong title={p?.name}>{p ? (p.isHost ? "♛ " : "") + p.name : "초대 대기"}</strong>
-        {p && <small>{mine ? "✓ 나" : "READY"}</small>}
+        <strong title={p?.name}>{p ? (p.isHost ? "♛ " : "") + p.name : tr`초대 대기`}</strong>
+        {p && <small>{mine ? tr`✓ 나` : "READY"}</small>}
         {p && matchFormat === "team" && canMove && (isHost || mine) &&
-          <button className="ink-move" type="button" title={p.name + " 팀 변경"}
-            aria-label={p.name + " 팀 변경"} onClick={() => onSetTeam(destination, p.id)}>⇄</button>}
+          <button className="ink-move" type="button" title={tr`${p.name} 팀 변경`}
+            aria-label={tr`${p.name} 팀 변경`} onClick={() => onSetTeam(destination, p.id)}>⇄</button>}
       </article>
     );
   };
   const vs = <b className="ink-versus">VS</b>;
   return (
-    <main className="ink-lobby" aria-label="Brain Arena 멀티 로비">
+    <main className="ink-lobby" aria-label={tr`Brain Arena 멀티 로비`}>
       <div className="ink-desk">
         <header className="ink-tools">
-          <span>{connected ? "● 연결됨" : "○ 재연결 중"}</span>
+          <span>{connected ? tr`● 연결됨` : tr`○ 재연결 중`}</span>
           <button
             type="button"
             onClick={() => setSettingsOpen(true)}
@@ -186,13 +187,13 @@ export const RoomLobby: React.FC<Props> = ({
               fontWeight: 800,
               color: "#f5dda0",
             }}
-            title="대결 방식 및 세부 설정 열기"
+            title={tr`대결 방식 및 세부 설정 열기`}
           >
             {withIcons(formatBadge)}
           </button>
           {/* A portal page cannot be opened by our own link: players share the room code there */}
-          {!IS_PORTAL && <button onClick={() => copyText(inviteUrl, "link")}>{copied === "link" ? "복사됨" : "초대 링크"}</button>}
-          <button onClick={requestLeave}>← 방 나가기</button>
+          {!IS_PORTAL && <button onClick={() => copyText(inviteUrl, "link")}>{copied === "link" ? tr`복사됨` : tr`초대 링크`}</button>}
+          <button onClick={requestLeave}>{tr`← 방 나가기`}</button>
         </header>
         {roomError && (
           <div
@@ -220,7 +221,7 @@ export const RoomLobby: React.FC<Props> = ({
         {copyFallback && (
           <div
             role="dialog"
-            aria-label="초대 코드 직접 복사"
+            aria-label={tr`초대 코드 직접 복사`}
             style={{
               position: "absolute",
               top: "14%",
@@ -238,7 +239,7 @@ export const RoomLobby: React.FC<Props> = ({
               boxShadow: "0 12px 28px rgba(0,0,0,0.6)",
             }}
           >
-            <span style={{ fontSize: 12, fontWeight: 800 }}>직접 복사 (Ctrl+C):</span>
+            <span style={{ fontSize: 12, fontWeight: 800 }}>{tr`직접 복사 (Ctrl+C):`}</span>
             <input
               type="text"
               readOnly
@@ -268,14 +269,14 @@ export const RoomLobby: React.FC<Props> = ({
                 cursor: "pointer",
               }}
             >
-              닫기
+              {tr`닫기`}
             </button>
           </div>
         )}
-        <button className="ink-code" title="방 코드 복사" onClick={() => copyText(snapshot.roomCode, "code")}>
-          {copied === "code" ? "복사됨" : "ROOM: " + snapshot.roomCode}
+        <button className="ink-code" title={tr`방 코드 복사`} onClick={() => copyText(snapshot.roomCode, "code")}>
+          {copied === "code" ? tr`복사됨` : "ROOM: " + snapshot.roomCode}
         </button>
-        <section className="ink-seats" data-format={matchFormat} aria-label="참가자">
+        <section className="ink-seats" data-format={matchFormat} aria-label={tr`참가자`}>
           {matchFormat === "duel" ? <>
             {renderSeat(duelP1, 0)}{vs}{renderSeat(duelP2, 1)}
           </> : matchFormat === "team" ? (
@@ -288,7 +289,7 @@ export const RoomLobby: React.FC<Props> = ({
                   <button type="button" aria-pressed={me?.team === team}
                     disabled={me?.team === team || members.length >= 4}
                     onClick={() => onSetTeam(team)}>
-                    {label} · {members.length}/4 {me?.team === team ? "✓ 내 팀" : members.length === 4 ? "정원 마감" : "팀 선택"}
+                    {label} · {members.length}/4 {me?.team === team ? tr`✓ 내 팀` : members.length === 4 ? tr`정원 마감` : tr`팀 선택`}
                   </button>
                   {Array.from({length:4}, (_,i) => renderSeat(members[i], i))}
                 </div>
@@ -296,35 +297,35 @@ export const RoomLobby: React.FC<Props> = ({
             })
           ) : Array.from({length:8}, (_,i) => renderSeat(active[i], i))}
         </section>
-        {matchFormat === "duel" && <section className="ink-duel-games" aria-label="1:1 종목">
+        {matchFormat === "duel" && <section className="ink-duel-games" aria-label={tr`1:1 종목`}>
           {DUEL_GAME_OPTIONS.map(({value}) => <button type="button" key={value}
             disabled={!isHost} aria-pressed={duelGame === value}
             onClick={() => onUpdateSettings({duelGame:value})}>
-            {value === "speed_puzzles" ? "18종 스피드전" : value === "random_deathmatch" ? "랜덤 대결" : DUEL_GAME_METAS[value].title.split(" (")[0]}
+            {value === "speed_puzzles" ? tr`18종 스피드전` : value === "random_deathmatch" ? tr`랜덤 대결` : tr(DUEL_GAME_METAS[value].title).split(" (")[0]}
           </button>)}
         </section>}
         {matchFormat !== "duel" && <>
-        <section className="ink-console" aria-label="게임 설정">
-          {(["race","buzzer"] as const).map(mode => <button key={mode} aria-label={mode === "race" ? "선착순 레이스" : "부저 독점"} aria-pressed={settings.scoringMode === mode} disabled={!isHost} onClick={() => onUpdateSettings({scoringMode:mode})}><span>{mode.toUpperCase()}</span><i /></button>)}
-          <label className="ink-round-setting"><span aria-hidden="true">{settings.totalRounds}</span><select aria-label="라운드 수" disabled={!isHost} value={settings.totalRounds} onChange={e => onUpdateSettings({totalRounds:Number(e.target.value)})}>
+        <section className="ink-console" aria-label={tr`게임 설정`}>
+          {(["race","buzzer"] as const).map(mode => <button key={mode} aria-label={mode === "race" ? tr`선착순 레이스` : tr`부저 독점`} aria-pressed={settings.scoringMode === mode} disabled={!isHost} onClick={() => onUpdateSettings({scoringMode:mode})}><span>{mode.toUpperCase()}</span><i /></button>)}
+          <label className="ink-round-setting"><span aria-hidden="true">{settings.totalRounds}</span><select aria-label={tr`라운드 수`} disabled={!isHost} value={settings.totalRounds} onChange={e => onUpdateSettings({totalRounds:Number(e.target.value)})}>
             {[...new Set([3,5,7,10,settings.totalRounds])].map(n => <option key={n} value={n}>{n} ROUNDS</option>)}
           </select></label>
         </section>
         <div className="ink-solve-time"><SolveTimeSelect seconds={settings.roundTimeSec} disabled={!isHost} onChange={roundTimeSec => onUpdateSettings({ roundTimeSec })} /></div>
         </>}
-        <button className="ink-options" aria-expanded={settingsOpen} onClick={() => setSettingsOpen(!settingsOpen)}>모드 / 설정</button>
-        {settingsOpen && <section className="ink-sheet" aria-label="세부 설정" style={{ maxHeight: "52%", overflowY: "auto" }}>
-          <button className="ink-close" onClick={() => setSettingsOpen(false)}>닫기 ×</button>
+        <button className="ink-options" aria-expanded={settingsOpen} onClick={() => setSettingsOpen(!settingsOpen)}>{tr`모드 / 설정`}</button>
+        {settingsOpen && <section className="ink-sheet" aria-label={tr`세부 설정`} style={{ maxHeight: "52%", overflowY: "auto" }}>
+          <button className="ink-close" onClick={() => setSettingsOpen(false)}>{tr`닫기 ×`}</button>
 
           {/* Match Format Selector: FFA / Team / 1v1 Duel */}
           <div style={{ marginBottom: 8 }}>
-            <strong style={{ display: "block", marginBottom: 4 }}>대결 방식</strong>
+            <strong style={{ display: "block", marginBottom: 4 }}>{tr`대결 방식`}</strong>
             <div style={{ display: "flex", gap: 6 }}>
               {(
                 [
-                  ["ffa", "개인전"],
-                  ["team", "팀전 (레드 vs 블루)"],
-                  ["duel", "1:1 데스매치"],
+                  ["ffa", tr`개인전`],
+                  ["team", tr`팀전 (레드 vs 블루)`],
+                  ["duel", tr`1:1 데스매치`],
                 ] as const
               ).map(([fmt, label]) => (
                 <button
@@ -351,7 +352,7 @@ export const RoomLobby: React.FC<Props> = ({
           {matchFormat === "team" && (
             <div style={{ marginBottom: 8, padding: "6px 8px", borderRadius: 5, background: "#ebd9b3", border: "1px solid #b59a72" }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, flexWrap: "wrap" }}>
-                <span style={{ fontWeight: 800 }}>내 팀 선택:</span>
+                <span style={{ fontWeight: 800 }}>{tr`내 팀 선택:`}</span>
                 <div style={{ display: "flex", gap: 6 }}>
                   <button
                     type="button"
@@ -365,7 +366,7 @@ export const RoomLobby: React.FC<Props> = ({
                       fontWeight: 900,
                     }}
                   >
-                    레드 팀
+                    {tr`레드 팀`}
                   </button>
                   <button
                     type="button"
@@ -379,7 +380,7 @@ export const RoomLobby: React.FC<Props> = ({
                       fontWeight: 900,
                     }}
                   >
-                    블루 팀
+                    {tr`블루 팀`}
                   </button>
                   {isHost && (
                     <button
@@ -393,13 +394,13 @@ export const RoomLobby: React.FC<Props> = ({
                         fontWeight: 800,
                       }}
                     >
-                      <GameIcon e="⚖" />자동 배정
+                      <GameIcon e="⚖" />{tr`자동 배정`}
                     </button>
                   )}
                 </div>
               </div>
               <div style={{ fontSize: "0.82em", color: "#5e4933", marginTop: 4 }}>
-                팀 이름을 누르면 내 팀을 선택하고, 사진의 ⇄ 버튼으로 팀을 바꿀 수 있습니다.
+                {tr`팀 이름을 누르면 내 팀을 선택하고, 사진의 ⇄ 버튼으로 팀을 바꿀 수 있습니다.`}
               </div>
             </div>
           )}
@@ -407,7 +408,7 @@ export const RoomLobby: React.FC<Props> = ({
           {matchFormat === "duel" && (
             <div style={{ marginBottom: 8, padding: "6px 8px", borderRadius: 5, background: "#ebd9b3", border: "1px solid #b59a72" }}>
               <label style={{ display: "block", margin: 0, fontWeight: 800 }}>
-                1:1 종목{" "}
+                {tr`1:1 종목 `}
                 <select
                   disabled={!isHost}
                   value={duelGame}
@@ -416,17 +417,17 @@ export const RoomLobby: React.FC<Props> = ({
                 >
                   {DUEL_GAME_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
-                      {opt.label}
+                      {tr(opt.label)}
                     </option>
                   ))}
                 </select>
               </label>
               <div style={{ fontSize: "0.82em", color: "#4e3b2e", marginTop: 5, lineHeight: 1.4 }}>
                 {duelGame === "speed_puzzles"
-                  ? "기존 18종 퍼즐로 1:1 속도 대결을 진행합니다."
+                  ? tr`기존 18종 퍼즐로 1:1 속도 대결을 진행합니다.`
                   : duelGame === "random_deathmatch"
-                    ? "흑과 백 · 벽바둑 · 블라인드 오목 · 모노레일 중 1종이 랜덤 선택됩니다. (2명 필수)"
-                    : DUEL_GAME_METAS[duelGame].shortRule}
+                    ? tr`흑과 백 · 벽바둑 · 블라인드 오목 · 모노레일 중 1종이 랜덤 선택됩니다. (2명 필수)`
+                    : tr(DUEL_GAME_METAS[duelGame].shortRule)}
               </div>
               {duelGame !== "speed_puzzles" && (
                 <label style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 7, fontSize: "0.85em", fontWeight: 800 }}>
@@ -436,14 +437,13 @@ export const RoomLobby: React.FC<Props> = ({
                     checked={Boolean(settings.broadcastSpectator)}
                     onChange={(e) => onUpdateSettings({ broadcastSpectator: e.target.checked })}
                   />
-                  <GameIcon e="📺" />방송 관전 모드 (관전자에게 패·오목판 공개 · 출전자와 채팅/음성 격리)
+                  <GameIcon e="📺" />{tr`방송 관전 모드 (관전자에게 패·오목판 공개 · 출전자와 채팅/음성 격리)`}
                 </label>
               )}
               {active.length >= 3 && (
                 <div style={{ marginTop: 8, paddingTop: 6, borderTop: "1px dashed #b59a72" }}>
                   <div style={{ fontSize: "0.84em", fontWeight: 900, marginBottom: 4 }}>
-                    <GameIcon e="⚔" />1:1 출전자 선택 (대기 관전자 {duelBench.length}명:{" "}
-                    {duelBench.map((p) => p.name).join(", ")})
+                    <GameIcon e="⚔" />{tr`1:1 출전자 선택 (대기 관전자 ${duelBench.length}명: ${duelBench.map((p) => p.name).join(", ")})`}
                   </div>
                   {isHost && onSetDuelists && duelP1 && duelP2 && (
                     <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
@@ -493,23 +493,23 @@ export const RoomLobby: React.FC<Props> = ({
 
           {matchFormat === "duel" && !deathmatch && <div className="ink-speed-options">
             <SolveTimeSelect seconds={settings.roundTimeSec} disabled={!isHost} onChange={roundTimeSec => onUpdateSettings({roundTimeSec})} />
-            <label>라운드 <select disabled={!isHost} value={settings.totalRounds} onChange={e => onUpdateSettings({totalRounds:Number(e.target.value)})}>
+            <label>{tr`라운드 `}<select disabled={!isHost} value={settings.totalRounds} onChange={e => onUpdateSettings({totalRounds:Number(e.target.value)})}>
               {[...new Set([3,5,7,10,settings.totalRounds])].map(n => <option key={n}>{n}</option>)}
             </select></label>
-            <label>채점 <select disabled={!isHost} value={settings.scoringMode} onChange={e => onUpdateSettings({scoringMode:e.target.value as RoomSettings["scoringMode"]})}>
-              <option value="race">레이스</option><option value="buzzer">부저</option>
+            <label>{tr`채점 `}<select disabled={!isHost} value={settings.scoringMode} onChange={e => onUpdateSettings({scoringMode:e.target.value as RoomSettings["scoringMode"]})}>
+              <option value="race">{tr`레이스`}</option><option value="buzzer">{tr`부저`}</option>
             </select></label>
           </div>}
           {!deathmatch && (
             <>
-              <label>난이도 <select disabled={!isHost} value={settings.difficulty} onChange={e => onUpdateSettings({difficulty:e.target.value as RoomSettings["difficulty"]})}>{(["easy","normal","hard"] as const).map((d,i) => <option key={d} value={d}>{["쉬움","보통","어려움"][i]}</option>)}</select></label>
-              <fieldset><legend>출제 분야</legend>{ALL_CATEGORIES.map(c => <label key={c}><input type="checkbox" checked={settings.enabledCategories.includes(c)} disabled={!isHost} onChange={() => toggleCategory(c)} />{CATEGORY_LABELS[c]}</label>)}</fieldset>
+              <label>{tr`난이도 `}<select disabled={!isHost} value={settings.difficulty} onChange={e => onUpdateSettings({difficulty:e.target.value as RoomSettings["difficulty"]})}>{(["easy","normal","hard"] as const).map((d,i) => <option key={d} value={d}>{[tr`쉬움`,tr`보통`,tr`어려움`][i]}</option>)}</select></label>
+              <fieldset><legend>{tr`출제 분야`}</legend>{ALL_CATEGORIES.map(c => <label key={c}><input type="checkbox" checked={settings.enabledCategories.includes(c)} disabled={!isHost} onChange={() => toggleCategory(c)} />{tr(CATEGORY_LABELS[c])}</label>)}</fieldset>
             </>
           )}
 
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8, paddingTop: 6, borderTop: "1px dashed #b59a72" }}>
-            <label style={{ fontSize: "0.9em" }}>
-              방 공개
+            <label style={{ fontSize: "0.9em", display: "inline-flex", alignItems: "center", gap: 6 }}>
+              {tr`방 공개`}
               <select
                 disabled={!isHost}
                 value={settings.visibility ?? "private"}
@@ -517,12 +517,12 @@ export const RoomLobby: React.FC<Props> = ({
                   onUpdateSettings({ visibility: e.target.value as RoomSettings["visibility"] })
                 }
               >
-                <option value="private">비공개 (초대 코드 전용)</option>
-                <option value="public">공개 (방 목록 노출)</option>
+                <option value="private">{tr`비공개 (초대 코드 전용)`}</option>
+                <option value="public">{tr`공개 (방 목록 노출)`}</option>
               </select>
             </label>
-            <label style={{ fontSize: "0.9em" }}>
-              중간 난입
+            <label style={{ fontSize: "0.9em", display: "inline-flex", alignItems: "center", gap: 6 }}>
+              {tr`중간 난입`}
               <select
                 disabled={!isHost}
                 value={settings.midGameJoin ?? "spectator"}
@@ -530,16 +530,16 @@ export const RoomLobby: React.FC<Props> = ({
                   onUpdateSettings({ midGameJoin: e.target.value as RoomSettings["midGameJoin"] })
                 }
               >
-                <option value="spectator">관전자로 입장</option>
-                <option value="deny">진행 중 입장 차단</option>
-                <option value="play">즉시 참전 허용</option>
+                <option value="spectator">{tr`관전자로 입장`}</option>
+                <option value="deny">{tr`진행 중 입장 차단`}</option>
+                <option value="play">{tr`즉시 참전 허용`}</option>
               </select>
             </label>
           </div>
 
           {isHost && (onKickPlayer || onTransferHost) && active.filter((p) => p.id !== playerId).length > 0 && (
             <div style={{ marginTop: 8, paddingTop: 6, borderTop: "1px dashed #b59a72" }}>
-              <strong style={{ display: "block", marginBottom: 4, fontSize: "0.88em" }}>참가자 관리 (방장 위임 · 강퇴)</strong>
+              <strong style={{ display: "block", marginBottom: 4, fontSize: "0.88em" }}>{tr`참가자 관리 (방장 위임 · 강퇴)`}</strong>
               <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
                 {active
                   .filter((p) => p.id !== playerId)
@@ -561,7 +561,7 @@ export const RoomLobby: React.FC<Props> = ({
                               fontWeight: 800,
                             }}
                           >
-                            <GameIcon e="👑" />방장 위임
+                            <GameIcon e="👑" />{tr`방장 위임`}
                           </button>
                         )}
                         {onKickPlayer && (
@@ -578,7 +578,7 @@ export const RoomLobby: React.FC<Props> = ({
                               fontWeight: 800,
                             }}
                           >
-                            <GameIcon e="🚫" />강퇴
+                            <GameIcon e="🚫" />{tr`강퇴`}
                           </button>
                         )}
                       </div>
@@ -592,22 +592,22 @@ export const RoomLobby: React.FC<Props> = ({
           className="ink-start"
           disabled={!canStart}
           onClick={onStartGame}
-          title={startBlockReason ?? (isHost ? "게임 시작" : "방장 시작 대기")}
-          aria-label={startBlockReason ?? (isHost ? "게임 시작" : "방장 시작 대기")}
+          title={startBlockReason ?? (isHost ? tr`게임 시작` : tr`방장 시작 대기`)}
+          aria-label={startBlockReason ?? (isHost ? tr`게임 시작` : tr`방장 시작 대기`)}
         >
-          {!isHost ? <span>방장 시작 대기</span> : startBlockReason ? <span>{startBlockReason}</span> : null}
+          {!isHost ? <span>{tr`방장 시작 대기`}</span> : startBlockReason ? <span>{startBlockReason}</span> : null}
         </button>
         <aside className="ink-chat"><ChatPanel messages={snapshot.chat} onSend={onSendChat} disabled={!connected} title="NOTES & CHAT" teamMode={matchFormat === "team"} myTeam={me?.team} /></aside>
       </div>
       <ConfirmModal
         open={leaveConfirmOpen}
-        title="방 나가기"
+        title={tr`방 나가기`}
         message={
           isHost
-            ? "방장이 나가면 다른 참가자에게 방장 권한이 이관됩니다. 대기실에서 나가시겠습니까?"
-            : "현재 대기실에서 나가시겠습니까?"
+            ? tr`방장이 나가면 다른 참가자에게 방장 권한이 이관됩니다. 대기실에서 나가시겠습니까?`
+            : tr`현재 대기실에서 나가시겠습니까?`
         }
-        confirmLabel="방 나가기"
+        confirmLabel={tr`방 나가기`}
         danger
         onCancel={() => setLeaveConfirmOpen(false)}
         onConfirm={() => {
