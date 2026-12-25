@@ -59,6 +59,8 @@ SDK v3 연동 완료. 빌드는 `npm run build:crazygames`, 올릴 폴더는 `di
 
 - 언어: 포털 빌드는 한국어를 뺐다(영어가 기본). 우리 사이트는 한국어가 기본이고 광고와 결제가 없다.
 
+제출 자료는 `store/crazygames`에 있다. 소개 글과 조작법은 `listing.md`, 표지 세 장은 `art-source/covers/render.mjs`, 미리보기 영상 두 개는 `art-source/video/record.mjs`로 다시 만든다. 게임 화면이 바뀌면 영상도 다시 찍는다.
+
 제출 전에 할 일:
 
 1. 서버 배포(2026-12-25 완료). 서버 쪽 코드를 바꾸면 제출 전에 다시 배포한다.
