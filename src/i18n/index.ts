@@ -62,7 +62,12 @@ export function tr(strings: TemplateStringsArray, ...params: TextParam[]): strin
 export function tr<T extends string | null | undefined>(text: T): T;
 export function tr(first: TemplateStringsArray | string | null | undefined, ...params: TextParam[]) {
   if (first === null || first === undefined) return first;
-  return renderText(typeof first === "string" ? first : txt(first, ...params), lookup);
+  return keepTogether(renderText(typeof first === "string" ? first : txt(first, ...params), lookup));
+}
+
+/** "0 / 4" and "+ - × ÷" never break across two lines */
+function keepTogether(text: string): string {
+  return text.replace(/(\d) \/ (?=\d)/g, "$1\u00a0/\u00a0").replace(/([+\-×÷]) (?=[+\-×÷](?:\s|$|[,)]))/g, "$1\u00a0");
 }
 
 export function useI18n() {

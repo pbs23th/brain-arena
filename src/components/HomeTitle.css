@@ -74,8 +74,16 @@
   color: #28190d;
   font: bold 1.75cqw var(--font-ui);
 }
+/* A long name takes the whole strip, up to the painted pencil */
+.title-signature[data-long="true"] span { display: none; }
+.title-signature[data-long="true"] input { width: 19cqw; padding: 0; text-align: right; letter-spacing: -.01em; }
 @media (max-aspect-ratio: 1/1) {
   .title-folio { width: min(170vw, 177.6833dvh); }
   .title-screen { display: flex; align-items: center; justify-content: center; }
   .title-folio { flex-shrink: 0; }
+}
+/* The book is wider than a portrait screen, so its buttons follow the screen edge, above the book */
+@media (max-aspect-ratio: 1/1) {
+  .title-tools { top: auto !important; bottom: calc(100% + 12px); right: calc((100cqw - 100vw) / 2 + 10px) !important; }
+  .title-tools button { white-space: nowrap; }
 }

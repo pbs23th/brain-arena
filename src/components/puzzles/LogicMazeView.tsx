@@ -164,24 +164,28 @@ export const LogicMazeView: React.FC<Props> = ({
                       : "none",
               }}
             >
-              <span>{colorStyle ? colorStyle.label : isEnd ? "G" : val}</span>
+              <span style={inPath && !isStart ? { paddingRight: 7, paddingBottom: 8 } : undefined}>{colorStyle ? colorStyle.label : isEnd ? "G" : val}</span>
               {isStart && (
-                <span style={{ position: "absolute", top: 2, left: 4, fontSize: "max(9.5px, var(--min-text, 11px))", fontWeight: 900, color: "#8dbb74" }}>
+                <span style={{ position: "absolute", top: -5, left: -4, padding: "0 3px", borderRadius: 4, lineHeight: 1.15, background: "#1d1913", fontSize: "max(9.5px, var(--min-text, 11px))", fontWeight: 900, color: "#8dbb74" }}>
                   S
                 </span>
               )}
-              {isEnd && colorStyle && (
-                <span style={{ position: "absolute", top: 2, left: 4, fontSize: "max(9.5px, var(--min-text, 11px))", fontWeight: 900, color: "#f2d184" }}>
+              {isEnd && colorStyle && !isReveal && (
+                <span style={{ position: "absolute", top: -5, left: -4, padding: "0 3px", borderRadius: 4, lineHeight: 1.15, background: "#1d1913", fontSize: "max(9.5px, var(--min-text, 11px))", fontWeight: 900, color: "#f2d184" }}>
                   G
                 </span>
               )}
-              {inPath && (
+              {inPath && !isStart && (
                 <span
                   className="mono"
                   style={{
                     position: "absolute",
-                    bottom: 1,
-                    right: 4,
+                    bottom: -5,
+                    right: -4,
+                    padding: "0 3px",
+                    borderRadius: 4,
+                    lineHeight: 1.15,
+                    background: "#1d1913",
                     fontSize: "max(10.5px, var(--min-text, 11px))",
                     fontWeight: 900,
                     color: isReveal ? "#cbe3bb" : "#f5dda0",

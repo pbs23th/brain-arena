@@ -491,8 +491,8 @@ export const EN: Record<string, string> = {
   "전체 채팅 / 팀 전용 채팅 전환": "Switch between everyone and team only",
   "팀": "Team",
   "전체": "All",
-  "팀원에게만 메시지...": "Message your team...",
-  "메모 / 채팅 입력...": "Type a message...",
+  "팀에게만": "Team only",
+  "메시지": "Message",
   "전송": "Send",
   "메시지 전송": "Send message",
 

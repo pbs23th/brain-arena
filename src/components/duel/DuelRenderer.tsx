@@ -115,7 +115,7 @@ export const DuelRenderer: React.FC<Props> = ({
   }, [duel, isFinished, playerId]);
 
   return (
-    <div className="duel-sheet" style={{ display: "flex", flexDirection: "column", gap: 12, width: "100%" }}>
+    <div className="duel-sheet" data-finished={isFinished} style={{ display: "flex", flexDirection: "column", gap: 12, width: "100%" }}>
       {/* Compact Deathmatch Header */}
       <div
         style={{
@@ -149,9 +149,9 @@ export const DuelRenderer: React.FC<Props> = ({
       </div>
 
       {/* Concise Rule Hint */}
-      <div style={{ fontSize: "max(12.5px, var(--min-text, 11px))", color: "#d8ccb0", lineHeight: 1.45 }}>
+      {!isFinished && <div style={{ fontSize: "max(12.5px, var(--min-text, 11px))", color: "#d8ccb0", lineHeight: 1.45 }}>
         {tr(meta.shortRule)}
-      </div>
+      </div>}
 
       {/* 30s Disconnect Reconnect Countdown Warning (G10) */}
       {dcPlayerName && duel.disconnectForfeitAt && !isFinished && (
@@ -194,6 +194,7 @@ export const DuelRenderer: React.FC<Props> = ({
       {/* Finished Banner with Rematch / Lobby controls (keeps final board visible above!) */}
       {isFinished && (
         <div
+          className="duel-result"
           style={{
             marginTop: 6,
             padding: "14px 16px",
@@ -208,12 +209,12 @@ export const DuelRenderer: React.FC<Props> = ({
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <Trophy size={26} color="#ecc063" />
+            <Trophy size={26} color="#ecc063" style={{ flex: "none" }} />
             <div>
               <div style={{ fontSize: "max(16px, var(--min-text, 11px))", fontWeight: 900, color: "#fef3c7" }}>
                 {tr(duel.winReason) ?? tr`1:1 데스매치 종료!`}
               </div>
-              <div style={{ fontSize: "max(12px, var(--min-text, 11px))", color: "#d8ccb0" }}>
+              <div className="duel-tip" style={{ fontSize: "max(12px, var(--min-text, 11px))", color: "#d8ccb0" }}>
                 {tr`위 보드에서 최종 결과와 전체 기록을 확인할 수 있습니다.`}
               </div>
             </div>

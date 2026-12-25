@@ -465,7 +465,7 @@ export const MultiArena: React.FC<Props> = ({
                   </BoardNote>
                 )}
                 <div className="puzzle-stage scroll-thin" >
-                  <div className="chalk-surface"><FitBoard resetKey={`${duel.gameType}:${duel.winnerIndex === null}`}>
+                  <div className="chalk-surface"><FitBoard resetKey={duel.gameType}>
                   <DuelRenderer
                     duel={duel}
                     playerId={playerId}

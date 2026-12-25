@@ -60,6 +60,7 @@ export const HomeTitle: React.FC<Props> = ({
       <div className="title-folio">
         {/* Top-Right Compact Steam PC System Menu (F20) */}
         <div
+          className="title-tools"
           style={{
             position: "absolute",
             top: "3.2%",
@@ -132,7 +133,7 @@ export const HomeTitle: React.FC<Props> = ({
 
         <button className="title-key title-key-multi" type="button" onClick={() => guardAndRun(onSelectMulti)} >{t.multiplayer}</button>
         <button className="title-key title-key-solo" type="button" onClick={() => guardAndRun(onSelectSolo)} >{t.singleplayer}</button>
-        <label className="title-signature">
+        <label className="title-signature" data-long={playerName.length > 9}>
           <span>{t.nameLabel}</span>
           <input
             aria-label={t.nicknamePlaceholder}

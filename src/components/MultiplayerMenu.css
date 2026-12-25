@@ -47,7 +47,7 @@
   background:linear-gradient(#435040,#23342b); border-color:#bf9b5c; color:#fff1cd;
   box-shadow:0 2px 5px #3d291944;
 }
-.register-formats button small { font-size:.72em; font-weight:600; opacity:.82; }
+.register-formats button small { font-size:max(11px,.72em); font-weight:600; opacity:.82; }
 .register-host .register-create { padding:.55em 1.9em; font-size:clamp(15px,1.35cqw,21px); }
 .register-room-id { display:inline-flex; align-items:center; gap:6px; }
 .register-tag {
@@ -91,9 +91,27 @@
   .register-screen .register-formats { width:100%; max-width:22em; }
   .register-formats button small { font-size:11px; }
   .register-list { max-height:none; }
-  .solo-register .register-page { gap:6px; }
+  .register-screen .solo-register .register-page { gap:4px; justify-content:space-between; padding-block:8px 6px; }
   .solo-register .register-page label { font-size:12.5px; }
   .solo-register .register-page select { padding:2px 4px; }
   .register-page .register-create { padding:.35em 1.6em; font-size:15px; }
-  .register-host { justify-content:safe center; }
+  .register-host { justify-content:space-between; }
+}
+/* Portrait phones: both pages one above the other on a single screen */
+@media (orientation:portrait) and (max-width:730px) {
+  .register-screen { padding:6px; }
+  .register-book {
+    width:100%; height:100%; padding:6px; gap:5px;
+    grid-template:auto minmax(min-content,1fr) minmax(min-content,1.1fr) / minmax(0,1fr);
+  }
+  .register-back { padding:4px 10px; font-size:13px; }
+  .register-screen .register-book .register-page { padding:7px 14px; gap:4px; justify-content:space-between; }
+  .register-screen .register-page :is(h1,h2) { font-size:20px; }
+  .register-screen .register-page label { font-size:13px; }
+  .register-screen .register-page select { padding:3px 4px; }
+  .register-page .register-create { padding:.35em 1.6em; font-size:15px; }
+  .register-list { min-height:56px; max-height:none; }
+  body:has(.register-screen) .dock-audio { top:10px; bottom:auto!important; right:14px!important; flex-direction:column-reverse!important; }
+  body:has(.register-screen) .dock-audio > div:last-child { padding:2px 4px!important; }
+  body:has(.register-screen) .dock-audio > div:last-child > button > span { display:none; }
 }

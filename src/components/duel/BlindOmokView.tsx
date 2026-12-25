@@ -78,7 +78,7 @@ export const BlindOmokView: React.FC<Props> = ({ duel, playerId, clockOffsetMs, 
         <span className="studio-pill">{tr`총 ${duel.moveCount}수`}</span>
       </div>
 
-      <div style={{ fontSize: "max(13px, var(--min-text, 11px))", fontWeight: 700, color: "#fef3c7", textAlign: "center" }}>
+      <div className="duel-message" style={{ fontSize: "max(13px, var(--min-text, 11px))", fontWeight: 700, color: "#fef3c7", textAlign: "center" }}>
         {withIcons(duel.lastMessage)}
       </div>
 

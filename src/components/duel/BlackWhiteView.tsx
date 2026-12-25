@@ -80,7 +80,7 @@ export const BlackWhiteView: React.FC<Props> = ({ duel, playerId, onAction }) =>
       </div>
 
       {/* Status Message */}
-      <div
+      <div className="duel-message"
         style={{
           textAlign: "center",
           padding: "8px 12px",

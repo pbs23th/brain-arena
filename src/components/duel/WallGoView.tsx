@@ -93,7 +93,7 @@ export const WallGoView: React.FC<Props> = ({ duel, playerId, onAction }) => {
         ))}
       </div>
 
-      <div style={{ fontSize: "max(13px, var(--min-text, 11px))", fontWeight: 700, color: "#fef3c7", textAlign: "center" }}>
+      <div className="duel-message" style={{ fontSize: "max(13px, var(--min-text, 11px))", fontWeight: 700, color: "#fef3c7", textAlign: "center" }}>
         {withIcons(duel.lastMessage)}
         {isMyTurn && duel.subPhase === "move" && !selectedPieceId && tr` (먼저 내 말을 클릭하세요)`}
       </div>

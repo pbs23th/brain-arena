@@ -258,7 +258,7 @@ export const ChatPanel: React.FC<Props> = ({
           className="studio-input"
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder={channel === "team" ? tr`팀원에게만 메시지...` : tr`메모 / 채팅 입력...`}
+          placeholder={channel === "team" ? tr`팀에게만` : tr`메시지`}
           maxLength={200}
           disabled={disabled}
           style={{

@@ -1,4 +1,4 @@
-.solo-register .register-page { justify-content:center; align-items:stretch; gap:clamp(3px,.65cqw,12px); }
+.solo-register .register-page { justify-content:flex-start; align-items:stretch; gap:clamp(3px,.65cqw,12px); }
 .solo-register .register-page h1,.solo-register .register-page h2 { text-align:center; font-size:clamp(22px,2.6cqw,36px); }
 .solo-register .register-page label { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:clamp(13px,1.1cqw,17px); font-weight:700; }
 .solo-register select,.solo-practice-tools select { min-width:0; max-width:63%; padding:4px; background:#f4e5c7; border:1px solid #a38a60; border-radius:3px; color:#352717; font:inherit; }

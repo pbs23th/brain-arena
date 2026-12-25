@@ -181,7 +181,7 @@ export const SoloDuelArena: React.FC<Props> = ({
             />
             <div>
               <h2>{tr`1:1 AI 대결`}</h2>
-              <span>{serverState.turnIndex === humanIndex ? tr`내 차례` : withIcons(tr`🤖 AI 차례`)}</span>
+              <span>{isFinished ? tr`대결 종료` : serverState.turnIndex === humanIndex ? tr`내 차례` : withIcons(tr`🤖 AI 차례`)}</span>
             </div>
           </div>
 
@@ -228,7 +228,7 @@ export const SoloDuelArena: React.FC<Props> = ({
                       {p.name}
                     </div>
                     <div style={{ fontSize: 11.5, color: activeTurn ? "#92400e" : "#6b543d", fontWeight: 700 }}>
-                      {idx === 0 ? tr`(선공)` : tr`(후공)`}{" "}
+                      {!isFinished && <>{idx === 0 ? tr`(선공)` : tr`(후공)`}{" "}</>}
                       {isFinished
                         ? serverState.winnerIndex === idx
                           ? withIcons(tr`👑 승리!`)
@@ -290,7 +290,7 @@ export const SoloDuelArena: React.FC<Props> = ({
                 </BoardNote>
               )}
               <div className="puzzle-stage scroll-thin" >
-                  <div className="chalk-surface"><FitBoard resetKey={`${publicDuel.gameType}:${isFinished}`}>
+                  <div className="chalk-surface"><FitBoard resetKey={publicDuel.gameType}>
                 <DuelRenderer
                   duel={publicDuel}
                   playerId={HUMAN_ID}

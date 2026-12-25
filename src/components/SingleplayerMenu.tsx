@@ -87,7 +87,7 @@ export const SingleplayerMenu: React.FC<Props> = ({
               marginTop: 6,
               paddingTop: 6,
               borderTop: "1px dashed #b59a72",
-              width: "min(100%, 19em)",
+              width: "100%",
               display: "flex",
               flexDirection: "column",
               gap: 5,
