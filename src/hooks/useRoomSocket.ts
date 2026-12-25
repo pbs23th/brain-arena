@@ -11,6 +11,7 @@ import type {
   VoiceSignalPayload,
 } from "../../shared/protocol";
 import type { PuzzleSubmission } from "../../shared/puzzles/types";
+import { keepPuzzle } from "./keepPuzzle";
 import { createRoomTransport, type RoomTransport } from "../transport/RoomTransport";
 
 export interface AnswerFeedback {
@@ -69,7 +70,7 @@ export function useRoomSocket(roomCode: string | null, playerId: string, playerN
         onMessage: (msg: ServerMessage) => {
           if (msg.type === "state") {
             setClockOffsetMs(msg.state.serverTime - Date.now());
-            setSnapshot(msg.state);
+            setSnapshot((prev) => keepPuzzle(prev, msg.state));
           } else if (msg.type === "chat") {
             setSnapshot((prev) => {
               if (!prev) return prev;
