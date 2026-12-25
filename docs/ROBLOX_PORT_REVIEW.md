@@ -1,6 +1,6 @@
 # Brain Arena 로블록스 이식 검토서
 
-> 작성일: 2026-12-25 · 결정: CrazyGames 입점은 중단하고 로블록스로 출시한다.
+> 작성일: 2026-12-25 · 출시 순서: CrazyGames → Poki → 로블록스
 > 기준 코드: `fix/puzzle-engine-blockers` 브랜치
 
 ## 1. 결론
@@ -14,10 +14,10 @@
 | 영역 | 규모 | 방침 |
 | :--- | :--- | :--- |
 | `shared/puzzles`, `shared/duel`, `roundArc`, `prng` | 약 7,250줄 | Luau로 이식. TS 구현을 정답 기준으로 삼아 대조 테스트 |
-| `worker/room.ts` | 2,121줄 | 라운드·부저·채점·힌트 규칙만 이식. 소켓·저장·재접속 처리는 폐기 |
-| `worker/directory.ts`, `worker/index.ts` | 723줄 | 폐기. 로블록스 서버와 매칭으로 대체 |
-| `src/` React UI | 약 13,200줄 | 폐기. ScreenGui로 모바일 우선 재설계 |
-| `useVoiceChat.ts`, `soundEngine.ts` | 1,506줄 | 폐기. 플랫폼 음성, 업로드한 사운드로 대체 |
+| `worker/room.ts` | 2,121줄 | 라운드·부저·채점·힌트 규칙만 이식. 소켓·저장·재접속 처리는 옮기지 않음 |
+| `worker/directory.ts`, `worker/index.ts` | 723줄 | 로블록스에서는 쓰지 않음(웹 포털판은 유지). 로블록스 서버와 매칭으로 대체 |
+| `src/` React UI | 약 13,200줄 | 로블록스에서는 쓰지 않음(웹 포털판은 유지). ScreenGui로 모바일 우선 재설계 |
+| `useVoiceChat.ts`, `soundEngine.ts` | 1,506줄 | 로블록스에서는 쓰지 않음. 플랫폼 음성, 업로드한 사운드로 대체 |
 | `electron/` | 90줄 | 로블록스에는 불필요 |
 
 ## 3. 소스에서 확인한 문제
