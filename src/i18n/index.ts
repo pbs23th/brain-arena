@@ -36,13 +36,18 @@ export function getLocale(): Locale {
   return currentLocale;
 }
 
+function showLocaleOnPage(locale: Locale): void {
+  document.documentElement.lang = locale;
+  document.title = locale === "ko" ? "뇌섹 아레나 | 문제적 두뇌 대결" : "Brain Arena";
+}
+
 export function setLocale(next: Locale): void {
   if (currentLocale === next) return;
   currentLocale = next;
   try {
     storage.setItem(STORAGE_KEY, next);
     if (typeof document !== "undefined") {
-      document.documentElement.lang = next;
+      showLocaleOnPage(next);
     }
   } catch {
     // ignore
@@ -83,7 +88,7 @@ export function useI18n() {
     const fn = (l: Locale) => setLocState(l);
     listeners.add(fn);
     if (typeof document !== "undefined") {
-      document.documentElement.lang = currentLocale;
+      showLocaleOnPage(currentLocale);
     }
     return () => {
       listeners.delete(fn);

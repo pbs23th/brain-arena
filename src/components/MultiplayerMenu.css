@@ -115,3 +115,8 @@
   body:has(.register-screen) .dock-audio > div:last-child { padding:2px 4px!important; }
   body:has(.register-screen) .dock-audio > div:last-child > button > span { display:none; }
 }
+/* Portrait phones with room to spare: full finger-sized fields and buttons */
+@media (orientation:portrait) and (max-width:730px) and (min-height:760px) {
+  .register-screen .register-page :is(select,.register-minor) { min-height:40px; padding-inline:8px; }
+  .register-screen .register-page .register-create,.register-back { min-height:42px; }
+}

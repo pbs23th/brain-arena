@@ -33,6 +33,15 @@
 .ink-sheet label { display:inline-block; margin:.3em; }
 .ink-close { display:block; margin-left:auto; }
 .ink-start { left:44.8%; top:78.3%; width:10.2%; height:16.8%; border:0; background:none; border-radius:50%; }
+/* The word pressed into the painted seal is red on red: write it again in gold */
+@media (min-width:721px), (orientation:landscape) {
+  .ink-start::before {
+    content:"START"; position:absolute; inset:23% 17% 27%; display:grid; place-items:center; border-radius:50%;
+    background:radial-gradient(closest-side,#9c2425 78%,#9c242500); color:#ffeec2; font:900 1.75cqw/1 var(--font-ui);
+    letter-spacing:.02em; text-shadow:0 .12cqw .1cqw #4b0d0d;
+  }
+  .ink-start:disabled::before { color:#d9b9a0; opacity:.55; }
+}
 .ink-start:hover:enabled { box-shadow:0 0 1.5cqw #ffc67477; }
 .ink-start-note { position:absolute; left:57%; top:84.6%; margin:0; white-space:nowrap; border-radius:3px; font-weight:700; }
 .ink-start:disabled { cursor:default; background:radial-gradient(circle,#2a1410b3 40%,#2a141000 72%); }

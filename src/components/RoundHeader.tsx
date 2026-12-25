@@ -7,11 +7,13 @@ interface Props {
   instruction: string;
   /** Shown in place of the rule once the round is over */
   solution?: { answer: string; text: string; winners?: ReactNode };
+  /** Hint and warnings. They cover the rule, never the board, so the puzzle stays in view */
+  notes?: ReactNode;
   children: ReactNode;
 }
 
 /** Fixed height, so the board below it keeps the same size through every puzzle and phase. */
-export function RoundHeader({ category, title, instruction, solution, children }: Props) {
+export function RoundHeader({ category, title, instruction, solution, notes, children }: Props) {
   return (
     <div className="round-head" data-solution={solution !== undefined}>
       <div className="round-title">
@@ -26,6 +28,7 @@ export function RoundHeader({ category, title, instruction, solution, children }
           </>
         ) : tr(instruction)}
       </div>
+      <div className="round-notes scroll-thin">{notes}</div>
     </div>
   );
 }

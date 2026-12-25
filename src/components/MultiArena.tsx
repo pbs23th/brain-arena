@@ -585,7 +585,16 @@ export const MultiArena: React.FC<Props> = ({
                     winners: snapshot.reveal.winners.map(w => (
                       <span key={w.playerId}>{tr`#${w.rank} ${w.playerName} (+${w.points}점 · ${(w.timeMs / 1000).toFixed(1)}초) `}</span>
                     )),
-                  } : undefined}>
+                  } : undefined}
+                  notes={<>
+                    {snapshot.phase === "playing" && feedback && !feedback.correct && <BoardNote label={tr`풀이 결과`} onClose={clearFeedback}>
+                      <span role="status">{feedback.reason ?? tr`오답입니다!`} {isCoolingDown && tr` · ${(cooldownLeftMs / 1000).toFixed(1)}초 대기`}</span>
+                    </BoardNote>}
+                    <div className="board-local-notes" ref={setNoticeTarget} />
+                    {snapshot.phase === "playing" && snapshot.hintRevealed && !hintDismissed && <BoardNote label={tr`힌트`} onClose={() => setHintDismissed(true)}>
+                      <strong>{tr`힌트`}</strong> {tr(snapshot.puzzle.hint)}
+                    </BoardNote>}
+                  </>}>
                     <button
                         type="button"
                         className={`btn ${whiteboardOn ? "btn-primary" : "btn-ghost"}`}
@@ -614,16 +623,6 @@ export const MultiArena: React.FC<Props> = ({
                 </RoundHeader>
 
                 <div className="board-layer-frame">
-                  <div className="board-note-stack">
-
-                    {snapshot.phase === "playing" && snapshot.hintRevealed && !hintDismissed && <BoardNote label={tr`힌트`} onClose={() => setHintDismissed(true)}>
-                      <strong>{tr`힌트`}</strong> {tr(snapshot.puzzle.hint)}
-                    </BoardNote>}
-                    {snapshot.phase === "playing" && feedback && !feedback.correct && <BoardNote label={tr`풀이 결과`} onClose={clearFeedback}>
-                      <span role="status">{feedback.reason ?? tr`오답입니다!`} {isCoolingDown && tr` · ${(cooldownLeftMs / 1000).toFixed(1)}초 대기`}</span>
-                    </BoardNote>}
-                    <div className="board-local-notes" ref={setNoticeTarget} />
-                  </div>
                 <div
                   className="puzzle-stage scroll-thin"
                   style={{

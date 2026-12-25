@@ -692,7 +692,16 @@ export const SoloArena: React.FC<Props> = ({
             ) : (
               <div className="match-round-sheet">
                 <RoundHeader category={CATEGORY_LABELS[puzzle.category]} title={puzzle.title} instruction={puzzle.instruction}
-                  solution={roundPhase === "reveal" ? { answer: puzzle.secret.sampleAnswer, text: puzzle.secret.solutionText } : undefined}>
+                  solution={roundPhase === "reveal" ? { answer: puzzle.secret.sampleAnswer, text: puzzle.secret.solutionText } : undefined}
+                  notes={<>
+                    {feedback && <BoardNote label={tr`풀이 결과`} onClose={() => setFeedback(null)}>
+                      <span role="status">{withIcons(feedback.msg)}</span>
+                    </BoardNote>}
+                    <div className="board-local-notes" ref={setNoticeTarget} />
+                    {roundPhase === "playing" && hintOpen && <BoardNote label={tr`힌트`} onClose={() => setHintOpen(false)}>
+                      <strong>{tr`힌트`}</strong> {tr(puzzle.hint)}
+                    </BoardNote>}
+                  </>}>
                     <button
                       type="button"
                       className={`btn ${whiteboardOn ? "btn-primary" : "btn-ghost"}`}
@@ -730,16 +739,6 @@ export const SoloArena: React.FC<Props> = ({
                 </RoundHeader>
 
                 <div className="board-layer-frame">
-                  <div className="board-note-stack">
-
-                    {roundPhase === "playing" && hintOpen && <BoardNote label={tr`힌트`} onClose={() => setHintOpen(false)}>
-                      <strong>{tr`힌트`}</strong> {tr(puzzle.hint)}
-                    </BoardNote>}
-                    {feedback && <BoardNote label={tr`풀이 결과`} onClose={() => setFeedback(null)}>
-                      <span role="status">{withIcons(feedback.msg)}</span>
-                    </BoardNote>}
-                    <div className="board-local-notes" ref={setNoticeTarget} />
-                  </div>
                 <div
                   className="puzzle-stage scroll-thin"
                   style={{

@@ -98,3 +98,9 @@
   .title-quick { flex:0 0 100%; justify-content:center; padding-block:10px; font-size:15px; }
 }
 .privacy-page { width:100%; height:62vh; border:1px solid #bfa680; border-radius:8px; background:#fff9ec; }
+/* The name strip is painted thin: a tap just above or below it counts too */
+@media (orientation:portrait) and (max-width:820px) {
+  .title-signature::before { content:""; position:absolute; inset:-11px 0; }
+  .title-signature input { position:relative; }
+  .title-tools button { min-height:42px; }
+}
