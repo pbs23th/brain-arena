@@ -1,4 +1,5 @@
 import type { MatchFormat } from "../shared/protocol";
+import { corsPreflight, isPublicApi, withCors } from "./cors";
 import { BrainRoom, type Env } from "./room";
 
 export { BrainRoom };
@@ -72,8 +73,7 @@ function getAdminAuthStatus(request: Request, env: Env): "ok" | "unconfigured" |
   return diff === 0 ? "ok" : "unauthorized";
 }
 
-export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+async function handleRequest(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     const { pathname } = url;
 
@@ -210,5 +210,12 @@ export default {
     }
 
     return new Response("Not Found", { status: 404 });
+}
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    if (!isPublicApi(new URL(request.url).pathname)) return handleRequest(request, env);
+    if (request.method === "OPTIONS") return corsPreflight();
+    return withCors(await handleRequest(request, env));
   },
 };

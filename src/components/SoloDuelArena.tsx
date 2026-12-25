@@ -1,3 +1,4 @@
+import { assetUrl } from "../platform/env";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, Bot } from "lucide-react";
 import {
@@ -215,7 +216,7 @@ export const SoloDuelArena: React.FC<Props> = ({
                 >
                   {p.id === HUMAN_ID ? (
                     <img
-                      src={`/lobby-art/portrait-${portrait}.png`}
+                      src={assetUrl(`lobby-art/portrait-${portrait}.png`)}
                       alt=""
                       style={{ width: 32, height: 32, borderRadius: "50%", objectFit: "cover" }}
                     />

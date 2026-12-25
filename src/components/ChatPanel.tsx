@@ -1,3 +1,4 @@
+import { IS_PORTAL } from "../platform/env";
 import React, { useEffect, useRef, useState } from "react";
 import { Feather } from "lucide-react";
 import type { ChatMessage, TeamId } from "../../shared/protocol";
@@ -211,7 +212,8 @@ export const ChatPanel: React.FC<Props> = ({
       </div>
 
       {/* Notepad Bottom Input Line */}
-      <form
+      {/* Portals do not allow unmoderated chat: the panel only shows game messages there */}
+      {!IS_PORTAL && <form
         onSubmit={handleSubmit}
         style={{
           padding: "8px 10px",
@@ -273,7 +275,7 @@ export const ChatPanel: React.FC<Props> = ({
         >
           <Feather size={15} />
         </button>
-      </form>
+      </form>}
     </div>
   );
 };

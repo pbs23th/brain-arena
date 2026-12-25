@@ -14,7 +14,7 @@
   width: min(100vw, 177.6833dvh);
   aspect-ratio: 1672 / 941;
   container-type: inline-size;
-  background: url("/title-art/title-desk.png") center / 100% 100% no-repeat;
+  background: url("/title-art/title-desk.jpg") center / 100% 100% no-repeat;
 }
 .title-key, .title-signature {
   position: absolute;

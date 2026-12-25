@@ -1,3 +1,4 @@
+import { assetUrl } from "../platform/env";
 import React, { useRef } from "react";
 import "./PortraitPicker.css";
 
@@ -13,7 +14,7 @@ export function PortraitPicker({ portrait, onPortrait }: PortraitProps) {
   return <>
     <button className="portrait-choice" type="button" aria-haspopup="dialog"
       onClick={() => panel.current?.showModal()} aria-label={`초상화 변경, 현재 ${names[portrait]}`}>
-      <img src={`/lobby-art/portrait-${portrait}.png`} alt="" />
+      <img src={assetUrl(`lobby-art/portrait-${portrait}.png`)} alt="" />
       <span>초상화 변경</span>
     </button>
     <dialog className="portrait-album" ref={panel} aria-label="초상화 선택">
@@ -21,7 +22,7 @@ export function PortraitPicker({ portrait, onPortrait }: PortraitProps) {
       <div>{names.map((name, index) =>
         <button key={name} type="button" aria-pressed={index === portrait}
           onClick={() => { onPortrait(index); panel.current?.close(); }}>
-          <img src={`/lobby-art/portrait-${index}.png`} alt={name} />
+          <img src={assetUrl(`lobby-art/portrait-${index}.png`)} alt={name} />
           <span>{index === portrait ? "✓ 선택 중" : "선택"}</span>
         </button>
       )}</div>

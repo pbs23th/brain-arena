@@ -1,3 +1,4 @@
+import { assetUrl } from "../platform/env";
 import { BoardNote, PuzzleNoticeTarget } from "./BoardNote";
 import { MatchRoster } from "./MatchRoster";
 import { ActionDockContext } from "./PuzzleActions";
@@ -660,7 +661,7 @@ export const SoloArena: React.FC<Props> = ({
                       }}
                     >
                       <span style={{ fontWeight: 900, fontSize: 16 }}>
-                        <img className="result-portrait" alt="" src={'/lobby-art/portrait-' + (row.id === "me" ? portrait : aiList.findIndex(ai => ai.id === row.id) + 1) + '.png'} /> #{idx + 1} {row.name}
+                        <img className="result-portrait" alt="" src={assetUrl('lobby-art/portrait-' + (row.id === "me" ? portrait : aiList.findIndex(ai => ai.id === row.id) + 1) + '.png')} /> #{idx + 1} {row.name}
                       </span>
                       <span className="mono" style={{ fontWeight: 900, fontSize: 20 }}>
                         {row.score}점

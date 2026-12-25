@@ -13,6 +13,7 @@ import { TabletopBackdrop } from "./components/TabletopProps";
 import { VoiceControlDock } from "./components/VoiceControlDock";
 import { useRoomSocket } from "./hooks/useRoomSocket";
 import { useVoiceChat } from "./hooks/useVoiceChat";
+import { assetUrl, IS_PORTAL } from "./platform/env";
 
 type PageView = "home" | "multi_menu" | "solo_menu" | "solo_play";
 
@@ -32,7 +33,7 @@ function getInitialRoomFromUrl(): string {
 }
 
 export default function App() {
-  const isAdminRoute = window.location.pathname.replace(/\/+$/, "") === "/admin";
+  const isAdminRoute = !IS_PORTAL && window.location.pathname.replace(/\/+$/, "") === "/admin";
   if (isAdminRoute) {
     return <AdminPage />;
   }
@@ -112,6 +113,7 @@ function GameApp() {
     : page;
 
   useEffect(() => {
+    if (IS_PORTAL) return; // Do not send portal players' names to our admin dashboard
     const sendHeartbeat = () => {
       void fetch("/api/presence", {
         method: "POST",
@@ -133,6 +135,7 @@ function GameApp() {
   }, [playerId, playerName, presenceScreen, activeRoomCode, page, soloConfig?.mode]);
 
   useEffect(() => {
+    if (IS_PORTAL) return;
     const onLeavePage = () => {
       try {
         navigator.sendBeacon(
@@ -180,7 +183,7 @@ function GameApp() {
     }
   }, [activeRoomCode, room.snapshot?.phase, page, soloConfig]);
 
-  const localMic = {
+  const localMic = IS_PORTAL ? undefined : {
     on: voice.joined && !voice.listenOnly && !voice.muted,
     disabled: !room.connected || voice.joining || voice.listenOnly,
     label: voice.listenOnly ? "듣기 전용" : voice.joining ? "마이크 연결 중" : voice.joined && !voice.muted ? "내 마이크 끄기" : "내 마이크 켜기",
@@ -200,7 +203,7 @@ function GameApp() {
               <div
                 className="parchment-sheet"
                 style={{
-                  width: "min(520px, 92%)", backgroundImage: 'url("/menu-art/vellum.jpg")',
+                  width: "min(520px, 92%)", backgroundImage: `url("${assetUrl("menu-art/vellum.jpg")}")`,
                   padding: "40px 32px",
                   textAlign: "center",
                 }}
@@ -333,7 +336,7 @@ function GameApp() {
         )}
       </div>
 
-      {activeRoomCode && room.snapshot && (
+      {!IS_PORTAL && activeRoomCode && room.snapshot && (
         <VoiceControlDock
           players={room.snapshot.players}
           playerId={playerId}

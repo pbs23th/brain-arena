@@ -1,3 +1,4 @@
+import { assetUrl, IS_PORTAL } from "../platform/env";
 import React from "react";
 import { Mic, MicOff } from "lucide-react";
 import type { MatchFormat, TeamId, RoomSnapshot } from "../../shared/protocol";
@@ -24,12 +25,12 @@ export function MultiplayerScores({ players, format, totals, turnId, localMic }:
       <div className="mp-card" key={p.id} data-mood={p.mood} data-turn={p.id === turnId}
         data-me={p.isMe} data-speaking={speaking} title={[p.name, status].filter(Boolean).join(" · ")}>
         {rank !== undefined && <b className="mp-rank">{rank}</b>}
-        <img alt="" src={`/lobby-art/portrait-${p.seat % 4}.png`} />
+        <img alt="" src={assetUrl(`lobby-art/portrait-${p.seat % 4}.png`)} />
         <strong>{p.name}{p.isMe && " (나)"}</strong>
-        <div className="portrait-anchor">
+        {!IS_PORTAL && <div className="portrait-anchor">
           {local || speaking ? <PortraitMic local={local} speaking={speaking} /> :
             <span className="portrait-mic" aria-label={p.voiceMuted || !p.voiceJoined ? "음소거" : "마이크 켜짐"} role="img"><MicIcon /></span>}
-        </div>
+        </div>}
         <b className="mp-points">{p.score}</b>
         {status && <small>{status}</small>}
       </div>

@@ -1,3 +1,4 @@
+import { assetUrl } from "../platform/env";
 import { BoardNote, PuzzleNoticeTarget } from "./BoardNote";
 import { MultiplayerScores } from "./MultiplayerScores";
 import { ActionDockContext } from "./PuzzleActions";
@@ -36,7 +37,7 @@ interface Props {
   clockOffsetMs: number;
   feedback: AnswerFeedback | null;
   clearFeedback: () => void;
-  localMic: LocalMic;
+  localMic?: LocalMic;
   speakingIds?: ReadonlySet<string>;
   onBuzz: () => void;
   onSubmitAnswer: (sub: PuzzleSubmission) => void;
@@ -524,7 +525,7 @@ export const MultiArena: React.FC<Props> = ({
                         >
                           #{idx + 1}
                         </span>
-                        <img className="result-portrait" alt="" src={'/lobby-art/portrait-' + (p.portrait ?? snapshot.players.findIndex(player => player.id === p.id) % 4) + '.png'} />
+                        <img className="result-portrait" alt="" src={assetUrl('lobby-art/portrait-' + (p.portrait ?? snapshot.players.findIndex(player => player.id === p.id) % 4) + '.png')} />
                         <span style={{ fontWeight: 900, fontSize: 17 }}>{p.name}</span>
                       </div>
                       <span className="mono" style={{ fontSize: 22, fontWeight: 900 }}>

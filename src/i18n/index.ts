@@ -1,3 +1,4 @@
+import { IS_PORTAL } from "../platform/env";
 import { useEffect, useState } from "react";
 import type { DuelGameType } from "../../shared/duel/types";
 import type { PuzzleCategory, PuzzleType } from "../../shared/puzzles/types";
@@ -19,7 +20,7 @@ let currentLocale: Locale = (() => {
   } catch {
     // ignore
   }
-  return "ko";
+  return IS_PORTAL ? "en" : "ko";
 })();
 
 const listeners = new Set<(loc: Locale) => void>();

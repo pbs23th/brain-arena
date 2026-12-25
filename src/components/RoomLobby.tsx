@@ -1,3 +1,4 @@
+import { assetUrl, IS_PORTAL } from "../platform/env";
 import { SolveTimeSelect } from "./SolveTimeSelect";
 import { PortraitMic, type LocalMic } from "./PortraitMic";
 import React, { useEffect, useState } from "react";
@@ -15,7 +16,7 @@ interface Props {
   playerId: string;
   connected: boolean;
   roomError?: string | null;
-  localMic: LocalMic;
+  localMic?: LocalMic;
   speakingIds?: ReadonlySet<string>;
   onUpdateSettings: (patch: Partial<RoomSettings>) => void;
   onSetTeam: (team: TeamId, targetPlayerId?: string) => void;
@@ -155,7 +156,7 @@ export const RoomLobby: React.FC<Props> = ({
       <article className="ink-card" key={p?.id ?? i} data-speaking={speaking}
         data-empty={!p} style={{ transform: `rotate(${POLAROID_TILTS[i] * (matchFormat === "duel" ? 1 : .35)}deg)` }}>
         <div className="ink-photo portrait-anchor">
-          {p ? <img src={`/lobby-art/portrait-${p.portrait ?? snapshot.players.indexOf(p) % 4}.png`} alt="" /> :
+          {p ? <img src={assetUrl(`lobby-art/portrait-${p.portrait ?? snapshot.players.indexOf(p) % 4}.png`)} alt="" /> :
             <span aria-hidden="true">＋</span>}
           {p && <PortraitMic local={mine ? localMic : undefined} speaking={speaking} />}
         </div>
@@ -188,7 +189,8 @@ export const RoomLobby: React.FC<Props> = ({
           >
             {formatBadge}
           </button>
-          <button onClick={() => copyText(inviteUrl, "link")}>{copied === "link" ? "복사됨" : "초대 링크"}</button>
+          {/* A portal page cannot be opened by our own link: players share the room code there */}
+          {!IS_PORTAL && <button onClick={() => copyText(inviteUrl, "link")}>{copied === "link" ? "복사됨" : "초대 링크"}</button>}
           <button onClick={requestLeave}>← 방 나가기</button>
         </header>
         {roomError && (

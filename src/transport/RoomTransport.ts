@@ -1,4 +1,5 @@
 import type { ClientMessage, ServerMessage } from "../../shared/protocol";
+import { wsUrl } from "../platform/env";
 
 export interface RoomTransportHandlers {
   onOpen: () => void;
@@ -41,9 +42,7 @@ class WebSocketRoomTransport implements RoomTransport {
   private ws: WebSocket;
 
   constructor(roomCode: string, handlers: RoomTransportHandlers) {
-    const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
-    const wsUrl = `${proto}//${window.location.host}/api/rooms/${encodeURIComponent(roomCode)}/ws`;
-    this.ws = new WebSocket(wsUrl);
+    this.ws = new WebSocket(wsUrl(`/api/rooms/${encodeURIComponent(roomCode)}/ws`));
 
     this.ws.onopen = () => handlers.onOpen();
     this.ws.onmessage = (event) => {

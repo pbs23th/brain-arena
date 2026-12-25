@@ -1,3 +1,4 @@
+import { assetUrl } from "../platform/env";
 import React from "react";
 import { PortraitMic, type LocalMic } from "./PortraitMic";
 import type { StudioContestant } from "./StudioRosterBar";
@@ -7,7 +8,7 @@ export function MatchRoster({ players, localMic, portrait }: { portrait?: number
           <ul>{players.map((p, i) => (
             <li key={p.id} data-speaking={p.isSpeaking} data-mood={p.mood}>
               <div className="match-photo portrait-anchor">
-                <img src={'/lobby-art/portrait-' + (p.isMe && portrait !== undefined ? portrait : i % 4) + '.png'} alt="" />
+                <img src={assetUrl('lobby-art/portrait-' + (p.isMe && portrait !== undefined ? portrait : i % 4) + '.png')} alt="" />
                 <PortraitMic local={p.isMe ? localMic : undefined} speaking={Boolean(p.connected && p.isSpeaking)} />
               </div>
               <div className="match-player">

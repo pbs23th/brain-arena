@@ -1,3 +1,4 @@
+import { apiUrl } from "../platform/env";
 import React, { useEffect, useState } from "react";
 import type { MatchFormat } from "../../shared/protocol";
 import "./MultiplayerMenu.css";
@@ -54,7 +55,7 @@ export const MultiplayerMenu: React.FC<Props> = ({
     setBusy(true);
     setErr(null);
     try {
-      const res = await fetch("/api/rooms", {
+      const res = await fetch(apiUrl("/api/rooms"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ matchFormat, visibility }),
@@ -80,7 +81,7 @@ export const MultiplayerMenu: React.FC<Props> = ({
     setBusy(true);
     setErr(null);
     try {
-      const res = await fetch(`/api/rooms/${encodeURIComponent(code)}`);
+      const res = await fetch(apiUrl(`/api/rooms/${encodeURIComponent(code)}`));
       if (!res.ok) throw new Error("방 정보를 확인할 수 없습니다.");
       const info = (await res.json()) as {
         exists: boolean;
@@ -119,7 +120,7 @@ export const MultiplayerMenu: React.FC<Props> = ({
     let timer: number;
     async function load() {
       try {
-        const res = await fetch("/api/rooms", { signal: controller.signal, cache: "no-store" });
+        const res = await fetch(apiUrl("/api/rooms"), { signal: controller.signal, cache: "no-store" });
         if (!res.ok) throw new Error();
         const data = await res.json() as { rooms: typeof rooms };
         if (!controller.signal.aborted) { setRooms(data.rooms); setListState("ready"); }
