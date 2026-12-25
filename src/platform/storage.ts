@@ -1,4 +1,7 @@
-import { portalData } from "./crazygames";
+import { portalData } from "./portal";
+
+/** Private windows can refuse storage: then things are remembered until the page closes */
+const memory = new Map<string, string>();
 
 /** Saved settings and progress: on CrazyGames they follow the player's account, elsewhere they stay in the browser */
 export const storage = {
@@ -9,7 +12,11 @@ export const storage = {
     } catch {
       // The game was submitted without "Progress Save": use the browser
     }
-    return localStorage.getItem(key);
+    try {
+      return localStorage.getItem(key) ?? memory.get(key) ?? null;
+    } catch {
+      return memory.get(key) ?? null;
+    }
   },
   setItem(key: string, value: string): void {
     try {
@@ -18,6 +25,10 @@ export const storage = {
     } catch {
       // as above
     }
-    localStorage.setItem(key, value);
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      memory.set(key, value);
+    }
   },
 };

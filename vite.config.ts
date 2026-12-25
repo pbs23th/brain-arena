@@ -24,15 +24,15 @@ function portalPage(): Plugin {
 }
 
 /** The SDK script has to come before the game, and the game starts once the SDK is ready */
-function crazyGamesPage(): Plugin {
+function sdkPage(portal: "crazygames" | "poki", script: string): Plugin {
   return {
-    name: "crazygames-page",
+    name: "portal-sdk-page",
     transformIndexHtml: {
       order: "pre",
       handler: (html) =>
         html
-          .replace("</title>", `</title>\n    <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>`)
-          .replace("/src/main.tsx", "/src/main.crazygames.tsx"),
+          .replace("</title>", `</title>\n    <script src="${script}"></script>`)
+          .replace("/src/main.tsx", `/src/main.${portal}.tsx`),
     },
   };
 }
@@ -41,9 +41,17 @@ export default defineConfig(({ mode }) => {
   if (mode === "crazygames") {
     return {
       base: "./",
-      plugins: [react(), portalPage(), crazyGamesPage()],
+      plugins: [react(), portalPage(), sdkPage("crazygames", "https://sdk.crazygames.com/crazygames-sdk-v3.js")],
       build: { outDir: "dist-crazygames" },
       server: { port: 5174 },
+    };
+  }
+  if (mode === "poki") {
+    return {
+      base: "./",
+      plugins: [react(), portalPage(), sdkPage("poki", "https://game-cdn.poki.com/scripts/v2/poki-sdk.js")],
+      build: { outDir: "dist-poki" },
+      server: { port: 5175 },
     };
   }
   if (mode === "portal") {

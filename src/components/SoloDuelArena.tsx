@@ -1,4 +1,4 @@
-import { celebrate, playAdBreak, useGameplay } from "../platform/crazygames";
+import { celebrate, playAdBreak, useGameplay } from "../platform/portal";
 import { PlayerName } from "./PlayerName";
 import { tr } from "../i18n";
 import { withIcons } from "./GameIcon";
@@ -302,7 +302,7 @@ export const SoloDuelArena: React.FC<Props> = ({
                   isHost={true}
                   clockOffsetMs={0}
                   onAction={handleHumanAction}
-                  onRematch={() => void playAdBreak().then(() => startMatch(gameType, !humanFirst))}
+                  onRematch={() => void playAdBreak("rematch").then(() => startMatch(gameType, !humanFirst))}
                   onReturnLobby={onExit}
                 />
                   </FitBoard></div>

@@ -209,6 +209,8 @@ export interface RoomInfoResponse {
   phase?: RoomPhase;
   playerCount?: number;
   maxPlayers?: number;
+  /** Ready-made names only, and no chat: the only rooms open to players on Poki */
+  safe?: boolean;
 }
 
 export type SelectedTypes = PuzzleType[];

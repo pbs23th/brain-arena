@@ -65,9 +65,22 @@ SDK v3 연동 완료. 빌드는 `npm run build:crazygames`, 올릴 폴더는 `di
 
 ### Poki (`portal/poki`)
 
-- SDK: `init`, `gameLoadingFinished`, `gameplayStart`/`gameplayStop`, `commercialBreak`
-- 외부 서버 사용 승인 신청(Settings → CSP)
-- 모바일과 태블릿 지원
+SDK v2 연동 완료. 빌드는 `npm run build:poki`, 올릴 폴더는 `dist-poki`다. 코드는 `src/platform/poki.ts`에 있고, 게임은 두 포털 공통 창구인 `src/platform/portal.ts`만 부른다.
+
+| 항목 | 처리 |
+| :--- | :--- |
+| 광고 | `commercialBreak`를 다음 문제, 새 경기, 재대결, 로비로 돌아갈 때 부른다. 빈도는 Poki가 정한다 |
+| 이름 | 직접 입력 없이 만들어진 이름만 쓰고, 누르면 다른 이름이 나온다 |
+| 온라인 방 | Poki에서 만든 방은 서버가 채팅을 막고 이름을 검사한다. Poki 이용자는 이런 방에만 들어간다 |
+| 휴대폰 | 왼쪽 위 Poki 버튼 자리를 비운다(`src/platform/poki.css`) |
+| 개인정보처리방침 | 설정 화면에서 열린다. 원본은 `public/privacy.html` |
+
+남은 일:
+
+- 새 서버 코드 배포. 배포하지 않으면 Poki 빌드에서 방에 들어갈 수 없고, 개인정보처리방침 공개 주소(`/privacy.html`)도 없다
+- 외부 서버 사용 승인 신청(Settings → CSP). 공개된 개인정보처리방침 주소가 필요하다
+- 개인정보처리방침에 운영자 이름과 연락처를 넣을지 결정
+- Poki Inspector와 실제 휴대폰에서 확인, 썸네일 제작
 
 ## 4. 브랜치 순서
 
@@ -79,7 +92,7 @@ SDK v3 연동 완료. 빌드는 `npm run build:crazygames`, 올릴 폴더는 `di
 | 3 | `portal/i18n-en` | 영어화와 타이틀 이미지 |
 | 4 | `portal/small-screen` | 640×360까지 퍼즐 18종과 대결 4종 |
 | 5 | `portal/crazygames` | SDK 연동과 서버 배포 완료, 접수가 열리면 제출 |
-| 6 | `portal/poki` | 계약 조건 확인 후 |
+| 6 | `portal/poki` | SDK 연동 완료. 계약 조건 확인과 서버 배포가 남음 |
 | 7 | `roblox/core-luau` 이후 | 로블록스 검토서 순서대로 |
 
 3번에서 엔진 문장을 메시지 키로 분리하면 로블록스 이식에도 그대로 쓴다.

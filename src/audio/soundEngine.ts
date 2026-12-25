@@ -1,4 +1,4 @@
-import { followMute } from "../platform/crazygames";
+import { followMute } from "../platform/portal";
 import { storage } from "../platform/storage";
 export type SfxName =
   | "click"

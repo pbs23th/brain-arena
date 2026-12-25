@@ -22,8 +22,8 @@ export const ChatPanel: React.FC<Props> = ({
   teamMode = false,
   myTeam,
 }) => {
-  // Rooms on portals have no chat, so the lobby shows the room's notices there instead
-  const lines = IS_PORTAL ? messages : messages.filter(m => m.kind === "user");
+  // Portals allow no unmoderated chat, also not from players on our own site: only the room's notices show there
+  const lines = messages.filter(m => (m.kind === "user") !== IS_PORTAL);
   const [text, setText] = useState("");
   const [channel, setChannel] = useState<"all" | "team">("all");
   const endRef = useRef<HTMLDivElement | null>(null);

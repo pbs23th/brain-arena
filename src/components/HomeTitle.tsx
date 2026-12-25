@@ -1,4 +1,4 @@
-import { isCloseKey } from "../platform/env";
+import { assetUrl, isCloseKey } from "../platform/env";
 import { MAX_NAME_LENGTH } from "../../shared/protocol";
 import { tr } from "../i18n";
 import { withIcons } from "./GameIcon";
@@ -20,6 +20,8 @@ interface Props extends PortraitProps {
   onSelectSolo: () => void;
   /** The name comes from the portal account */
   nameLocked?: boolean;
+  /** Pick another ready-made name */
+  onRerollName?: () => void;
   onQuickPlay?: () => void;
 }
 
@@ -30,9 +32,10 @@ export const HomeTitle: React.FC<Props> = ({
   onSelectMulti,
   onSelectSolo,
   nameLocked = false,
+  onRerollName,
   onQuickPlay,
 }) => {
-  const [modal, setModal] = useState<"guide" | "settings" | null>(null);
+  const [modal, setModal] = useState<"guide" | "settings" | "privacy" | null>(null);
   const [nameWarn, setNameWarn] = useState(false);
   const [audioSettings, setAudioSettings] = useState<AudioSettings>(() => soundEngine.getSettings());
   const { locale, setLocale, t, categoryLabel, puzzleTitle, duelTitle } = useI18n();
@@ -151,6 +154,8 @@ export const HomeTitle: React.FC<Props> = ({
             aria-label={t.nicknamePlaceholder}
             value={playerName}
             readOnly={nameLocked}
+            onClick={onRerollName}
+            title={onRerollName && tr`눌러서 다른 이름 고르기`}
             onChange={(event) => {
               setPlayerName(event.target.value);
               if (event.target.value.trim()) setNameWarn(false);
@@ -191,7 +196,7 @@ export const HomeTitle: React.FC<Props> = ({
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={modal === "guide" ? tr`뇌섹 아레나 규칙 도감` : tr`설정 및 단축키`}
+          aria-label={modal === "guide" ? tr`뇌섹 아레나 규칙 도감` : modal === "privacy" ? tr`개인정보 처리방침` : tr`설정 및 단축키`}
           onClick={() => setModal(null)}
           style={{
             position: "fixed",
@@ -208,7 +213,7 @@ export const HomeTitle: React.FC<Props> = ({
             onClick={(e) => e.stopPropagation()}
             className="scroll-thin"
             style={{
-              width: modal === "guide" ? "min(760px, 92vw)" : "min(480px, 92vw)",
+              width: modal !== "settings" ? "min(760px, 92vw)" : "min(480px, 92vw)",
               maxHeight: "84vh",
               overflowY: "auto",
               padding: "22px 24px",
@@ -224,14 +229,16 @@ export const HomeTitle: React.FC<Props> = ({
           >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1.5px solid #c4aa82", paddingBottom: 10 }}>
               <h2 className="serif-title" style={{ margin: 0, fontSize: 22, fontWeight: 900 }}>
-                {withIcons(modal === "guide" ? t.guideModalTitle : t.settingsModalTitle)}
+                {modal === "privacy" ? tr`개인정보 처리방침` : withIcons(modal === "guide" ? t.guideModalTitle : t.settingsModalTitle)}
               </h2>
               <button type="button" className="btn btn-ghost" onClick={() => setModal(null)} aria-label={t.closeEsc} style={{ padding: "5px 10px" }}>
                 <X size={16} /> {t.closeEsc}
               </button>
             </div>
 
-            {modal === "guide" ? (
+            {modal === "privacy" ? (
+              <iframe className="privacy-page" src={assetUrl("privacy.html")} title={tr`개인정보 처리방침`} />
+            ) : modal === "guide" ? (
               <>
                 <div>
                   <h3 style={{ margin: "0 0 8px", fontSize: 15, fontWeight: 900, color: "#7c2d12" }}>
@@ -352,6 +359,9 @@ export const HomeTitle: React.FC<Props> = ({
                     </div>
                   ))}
                 </div>
+                <button type="button" className="btn btn-ghost" style={{ alignSelf: "center", padding: "6px 12px", fontSize: 13 }} onClick={() => setModal("privacy")}>
+                  {tr`개인정보 처리방침`}
+                </button>
               </>
             )}
           </div>

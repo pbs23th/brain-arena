@@ -1,4 +1,4 @@
-import { inviteLinkFor } from "../platform/crazygames";
+import { inviteLinkFor } from "../platform/portal";
 import { FitName } from "./FitName";
 import { hasLongPart, PlayerName } from "./PlayerName";
 import { tr } from "../i18n";
@@ -6,7 +6,7 @@ import { GameIcon, withIcons } from "./GameIcon";
 import { assetUrl, IS_PORTAL, isCloseKey } from "../platform/env";
 import { SolveTimeSelect } from "./SolveTimeSelect";
 import { PortraitMic, type LocalMic } from "./PortraitMic";
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState } from "react";
 import "./RoomLobby.css";
 import { DUEL_GAME_METAS, type DuelGameChoice } from "../../shared/duel/types";
 import type { MatchFormat, RoomSettings, RoomSnapshot, TeamId } from "../../shared/protocol";
@@ -68,11 +68,14 @@ export const RoomLobby: React.FC<Props> = ({
   const me = snapshot.players.find((p) => p.id === playerId);
   const isHost = Boolean(me?.isHost);
 
-  // Our own link cannot open a portal page: CrazyGames makes one, elsewhere players share the room code
-  const inviteUrl = useMemo(
-    () => (IS_PORTAL ? inviteLinkFor(snapshot.roomCode) : `${window.location.origin}/?room=${snapshot.roomCode}`),
-    [snapshot.roomCode]
-  );
+  // Our own link cannot open a portal page: the portal makes one, or players share the room code
+  const [inviteUrl, setInviteUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!IS_PORTAL) return setInviteUrl(`${window.location.origin}/?room=${snapshot.roomCode}`);
+    let current = true;
+    void inviteLinkFor(snapshot.roomCode).then((url) => current && setInviteUrl(url));
+    return () => { current = false; };
+  }, [snapshot.roomCode]);
 
   const copyText = async (text: string, kind: "code" | "link") => {
     try {
@@ -604,7 +607,7 @@ export const RoomLobby: React.FC<Props> = ({
         >
         </button>
         {(!isHost || startBlockReason) && <p className="ink-start-note" role="status">{isHost ? startBlockReason : tr`방장 시작 대기`}</p>}
-        <aside className="ink-chat"><ChatPanel messages={snapshot.chat} onSend={onSendChat} disabled={!connected} title="NOTES & CHAT" teamMode={matchFormat === "team"} myTeam={me?.team} /></aside>
+        <aside className="ink-chat" data-no-chat={IS_PORTAL}><ChatPanel messages={snapshot.chat} onSend={onSendChat} disabled={!connected} title={IS_PORTAL ? "NOTES" : "NOTES & CHAT"} teamMode={matchFormat === "team"} myTeam={me?.team} /></aside>
       </div>
       <ConfirmModal
         open={leaveConfirmOpen}

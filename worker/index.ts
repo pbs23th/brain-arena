@@ -162,7 +162,7 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
 
     // ---------- Public Room APIs ----------
     if (pathname === "/api/rooms" && request.method === "GET") {
-      const rooms = await env.DIRECTORY.getByName("lobbies").list();
+      const rooms = await env.DIRECTORY.getByName("lobbies").list(url.searchParams.get("safe") === "1");
       return Response.json({ rooms }, { headers: { "Cache-Control": "no-store" } });
     }
 
@@ -170,10 +170,12 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
     if (pathname === "/api/rooms" && request.method === "POST") {
       let matchFormat: MatchFormat = "ffa";
       let visibility: "private" | "public" = "private";
+      let safe = false;
       try {
         const text = await request.text();
         if (text) {
-          const body = JSON.parse(text) as { matchFormat?: string; visibility?: string };
+          const body = JSON.parse(text) as { matchFormat?: string; visibility?: string; safe?: boolean };
+          safe = body.safe === true;
           if (body.matchFormat === "team" || body.matchFormat === "duel" || body.matchFormat === "ffa") {
             matchFormat = body.matchFormat;
           }
@@ -186,7 +188,7 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
       }
       const code = generateRoomCode();
       const stub = env.ROOMS.getByName(code);
-      await stub.initRoom(code, matchFormat, visibility);
+      await stub.initRoom(code, matchFormat, visibility, safe);
       return Response.json({ roomCode: code, matchFormat, visibility });
     }
 

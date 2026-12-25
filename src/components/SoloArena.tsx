@@ -1,4 +1,4 @@
-import { celebrate, playAdBreak, useGameplay } from "../platform/crazygames";
+import { celebrate, playAdBreak, useGameplay, type AdMoment } from "../platform/portal";
 import { PlayerName } from "./PlayerName";
 import { tr } from "../i18n";
 import { withIcons } from "./GameIcon";
@@ -390,13 +390,20 @@ export const SoloArena: React.FC<Props> = ({
     setIntroOpen(false);
   };
 
+  /** Waits for an ad the portal may show; false when another press is already waiting */
+  const adDone = async (moment: AdMoment) => {
+    if (adPendingRef.current) return false;
+    adPendingRef.current = true;
+    await playAdBreak(moment);
+    adPendingRef.current = false;
+    return true;
+  };
+
   const handleNext = async () => {
+    const isLast = (mode === "ai_duel" || isDaily) && roundIdx + 1 >= TOTAL_DUEL_ROUNDS;
+    if (!(await adDone(isLast ? "results" : "play"))) return;
     if (mode === "ai_duel" || isDaily) {
-      if (roundIdx + 1 >= TOTAL_DUEL_ROUNDS) {
-        if (adPendingRef.current) return;
-        adPendingRef.current = true;
-        await playAdBreak();
-        adPendingRef.current = false;
+      if (isLast) {
         soundEngine.playSfx("victory");
         if (isDaily) {
           setMastery(
@@ -427,7 +434,8 @@ export const SoloArena: React.FC<Props> = ({
     }
   };
 
-  const restartDuel = () => {
+  const restartDuel = async () => {
+    if (!(await adDone("play"))) return;
     const q = buildRoundQueue(ALL_CATEGORIES, TOTAL_DUEL_ROUNDS, isDaily ? dailyBaseSeed : randomSeed());
     setRoundQueue(q);
     setRoundIdx(0);

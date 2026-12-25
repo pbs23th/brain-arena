@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { tr } from "../i18n";
-import { useAdPlaying } from "../platform/crazygames";
+import { useAdPlaying } from "../platform/portal";
 import "./AdCurtain.css";
 
 /** Blocks the game while an ad is requested or playing */

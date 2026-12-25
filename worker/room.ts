@@ -1,3 +1,4 @@
+import { generatedNameFor, isGeneratedName } from "../shared/generatedName";
 import { MAX_NAME_LENGTH } from "../shared/protocol";
 import { renderText, stripTextMarks, txt } from "../shared/text";
 import { DurableObject } from "cloudflare:workers";
@@ -56,6 +57,8 @@ export interface Env {
 
 interface PersistedRoom {
   initialized: boolean;
+  /** Made on Poki: ready-made names only, and no chat */
+  safe?: boolean;
   roomCode: string;
   creatorId?: string;
   /** Short lobby-only grace window so a host who briefly drops while sharing an invite link keeps host if they return immediately */
@@ -205,7 +208,7 @@ export class BrainRoom extends DurableObject<Env> {
     if (this.room.initialized && this.listedKey !== nextListedKey) {
       this.listedKey = nextListedKey;
       this.ctx.waitUntil(
-        directory.update(this.room.roomCode, count, matchFormat).catch((err) => {
+        directory.update(this.room.roomCode, count, matchFormat, Boolean(this.room.safe)).catch((err) => {
           this.listedKey = undefined;
           console.error("Room directory update failed", err);
         })
@@ -263,11 +266,13 @@ export class BrainRoom extends DurableObject<Env> {
   async initRoom(
     roomCode: string,
     matchFormat: MatchFormat = "ffa",
-    visibility: RoomVisibility = "private"
+    visibility: RoomVisibility = "private",
+    safe = false
   ): Promise<{ roomCode: string }> {
     if (!this.room.initialized) {
       this.room = this.createEmptyState(roomCode);
       this.room.initialized = true;
+      this.room.safe = safe;
       this.room.settings.matchFormat = matchFormat;
       this.room.settings.visibility = visibility;
       const formatLabel =
@@ -294,6 +299,7 @@ export class BrainRoom extends DurableObject<Env> {
       phase: this.room.phase,
       playerCount: this.room.players.filter((p) => p.connected).length,
       maxPlayers: MAX_ROOM_PLAYERS,
+      safe: Boolean(this.room.safe),
     };
   }
 
@@ -621,7 +627,8 @@ export class BrainRoom extends DurableObject<Env> {
   private async handleJoin(ws: WebSocket, rawId: string, rawName: string, portrait?: number): Promise<void> {
     const choice = typeof portrait === "number" && Number.isInteger(portrait) && portrait >= 0 && portrait < 4 ? portrait : undefined;
     const playerId = rawId.trim().slice(0, 40) || crypto.randomUUID();
-    const cleanName = stripTextMarks(rawName).trim().slice(0, MAX_NAME_LENGTH) || "Player";
+    const typedName = stripTextMarks(rawName).trim().slice(0, MAX_NAME_LENGTH) || "Player";
+    const cleanName = this.room.safe && !isGeneratedName(typedName) ? generatedNameFor(playerId) : typedName;
 
     // Block kicked players from rejoining this room session
     if (this.room.kickedIds?.includes(playerId)) {
@@ -809,6 +816,10 @@ export class BrainRoom extends DurableObject<Env> {
   ): void {
     const player = this.room.players.find((p) => p.id === playerId);
     if (!player) return;
+    if (this.room.safe) {
+      this.sendTo(ws, { type: "error", message: "이 방에서는 채팅을 쓸 수 없습니다." });
+      return;
+    }
     const text = stripTextMarks(rawText).trim().slice(0, 200);
     if (!text) return;
 

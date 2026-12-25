@@ -167,27 +167,35 @@ export class RoomDirectory extends DurableObject<Env> {
     } catch {
       // column already exists
     }
+    try {
+      ctx.storage.sql.exec("ALTER TABLE rooms ADD COLUMN safe INTEGER NOT NULL DEFAULT 0");
+    } catch {
+      // column already exists
+    }
   }
 
   // ---------- Public Lobby Directory (existing API preserved) ----------
 
-  update(code: string, players: number, matchFormat: MatchFormat = "ffa") {
+  update(code: string, players: number, matchFormat: MatchFormat = "ffa", safe = false) {
     if (players > 0) {
       this.ctx.storage.sql.exec(
-        "INSERT OR REPLACE INTO rooms (code, players, match_format) VALUES (?, ?, ?)",
+        "INSERT OR REPLACE INTO rooms (code, players, match_format, safe) VALUES (?, ?, ?, ?)",
         code,
         players,
-        matchFormat
+        matchFormat,
+        safe ? 1 : 0
       );
     } else {
       this.ctx.storage.sql.exec("DELETE FROM rooms WHERE code = ?", code);
     }
   }
 
-  list() {
+  /** `safeOnly`: only rooms without chat and typed names, for players on Poki */
+  list(safeOnly = false) {
     return this.ctx.storage.sql
       .exec<{ code: string; players: number; matchFormat: MatchFormat }>(
-        "SELECT code, players, COALESCE(match_format, 'ffa') AS matchFormat FROM rooms ORDER BY players DESC, code"
+        "SELECT code, players, COALESCE(match_format, 'ffa') AS matchFormat FROM rooms WHERE safe >= ? ORDER BY players DESC, code",
+        safeOnly ? 1 : 0
       )
       .toArray();
   }

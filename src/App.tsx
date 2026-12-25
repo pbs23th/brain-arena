@@ -15,22 +15,26 @@ import { TabletopBackdrop } from "./components/TabletopProps";
 import { VoiceControlDock } from "./components/VoiceControlDock";
 import { useRoomSocket } from "./hooks/useRoomSocket";
 import { useVoiceChat } from "./hooks/useVoiceChat";
-import { assetUrl, IS_CRAZYGAMES, IS_PORTAL } from "./platform/env";
+import { assetUrl, HAS_PORTAL_SDK, IS_POKI, IS_PORTAL } from "./platform/env";
 import {
   invitedRoom, onInvitation, playAdBreak, reportLeftRoom, reportRoom, usePortalUsername, wantsInstantRoom,
-} from "./platform/crazygames";
+} from "./platform/portal";
+import { isGeneratedName, randomName } from "../shared/generatedName";
 import { AdCurtain } from "./components/AdCurtain";
 
 type PageView = "home" | "multi_menu" | "solo_menu" | "solo_play";
 
 function getOrCreatePlayerId(): string {
   const key = "brain_arena_player_id";
-  let id = sessionStorage.getItem(key);
-  if (!id) {
-    id = `p_${crypto.randomUUID().slice(0, 12)}`;
-    sessionStorage.setItem(key, id);
+  const fresh = `p_${crypto.randomUUID().slice(0, 12)}`;
+  try {
+    const saved = sessionStorage.getItem(key);
+    if (saved) return saved;
+    sessionStorage.setItem(key, fresh);
+  } catch {
+    // Private windows can refuse storage: the player is new after a reload
   }
-  return id;
+  return fresh;
 }
 
 function getInitialRoomFromUrl(): string {
@@ -46,7 +50,7 @@ export default function App() {
   return <GameApp />;
 }
 
-/** A new CrazyGames player starts in this short, easy match instead of the menu */
+/** A new player on a portal starts in this short, easy match instead of the menu */
 const QUICK_MATCH: SoloLaunchConfig = {
   mode: "ai_duel", difficulty: "easy", totalRounds: 5, roundTimeSec: 60, selectedType: "all", quickStart: true,
 };
@@ -58,7 +62,12 @@ const DEFAULT_NAME = "뇌섹도전자";
 function GameApp() {
   useI18n(); // redraws the whole game when the language changes
   const [playerId] = useState(getOrCreatePlayerId);
-  const [savedName, setPlayerName] = useState(() => storage.getItem("brain_arena_name") || DEFAULT_NAME);
+  const [savedName, setPlayerName] = useState(() => {
+    const saved = storage.getItem("brain_arena_name");
+    if (IS_POKI) return saved && isGeneratedName(saved) ? saved : randomName();
+    return saved || DEFAULT_NAME;
+  });
+  const rerollName = IS_POKI ? () => setPlayerName(randomName()) : undefined;
   const portalName = usePortalUsername();
   const playerName = portalName ?? (savedName === DEFAULT_NAME ? tr(DEFAULT_NAME) : savedName);
   const [initialRoomCode, setInitialRoomCode] = useState(getInitialRoomFromUrl);
@@ -66,7 +75,7 @@ function GameApp() {
   const [autoEnter, setAutoEnter] = useState<"join" | "create" | null>(() =>
     invitedRoom() ? "join" : wantsInstantRoom() ? "create" : null
   );
-  const [firstVisit] = useState(() => IS_CRAZYGAMES && !initialRoomCode && !autoEnter && !storage.getItem(PLAYED_KEY));
+  const [firstVisit] = useState(() => HAS_PORTAL_SDK && !initialRoomCode && !autoEnter && !storage.getItem(PLAYED_KEY));
   const [page, setPage] = useState<PageView>(() =>
     initialRoomCode || autoEnter ? "multi_menu" : firstVisit ? "solo_play" : "home"
   );
@@ -74,7 +83,7 @@ function GameApp() {
   const [soloConfig, setSoloConfig] = useState<SoloLaunchConfig | null>(() => (firstVisit ? QUICK_MATCH : null));
 
   useEffect(() => {
-    if (IS_CRAZYGAMES) storage.setItem(PLAYED_KEY, "1");
+    if (HAS_PORTAL_SDK) storage.setItem(PLAYED_KEY, "1");
   }, []);
 
   useEffect(() => {
@@ -105,6 +114,12 @@ function GameApp() {
     sendVoiceSignal: room.sendVoiceSignal,
     subscribeVoiceSignal: room.subscribeVoiceSignal,
   });
+
+  const startSolo = async (config: SoloLaunchConfig) => {
+    await playAdBreak("play");
+    setSoloConfig(config);
+    setPage("solo_play");
+  };
 
   const handleEnterRoom = (code: string) => {
     const clean = code.toUpperCase();
@@ -153,15 +168,16 @@ function GameApp() {
     if (activeRoomCode) return reportLeftRoom;
   }, [activeRoomCode]);
 
-  // Ad break when a match is over. After a 1:1 duel the winning board stays in view, so the ad waits for the lobby.
+  // Ad break when a match is over: before the results or on the way back to the lobby, as the portal prefers.
+  // After a 1:1 duel the winning board stays in view, so there the ad always waits for the lobby.
   const wasDuel = Boolean(room.snapshot?.duel);
   const lastRoom = useRef({ phase: roomPhase, duel: wasDuel });
   useEffect(() => {
     const before = lastRoom.current;
     lastRoom.current = { phase: roomPhase, duel: wasDuel };
     const matchOver = roomPhase === "finished" && before.phase === "reveal" && !wasDuel;
-    const leftDuel = roomPhase === "lobby" && before.phase === "finished" && before.duel;
-    if (matchOver || leftDuel) void playAdBreak();
+    if (matchOver) void playAdBreak("online_results");
+    if (roomPhase === "lobby" && before.phase === "finished") void playAdBreak(before.duel ? "duel_lobby" : "online_lobby");
   }, [roomPhase, wasDuel]);
 
   // Sync voice chat BGM ducking
@@ -374,7 +390,8 @@ function GameApp() {
             key={`${initialRoomCode}:${autoEnter}`}
             autoEnter={autoEnter}
             onAutoEntered={() => setAutoEnter(null)}
-            nameLocked={portalName !== null}
+            nameLocked={portalName !== null || IS_POKI}
+            onRerollName={rerollName}
             playerId={playerId}
             playerName={playerName}
             setPlayerName={setPlayerName}
@@ -390,19 +407,14 @@ function GameApp() {
           <SingleplayerMenu
             playerId={playerId}
             playerName={playerName.trim() || tr(DEFAULT_NAME)}
-            onStartSolo={(cfg) => {
-              setSoloConfig(cfg);
-              setPage("solo_play");
-            }}
+            onStartSolo={startSolo}
             onBack={() => setPage("home")}
           />
         ) : (
           <HomeTitle
-            nameLocked={portalName !== null}
-            onQuickPlay={IS_PORTAL ? () => {
-              setSoloConfig(QUICK_MATCH);
-              setPage("solo_play");
-            } : undefined}
+            nameLocked={portalName !== null || IS_POKI}
+            onRerollName={rerollName}
+            onQuickPlay={IS_PORTAL ? () => startSolo(QUICK_MATCH) : undefined}
             playerId={playerId}
             playerName={playerName}
             setPlayerName={setPlayerName}

@@ -1,12 +1,8 @@
-/**
- * CrazyGames SDK v3 (https://docs.crazygames.com/sdk/intro/). Every function here is safe to call on any
- * site: without the SDK, or when CrazyGames switches a feature off, it does nothing.
- */
-import { useEffect, useSyncExternalStore } from "react";
+/** CrazyGames SDK v3: https://docs.crazygames.com/sdk/intro/ */
+import { connectPortal, setMuted, setPortalUsername, wait } from "./portal";
 
 interface CrazyUser {
   username: string;
-  profilePictureUrl: string;
 }
 type InviteParams = Record<string, string | number>;
 interface CrazySettings {
@@ -52,188 +48,53 @@ declare global {
 
 /** Off CrazyGames the SDK waits 7 seconds for an answer; the game does not */
 const INIT_LIMIT_MS = 4000;
-/** An ad that never starts must not keep the game waiting */
-const AD_START_LIMIT_MS = 10_000;
-
-let sdk: CrazySdk | null = null;
-let username: string | null = null;
-let adPlaying = false;
-let adBreak: Promise<void> | null = null;
-let inGameplay = false;
-const listeners = new Set<() => void>();
-const emit = () => listeners.forEach((fn) => fn());
-const subscribe = (fn: () => void) => {
-  listeners.add(fn);
-  return () => void listeners.delete(fn);
-};
-
-const mutedBy = new Set<"portal" | "ad">();
-let onMute: (muted: boolean) => void = () => {};
-
-function setMuted(reason: "portal" | "ad", muted: boolean): void {
-  if (muted) mutedBy.add(reason);
-  else mutedBy.delete(reason);
-  onMute(mutedBy.size > 0);
-}
-
-/** The sound engine follows the mute button on the CrazyGames page, and stays silent during ads */
-export function followMute(fn: (muted: boolean) => void): void {
-  onMute = fn;
-  fn(mutedBy.size > 0);
-}
-
-/** SDK calls may throw (feature disabled, embedded elsewhere). The game goes on without them. */
-function attempt<T>(call: (active: CrazySdk) => T): T | undefined {
-  if (!sdk) return undefined;
-  try {
-    return call(sdk);
-  } catch (e) {
-    console.warn("[CrazyGames]", e);
-    return undefined;
-  }
-}
-
-function setUser(user: CrazyUser | null): void {
-  username = user?.username || null;
-  emit();
-}
-
-const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 
 /** Call once, before the game reads saved data */
 export async function startCrazyGames(): Promise<void> {
-  const found = window.CrazyGames?.SDK;
-  if (!found) return;
-  try {
-    await Promise.race([found.init(), wait(INIT_LIMIT_MS)]);
-  } catch (e) {
-    console.warn("[CrazyGames]", e);
-  }
-  if (found.environment !== "local" && found.environment !== "crazygames") return;
-  sdk = found;
-  attempt((s) => s.game.loadingStart());
-
-  const applySettings = (settings?: CrazySettings) => setMuted("portal", Boolean(settings?.muteAudio));
-  attempt((s) => {
-    applySettings(s.game.settings);
-    s.game.addSettingsChangeListener(applySettings);
-  });
-  if (attempt((s) => s.user.isUserAccountAvailable)) {
-    attempt((s) => s.user.addAuthListener(setUser));
+  const sdk = window.CrazyGames?.SDK;
+  if (!sdk) return;
+  const quietly = async (step: () => unknown) => {
     try {
-      const user = await Promise.race([found.user.getUser(), wait(INIT_LIMIT_MS)]);
-      if (user) setUser(user);
+      await step();
     } catch (e) {
       console.warn("[CrazyGames]", e);
     }
-  }
-}
+  };
+  await quietly(() => Promise.race([sdk.init(), wait(INIT_LIMIT_MS)]));
+  if (sdk.environment !== "local" && sdk.environment !== "crazygames") return;
 
-export function finishLoading(): void {
-  attempt((s) => s.game.loadingStop());
-}
-
-/** Saved progress that follows the player's CrazyGames account; null without the SDK */
-export function portalData(): CrazySdk["data"] | null {
-  return attempt((s) => s.data) ?? null;
-}
-
-/** The signed-in player's CrazyGames name, or null for a guest */
-export function usePortalUsername(): string | null {
-  return useSyncExternalStore(subscribe, () => username);
-}
-
-/** Tells CrazyGames when the player is really playing, not in menus or between rounds */
-export function useGameplay(active: boolean): void {
-  useEffect(() => {
-    if (!active || inGameplay) return;
-    inGameplay = true;
-    attempt((s) => s.game.gameplayStart());
-    return () => {
-      inGameplay = false;
-      attempt((s) => s.game.gameplayStop());
-    };
-  }, [active]);
-}
-
-export function celebrate(): void {
-  attempt((s) => s.game.happytime());
-}
-
-/**
- * Video ad between two matches. Resolves when the game may go on: after the ad, or at once when there is
- * none. CrazyGames itself keeps ads at least 3 minutes apart and shows none during Basic Launch.
- */
-export function playAdBreak(): Promise<void> {
-  if (!sdk) return Promise.resolve();
-  if (adBreak) return adBreak;
-  adBreak = new Promise<void>((resolve) => {
-    adPlaying = true;
-    emit();
-    const done = () => {
-      window.clearTimeout(timer);
-      setMuted("ad", false);
-      adPlaying = false;
-      emit();
-      resolve();
-    };
-    const timer = window.setTimeout(done, AD_START_LIMIT_MS);
-    const requested = attempt((s) => {
-      s.ad.requestAd("midgame", {
-        adStarted: () => {
-          window.clearTimeout(timer);
-          setMuted("ad", true);
-        },
-        adFinished: done,
-        adError: done,
-      });
-      return true;
-    });
-    if (!requested) done();
+  connectPortal({
+    // CrazyGames itself keeps ads at least 3 minutes apart, and shows none during Basic Launch
+    adMoments: ["results", "rematch", "online_results", "duel_lobby"],
+    adStartLimitMs: 10_000,
+    showAd: (onStart) =>
+      new Promise<void>((resolve) =>
+        sdk.ad.requestAd("midgame", { adStarted: onStart, adFinished: resolve, adError: () => resolve() })
+      ),
+    loadingFinished: () => sdk.game.loadingStop(),
+    gameplayStart: () => sdk.game.gameplayStart(),
+    gameplayStop: () => sdk.game.gameplayStop(),
+    celebrate: () => sdk.game.happytime(),
+    data: () => sdk.data,
+    invitedRoom: () => sdk.game.inviteParams?.room as string | undefined,
+    inviteLink: (room) => sdk.game.inviteLink({ room }),
+    wantsInstantRoom: () => Boolean(sdk.game.isInstantMultiplayer),
+    onInvitation: (fn) => sdk.game.addJoinRoomListener((params) => fn(String(params.room ?? ""))),
+    reportRoom: (roomId, isJoinable) => sdk.game.updateRoom({ roomId, isJoinable, inviteParams: { room: roomId } }),
+    reportLeftRoom: () => sdk.game.leftRoom(),
   });
-  // Not in done(): the SDK may answer before the promise is even stored
-  void adBreak.then(() => (adBreak = null));
-  return adBreak;
-}
 
-export function useAdPlaying(): boolean {
-  return useSyncExternalStore(subscribe, () => adPlaying);
-}
-
-// ---------- Rooms and invitations ----------
-
-const ROOM_KEY = "room";
-const roomOf = (params?: InviteParams | null) =>
-  String(params?.[ROOM_KEY] ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
-
-/** Room from the invitation that opened the game, or "" */
-export function invitedRoom(): string {
-  return roomOf(attempt((s) => s.game.inviteParams));
-}
-
-/** The player chose to play with friends on CrazyGames, so a room should open at once */
-export function wantsInstantRoom(): boolean {
-  return Boolean(attempt((s) => s.game.isInstantMultiplayer));
-}
-
-/** The player accepted an invitation while the game was already open */
-export function onInvitation(fn: (roomCode: string) => void): void {
-  attempt((s) =>
-    s.game.addJoinRoomListener((params) => {
-      const code = roomOf(params);
-      if (code) fn(code);
-    })
-  );
-}
-
-export function inviteLinkFor(roomCode: string): string | null {
-  return attempt((s) => s.game.inviteLink({ [ROOM_KEY]: roomCode })) ?? null;
-}
-
-export function reportRoom(roomCode: string, isJoinable: boolean): void {
-  attempt((s) => s.game.updateRoom({ roomId: roomCode, isJoinable, inviteParams: { [ROOM_KEY]: roomCode } }));
-}
-
-export function reportLeftRoom(): void {
-  attempt((s) => s.game.leftRoom());
+  await quietly(() => sdk.game.loadingStart());
+  await quietly(() => {
+    const apply = (settings?: CrazySettings) => setMuted("portal", Boolean(settings?.muteAudio));
+    apply(sdk.game.settings);
+    sdk.game.addSettingsChangeListener(apply);
+  });
+  await quietly(async () => {
+    if (!sdk.user.isUserAccountAvailable) return;
+    const apply = (user?: CrazyUser | null | void) => setPortalUsername(user?.username || null);
+    sdk.user.addAuthListener(apply);
+    const user = await Promise.race([sdk.user.getUser(), wait(INIT_LIMIT_MS)]);
+    if (user) apply(user);
+  });
 }

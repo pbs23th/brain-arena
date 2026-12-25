@@ -1,4 +1,4 @@
-import { useGameplay } from "../platform/crazygames";
+import { useGameplay } from "../platform/portal";
 import { PlayerName } from "./PlayerName";
 import { tr } from "../i18n";
 import { GameIcon, withIcons } from "./GameIcon";

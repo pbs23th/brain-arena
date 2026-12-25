@@ -8,6 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "build:portal": "tsc --noEmit && vite build --mode portal",
     "build:crazygames": "tsc --noEmit && vite build --mode crazygames",
+    "build:poki": "tsc --noEmit && vite build --mode poki",
     "preview": "vite preview",
     "test": "vitest run",
     "deploy": "vite build && wrangler deploy",

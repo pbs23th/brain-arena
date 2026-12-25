@@ -1,0 +1,14 @@
+/*
+ * On phones and tablets Poki lays its own button (62×46px) over the top left corner of the game,
+ * where poki.ts puts it. Nothing to read or press may be there.
+ */
+@media (pointer:coarse) {
+  html .register-back { margin-left:62px; }
+}
+@media (pointer:coarse) and (orientation:portrait) {
+  html .match-heading, html .match-ledger, html .ink-tools { padding-left:66px; }
+}
+@media (pointer:coarse) and (orientation:landscape) {
+  html .round-head { padding-left:52px; }
+  html .duel-sheet > :first-child { padding-left:46px; }
+}

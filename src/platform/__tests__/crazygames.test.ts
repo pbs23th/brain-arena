@@ -18,8 +18,8 @@ function fakeSdk(requestAd: (type: string, callbacks: AdCallbacks) => void, envi
 async function load(sdk?: unknown) {
   vi.resetModules();
   vi.stubGlobal("window", Object.assign(Object.create(globalThis), { CrazyGames: sdk && { SDK: sdk } }));
-  const portal = await import("../crazygames");
-  await portal.startCrazyGames();
+  const portal = await import("../portal");
+  await (await import("../crazygames")).startCrazyGames();
   return portal;
 }
 
@@ -32,25 +32,25 @@ afterEach(() => {
 
 describe("ad break", () => {
   it("does not hold up the game without the SDK, or on a site CrazyGames does not serve", async () => {
-    await (await load()).playAdBreak();
+    await (await load()).playAdBreak("results");
     const requestAd = vi.fn();
-    await (await load(fakeSdk(requestAd, "disabled"))).playAdBreak();
+    await (await load(fakeSdk(requestAd, "disabled"))).playAdBreak("results");
     expect(requestAd).not.toHaveBeenCalled();
   });
 
   it("goes on when ads are switched off (Basic Launch), and can ask again later", async () => {
     const requestAd = vi.fn((_type: string, cb: AdCallbacks) => cb.adError({ code: "adsDisabled" }));
     const portal = await load(fakeSdk(requestAd));
-    await portal.playAdBreak();
-    await portal.playAdBreak();
+    await portal.playAdBreak("results");
+    await portal.playAdBreak("results");
     expect(requestAd).toHaveBeenCalledTimes(2);
   });
 
   it("goes on when the SDK throws or never answers", async () => {
-    await (await load(fakeSdk(() => { throw new Error("off"); }))).playAdBreak();
+    await (await load(fakeSdk(() => { throw new Error("off"); }))).playAdBreak("results");
     const portal = await load(fakeSdk(() => {}));
     vi.useFakeTimers();
-    const pause = portal.playAdBreak();
+    const pause = portal.playAdBreak("results");
     await vi.advanceTimersByTimeAsync(10_000);
     await pause;
   });
@@ -61,7 +61,7 @@ describe("ad break", () => {
     const muted = vi.fn();
     portal.followMute(muted);
     let over = false;
-    const pause = portal.playAdBreak().then(() => (over = true));
+    const pause = portal.playAdBreak("results").then(() => (over = true));
     ad.adStarted();
     expect(muted).toHaveBeenLastCalledWith(true);
     await Promise.resolve();

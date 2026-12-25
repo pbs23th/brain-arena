@@ -37,6 +37,11 @@
 .ink-start-note { position:absolute; left:57%; top:84.6%; margin:0; white-space:nowrap; border-radius:3px; font-weight:700; }
 .ink-start:disabled { cursor:default; background:radial-gradient(circle,#2a1410b3 40%,#2a141000 72%); }
 .ink-chat { left:78%; top:43%; width:17.5%; height:48%; }
+/* The painting says "NOTES & CHAT"; on portals there is no chat */
+.ink-chat[data-no-chat=true]::before {
+  content:"NOTES"; position:absolute; bottom:100%; left:4%; right:4%; height:11%; display:grid; place-items:center;
+  background:#f3e9d3; color:#3b2718; font:800 clamp(10px,1cqw,17px) var(--font-ui);
+}
 .ink-chat .notepad-stack,.ink-chat .notepad-lines { background:transparent!important; border:0!important; box-shadow:none!important; min-height:0!important; }
 .ink-chat .notepad-stack::before,.ink-chat .notepad-stack::after,.ink-chat .notepad-stack > :first-child { display:none; }
 .ink-chat .notepad-lines { padding:.3em!important; }
@@ -231,6 +236,7 @@
   .ink-start:enabled::before { content:attr(data-label); }
   .ink-start-note { place-self:center; border:0; background:none; color:#fff1d8; font-size:13px; text-align:center; pointer-events:none; }
 
+  .ink-chat[data-no-chat=true]::before { display:none; }
   .ink-chat { grid-area:chat; padding:4px; background:#efe0c3 url("/menu-art/vellum.jpg") repeat; }
   .ink-chat .notepad-stack { height:100%!important; }
   .ink-chat .notepad-lines > div { padding-block:2px!important; }
