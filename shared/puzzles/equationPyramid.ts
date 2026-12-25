@@ -22,6 +22,19 @@ export function generateEquationPyramidPuzzle(
   difficulty: Difficulty
 ): PuzzleInstance {
   const rng = new SeededRNG(seed);
+  // Some boards (e.g. almost all "-") have no chain in the target range: re-roll from the same RNG stream
+  for (let attempt = 0; attempt < 50; attempt++) {
+    const puzzle = tryGenerateEquationPyramid(rng, seed, difficulty);
+    if (puzzle) return puzzle;
+  }
+  throw new Error(`equation_pyramid: no solvable board for seed ${seed}`);
+}
+
+function tryGenerateEquationPyramid(
+  rng: SeededRNG,
+  seed: number,
+  difficulty: Difficulty
+): PuzzleInstance | null {
   const rows = 5; // Row 0(1 num), Row 1(2 op), Row 2(3 num), Row 3(4 op), Row 4(5 num) = 15 tiles
   const ops = ["+", "-", "×"];
   const maxDigit = difficulty === "easy" ? 7 : 9;
@@ -79,6 +92,7 @@ export function generateEquationPyramidPuzzle(
   }
 
   const allEntries = Array.from(pathsByValue.entries());
+  if (allEntries.length === 0) return null;
   const filtered = allEntries.filter(([val, list]) =>
     difficulty === "hard"
       ? val >= 20 && list.length <= 4

@@ -10,6 +10,7 @@ import {
   PUZZLE_METAS,
   buildRoundQueue,
   generatePuzzle,
+  generateServerPuzzle,
   stripPuzzleSecrets,
   verifyPuzzleAnswer,
   type Difficulty,
@@ -91,6 +92,25 @@ describe("All 18 Global High-Combination Puzzle Engines", () => {
       }
     });
   }
+
+  it("server puzzles never expose the seed to clients", () => {
+    const seed = 1234567891;
+    for (const type of ALL_PUZZLE_TYPES) {
+      const pub = stripPuzzleSecrets(generateServerPuzzle(type, seed, "normal"), false);
+      expect(JSON.stringify(pub)).not.toContain(String(seed));
+      expect("secret" in pub).toBe(false);
+    }
+  });
+
+  it("Equation pyramid re-rolls boards that have no valid target", () => {
+    // Seeds that used to throw because every chain fell outside the target range
+    const cases = [["easy", 87], ["easy", 201], ["normal", 433], ["normal", 750], ["hard", 433]] as const;
+    for (const [diff, seed] of cases) {
+      const p = generatePuzzle("equation_pyramid", seed, diff);
+      const res = verifyPuzzleAnswer(p, { selectedIndices: p.secret.canonical as number[] });
+      expect(res.correct).toBe(true);
+    }
+  });
 
   it("Cipher never generates holes subkind and binary_dots uses varied non-fixed dot weights", () => {
     const seenWeightStrings = new Set<string>();

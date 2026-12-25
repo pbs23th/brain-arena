@@ -35,7 +35,7 @@ import {
 } from "../shared/protocol";
 import {
   buildRoundQueue,
-  generatePuzzle,
+  generateServerPuzzle,
   PUZZLE_METAS,
   stripPuzzleSecrets,
   verifyPuzzleAnswer,
@@ -1319,7 +1319,7 @@ export class BrainRoom extends DurableObject<Env> {
       this.room.settings.totalRounds,
       this.room.settings.difficulty
     );
-    const puzzle = generatePuzzle(puzzleType, randomSeed(), arc.effectiveDifficulty);
+    const puzzle = generateServerPuzzle(puzzleType, randomSeed(), arc.effectiveDifficulty);
 
     const now = Date.now();
     const playStart = now + BRIEFING_DURATION_MS;

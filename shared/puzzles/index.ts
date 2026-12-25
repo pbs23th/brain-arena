@@ -80,6 +80,18 @@ export function generatePuzzle(
   }
 }
 
+/**
+ * Puzzle for server-authoritative play. Generator ids embed the seed, and generators ship to the
+ * client, so a player could regenerate the answer from the id: replace it with an opaque one.
+ */
+export function generateServerPuzzle(
+  type: PuzzleType,
+  seed: number,
+  difficulty: Difficulty
+): PuzzleInstance {
+  return { ...generatePuzzle(type, seed, difficulty), id: crypto.randomUUID() };
+}
+
 export function verifyPuzzleAnswer(
   puzzle: PuzzleInstance,
   submission: PuzzleSubmission
