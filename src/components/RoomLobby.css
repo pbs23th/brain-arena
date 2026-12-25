@@ -238,3 +238,22 @@
   .ink-desk > .ink-sheet { position:absolute; inset:8px 8px auto; width:auto; padding:.7em .9em; max-height:calc(100% - 70px)!important; font-size:13.5px; }
   .ink-sheet button { min-height:32px; font-size:12.5px!important; }
 }
+
+/* 640 wide: each team is a list of four rows, so a name has the whole width of its team */
+@media (orientation:landscape) and (max-width:760px) {
+  .ink-team { grid-template-columns:minmax(0,1fr); grid-template-rows:auto repeat(4,minmax(0,1fr)); gap:2px; padding:2px 3px; }
+  .ink-seats[data-format=team] .ink-card:not([data-empty=true]) { display:flex; align-items:center; gap:2px; padding:0 1px; transform:none!important; }
+  .ink-seats[data-format=team] .ink-card::before { display:none; }
+  .ink-seats[data-format=team] .ink-card:not([data-empty=true]) .ink-photo { position:relative; inset:auto; order:3; flex:none; width:13px; height:13px; }
+  .ink-seats[data-format=team] .ink-card .ink-move { position:static; flex:none; order:1; width:15px; height:13px; }
+  .ink-seats[data-format=team] .ink-card:not([data-empty=true]) strong,
+  .ink-seats[data-format=team] .ink-card:not([data-empty=true]) strong[data-long=true] { order:2; flex:1; min-width:0; display:block; font-size:11px; line-height:1.2; letter-spacing:-.045em; white-space:nowrap; text-overflow:ellipsis; }
+  .ink-seats[data-format=team] .ink-card[data-empty=true] { padding:0; transform:none!important; }
+  .ink-seats[data-format=team] .ink-card[data-empty=true] .ink-photo { font-size:12px; line-height:1; }
+  .ink-seats[data-format=team] { gap:2px; padding-inline:0; }
+  .ink-seats[data-format=team] .ink-versus { width:22px; font-size:11px; line-height:18px; border-width:2px; }
+}
+/* Narrow team cards: a ten-letter word may use the card's padding instead of breaking */
+@media (orientation:landscape) and (min-width:761px) and (max-height:600px), (max-width:720px) and (orientation:portrait) {
+  .ink-seats[data-format=team] .ink-card strong[data-long=true] { margin-inline:-3px; letter-spacing:-.06em; }
+}

@@ -130,7 +130,6 @@ function generateNumberJumpMaze(
 
   const minSteps = bestPath.length - 1;
   const maxSteps = minSteps + 2;
-  const pathDisplay = bestPath.map(([r, c]) => `(${r + 1},${c + 1})`).join("→");
 
   const payload: LogicMazeData = {
     type: "logic_maze",
@@ -156,7 +155,7 @@ function generateNumberJumpMaze(
     payload,
     secret: {
       sampleAnswer: txt`${minSteps}점프 경로`,
-      solutionText: txt`최단 경로 (${minSteps}점프): ${pathDisplay} (최대 ${maxSteps}점프 이내의 모든 유효 경로 정답 인정)`,
+      solutionText: txt`최단 경로(${minSteps}점프)를 판에 번호로 표시했습니다. (최대 ${maxSteps}점프 이내의 모든 유효 경로 정답 인정)`,
       canonical: bestPath,
     },
   };
@@ -235,7 +234,6 @@ function generateColorCycle4Maze(
 
   const minSteps = bestPath.length - 1;
   const maxSteps = minSteps + 4;
-  const pathDisplay = bestPath.map(([r, c]) => `(${r + 1},${c + 1})`).join("→");
 
   const payload: LogicMazeData = {
     type: "logic_maze",
@@ -261,7 +259,7 @@ function generateColorCycle4Maze(
     payload,
     secret: {
       sampleAnswer: txt`${minSteps}보 탈출`,
-      solutionText: txt`예시 최단 경로 (${minSteps}보): ${pathDisplay}`,
+      solutionText: txt`최단 경로 예시(${minSteps}보)를 판에 번호로 표시했습니다.`,
       canonical: bestPath,
     },
   };

@@ -40,13 +40,13 @@ const IsometricCubeSvg: React.FC<{ cube: DiceCubeChoice }> = ({ cube }) => {
         strokeWidth={2}
         strokeLinejoin="round"
       />
-      <text x={55} y={40} textAnchor="middle" fill="#ffffff" fontSize={22} fontWeight={900}>
+      <text x={55} y={43} textAnchor="middle" fill="#ffffff" style={{ fontSize: "max(26px, calc(var(--min-text, 11px) * 1.03))" }} fontWeight={900}>
         {cube.top}
       </text>
-      <text x={32} y={76} textAnchor="middle" fill="#fbf4e1" fontSize={22} fontWeight={900}>
+      <text x={32} y={78} textAnchor="middle" fill="#fbf4e1" style={{ fontSize: "max(26px, calc(var(--min-text, 11px) * 1.03))" }} fontWeight={900}>
         {cube.front}
       </text>
-      <text x={78} y={76} textAnchor="middle" fill="#eae0c8" fontSize={22} fontWeight={900}>
+      <text x={78} y={78} textAnchor="middle" fill="#eae0c8" style={{ fontSize: "max(26px, calc(var(--min-text, 11px) * 1.03))" }} fontWeight={900}>
         {cube.right}
       </text>
     </svg>
@@ -141,10 +141,10 @@ export const DiceNetView: React.FC<Props> = ({ data, disabled, revealCanonical, 
                 />
                 <text
                   x={x + tile / 2}
-                  y={y + tile / 2 + 8}
+                  y={y + tile / 2 + 10}
                   textAnchor="middle"
                   fill="#fbf4e1"
-                  fontSize={24}
+                  style={{ fontSize: "max(28px, calc(var(--min-text, 11px) * 1.03))" }}
                   fontWeight={900}
                 >
                   {cell.label}
