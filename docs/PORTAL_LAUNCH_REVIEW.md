@@ -3,10 +3,12 @@
 > 작성일: 2026-12-25 · 출시 순서: **CrazyGames → Poki → 로블록스**
 > 로블록스는 `roblox/port-review` 브랜치의 `docs/ROBLOX_PORT_REVIEW.md` 참고
 
-## 1. 먼저 정할 것: Poki 독점 조건
+## 1. Poki 독점 조건
+
+> **결정(2026-12-25): CrazyGames에 먼저 낸다.** Poki에서는 1회성 정액 계약만 기대한다.
 
 Poki는 웹 독점 계약을 선호한다(기본 5년, 다른 웹 포털 게시 불가, 수익 배분은 Poki 유입 50:50, 직접 유입 100%).
-이미 다른 웹 플랫폼에 나온 게임은 **수익 배분 없는 1회성 정액 비독점 계약** 대상이라고 안내한다. ([계약 유형](https://developers.poki.com/guide/revenue-deal-types))
+이미 다른 웹 플랫폼에 나온 게임은 **수익 배분 없는 1회성 정액 비독점 계약** 대상이라고 안내한다. ([계약 유형](https://developers.poki.com/guide/revenue-deal-types), [배분 비율](https://developers.poki.com/guide/working-with-poki))
 즉 CrazyGames에 먼저 내면 Poki 독점 계약은 기대하기 어렵다. 안내 문서 기준이며 실제 조건은 계약서로 확인한다.
 
 | 선택 | 결과 |
@@ -52,7 +54,8 @@ SDK v3 연동 완료. 빌드는 `npm run build:crazygames`, 올릴 폴더는 `di
 - 플레이 시작/종료와 로딩 신호, 음소거 설정, 계정 저장(Data 모듈), 로그인한 사람의 CrazyGames 이름
 - 방 상태 공유, 초대 링크, 초대로 바로 입장, 즉시 멀티플레이
 - 광고(midgame): 라운드 경기가 끝나고 결과를 보여주기 전, 1:1 AI 대결을 다시 할 때, 온라인 1:1이 끝나고 로비로 갈 때. 간격(3분)은 CrazyGames가 조절한다. 보상형 광고와 배너는 넣지 않았다.
-- Basic Launch(7~21일)에는 광고가 꺼져 있고 수익이 없다. 7일 이상, 500회 이상 플레이된 뒤 Full Launch 심사를 통과하면 광고가 켜진다. 정산은 100유로부터 매달. 배분율은 개발자 약관에서 확인한다.
+- Basic Launch(7~21일)에는 광고가 꺼져 있고 수익이 없다. 7일 이상, 500회 이상 플레이된 뒤 Full Launch 심사를 통과하면 광고가 켜진다. 정산은 100유로부터 매달. 배분율은 공개 문서와 약관에 없다.
+- [개발자 약관](https://files.crazygames.com/documents/developer_terms_20250818.pdf)(2025-08-18): 독점은 선택이다. 정식 출시 후 2개월 동안 웹에서 CrazyGames에만 두면 그 기간 보상이 50% 늘어난다. 스팀과 앱 마켓은 제외. 공개된 우리 사이트가 이 조건에 어긋나는지는 문의가 필요하다. 계약은 정식 출시 후 1년이며 자동 연장되고, 끝난 뒤에도 최대 1년 더 게시될 수 있다.
 
 - 언어: 포털 빌드는 한국어를 뺐다(영어가 기본). 우리 사이트는 한국어가 기본이고 광고와 결제가 없다.
 
@@ -77,7 +80,6 @@ SDK v2 연동 완료. 빌드는 `npm run build:poki`, 올릴 폴더는 `dist-pok
 
 남은 일:
 
-- 새 서버 코드 배포. 배포하지 않으면 Poki 빌드에서 방에 들어갈 수 없고, 개인정보처리방침 공개 주소(`/privacy.html`)도 없다
 - 외부 서버 사용 승인 신청(Settings → CSP). 공개된 개인정보처리방침 주소가 필요하다
 - 개인정보처리방침에 운영자 이름과 연락처를 넣을지 결정
 - Poki Inspector와 실제 휴대폰에서 확인, 썸네일 제작
@@ -92,7 +94,7 @@ SDK v2 연동 완료. 빌드는 `npm run build:poki`, 올릴 폴더는 `dist-pok
 | 3 | `portal/i18n-en` | 영어화와 타이틀 이미지 |
 | 4 | `portal/small-screen` | 640×360까지 퍼즐 18종과 대결 4종 |
 | 5 | `portal/crazygames` | SDK 연동과 서버 배포 완료, 접수가 열리면 제출 |
-| 6 | `portal/poki` | SDK 연동 완료. 계약 조건 확인과 서버 배포가 남음 |
+| 6 | `portal/poki` | SDK 연동과 서버 배포 완료. CrazyGames 출시 후 진행 |
 | 7 | `roblox/core-luau` 이후 | 로블록스 검토서 순서대로 |
 
 3번에서 엔진 문장을 메시지 키로 분리하면 로블록스 이식에도 그대로 쓴다.
