@@ -65,7 +65,22 @@
 .register-page form label { display:block; margin-bottom:4px; font-weight:700; }
 .register-page form input { width:0; flex:1; letter-spacing:.1em; }
 .register-page form button { padding:.4em .9em; }
-.register-error { color:#882e27; }
+.register-error { color:var(--danger-ink); }
+.register-visibility { display:flex; gap:6px; width:min(100%, 19em); justify-content:center; }
+.register-visibility-btn { flex:1; padding-inline:4px; }
+.register-invite-banner {
+  width:100%; padding:8px 10px; margin-bottom:8px; border-radius:6px;
+  background:var(--accent-bg); border:1.5px solid var(--accent);
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+}
+.register-invite-label { font:900 12.5px var(--font-ui); color:var(--ink-amber); }
+.register-screen .register-invite-join {
+  padding:4px 10px; border-radius:4px; border:1px solid var(--ink-amber);
+  background:var(--accent); color:var(--ink-amber-bg); font:900 12px var(--font-ui); cursor:pointer;
+}
+.register-empty { text-align:center; padding:12px 6px; }
+.register-empty-text { margin:0 0 8px; }
+.register-list .register-empty-create { width:auto; margin-inline:auto; }
 @media (max-width:730px), (max-height:520px) {
   .register-screen { display:block; padding:12px; overflow:auto; background:#2d2017 url("/arena-art/match-desk.jpg") center/cover; }
   .register-book::before { display:none; }

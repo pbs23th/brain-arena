@@ -41,6 +41,57 @@
   --rose-border: #e11d48;
   --surface: #f6eedc;
   --surface-sub: #eadbc0;
+  /* Shared menu, modal, lobby, and state tokens */
+  --paper-bright: #fff9ec;
+  --paper-ivory: #fffdf6;
+  --paper-panel: #f5e8cc;
+  --paper-sheet: #ebd9b3;
+  --paper-note: #f7ecd2;
+  --paper-card: #fbf4e4;
+  --paper-card-end: #efe0c1;
+  --paper-control: #efe1be;
+  --paper-divider: #bfa680;
+  --paper-rule: #d4bf98;
+  --paper-rim: #c4aa82;
+  --paper-dashed: #b59a72;
+  --control-border: #9d8766;
+  --ink-heading: #2b1b11;
+  --ink-deep: #352517;
+  --ink-body: #3d2d22;
+  --ink-caption: #5c4632;
+  --ink-meta: #5e4933;
+  --ink-sub: #785535;
+  --ink-warm: #7c2d12;
+  --ink-cream: #f8e7bc;
+  --ink-toast: #fef3c7;
+  --ink-amber: #78350f;
+  --ink-amber-bg: #fffbeb;
+  --gold-soft: #f5dda0;
+  --gold-frame: #a78553;
+  --gold-rule: #c59b57;
+  --gold-pill: #d9a441;
+  --gold-badge-bg: rgba(212, 160, 60, 0.22);
+  --wood-chip: rgba(33, 21, 13, 0.9);
+  --wood-panel: rgba(35, 22, 13, 0.96);
+  --wood-kbd: #332215;
+  --wood-btn: #5e3d1e;
+  --wood-border: #8a6436;
+  --modal-backdrop: rgba(18, 11, 6, 0.76);
+  --modal-shadow: 0 20px 44px rgba(0, 0, 0, 0.65);
+  --toast-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
+  --alert-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  --danger-surface: rgba(153, 27, 27, 0.94);
+  --danger-border: #fca5a5;
+  --danger-text: #fff5f5;
+  --danger-btn: #b91c1c;
+  --danger-bg: #fee2e2;
+  --danger-ink: #991b1b;
+  --danger-dark-bg: rgba(127, 29, 29, 0.9);
+  --danger-dark-text: #ffe4e6;
+  --team-red: #dc2626;
+  --team-blue: #2563eb;
+  --team-blue-bg: #dbeafe;
+  --team-blue-ink: #1e40af;
 }
 
 * {

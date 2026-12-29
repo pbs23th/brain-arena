@@ -189,15 +189,8 @@ export const RoomLobby: React.FC<Props> = ({
           <span className="ink-connection" data-ok={connected}>{connected ? tr`● 연결됨` : tr`○ 재연결 중`}</span>
           <button
             type="button"
+            className="ink-format-btn"
             onClick={() => setSettingsOpen(true)}
-            style={{
-              background: "rgba(212, 160, 60, 0.22)",
-              border: "1px solid #c59b57",
-              borderRadius: 4,
-              padding: "1px 7px",
-              fontWeight: 800,
-              color: "#f5dda0",
-            }}
             title={tr`대결 방식 및 세부 설정 열기`}
           >
             {withIcons(formatBadge)}
@@ -206,79 +199,21 @@ export const RoomLobby: React.FC<Props> = ({
           <button onClick={requestLeave}>{tr`← 방 나가기`}</button>
         </header>
         {roomError && (
-          <div
-            role="alert"
-            style={{
-              position: "absolute",
-              top: "8.2%",
-              left: "50%",
-              transform: "translateX(-50%)",
-              zIndex: 25,
-              padding: "6px 14px",
-              borderRadius: 6,
-              background: "rgba(153, 27, 27, 0.94)",
-              border: "1.5px solid #fca5a5",
-              color: "#fff5f5",
-              fontSize: 12.5,
-              fontWeight: 800,
-              boxShadow: "0 8px 20px rgba(0,0,0,0.45)",
-              whiteSpace: "nowrap",
-            }}
-          >
+          <div role="alert" className="ink-room-error">
             <GameIcon e="⚠" />{roomError}
           </div>
         )}
         {copyFallback && (
-          <div
-            role="dialog"
-            aria-label={tr`초대 코드 직접 복사`}
-            style={{
-              position: "absolute",
-              top: "14%",
-              left: "50%",
-              transform: "translateX(-50%)",
-              zIndex: 28,
-              padding: "10px 14px",
-              borderRadius: 8,
-              background: "rgba(35, 22, 13, 0.96)",
-              border: "2px solid #d4a03c",
-              color: "#fef3c7",
-              display: "flex",
-              alignItems: "center",
-              gap: 8,
-              boxShadow: "0 12px 28px rgba(0,0,0,0.6)",
-            }}
-          >
-            <span style={{ fontSize: 12, fontWeight: 800 }}>{tr`직접 복사 (Ctrl+C):`}</span>
+          <div role="dialog" aria-label={tr`초대 코드 직접 복사`} className="ink-copy-fallback">
+            <span className="ink-copy-fallback-label">{tr`직접 복사 (Ctrl+C):`}</span>
             <input
               type="text"
               readOnly
+              className="ink-copy-fallback-input"
               value={copyFallback}
               onFocus={(e) => e.currentTarget.select()}
-              style={{
-                padding: "4px 8px",
-                borderRadius: 4,
-                border: "1px solid #c59b57",
-                background: "#fffdf6",
-                color: "#231812",
-                fontSize: 12.5,
-                width: 240,
-              }}
             />
-            <button
-              type="button"
-              onClick={() => setCopyFallback(null)}
-              style={{
-                padding: "4px 8px",
-                borderRadius: 4,
-                border: "1px solid #c59b57",
-                background: "#5e3d1e",
-                color: "#fef3c7",
-                fontSize: 12,
-                fontWeight: 800,
-                cursor: "pointer",
-              }}
-            >
+            <button type="button" className="ink-copy-fallback-close" onClick={() => setCopyFallback(null)}>
               {tr`닫기`}
             </button>
           </div>
@@ -324,13 +259,13 @@ export const RoomLobby: React.FC<Props> = ({
         <div className="ink-solve-time"><SolveTimeSelect seconds={settings.roundTimeSec} disabled={!isHost} onChange={roundTimeSec => onUpdateSettings({ roundTimeSec })} /></div>
         </>}
         <button className="ink-options" aria-expanded={settingsOpen} onClick={() => setSettingsOpen(!settingsOpen)}>{tr`모드 / 설정`}</button>
-        {settingsOpen && <section className="ink-sheet" aria-label={tr`세부 설정`} style={{ maxHeight: "52%", overflowY: "auto" }}>
+        {settingsOpen && <section className="ink-sheet" aria-label={tr`세부 설정`}>
           <button className="ink-close" onClick={() => setSettingsOpen(false)}>{tr`닫기 ×`}</button>
 
           {/* Match Format Selector: FFA / Team / 1v1 Duel */}
-          <div style={{ marginBottom: 8 }}>
-            <strong style={{ display: "block", marginBottom: 4 }}>{tr`대결 방식`}</strong>
-            <div style={{ display: "flex", gap: 6 }}>
+          <div className="ink-sheet-section">
+            <strong className="ink-sheet-title">{tr`대결 방식`}</strong>
+            <div className="ink-format-group">
               {(
                 [
                   ["ffa", tr`개인전`],
@@ -341,17 +276,10 @@ export const RoomLobby: React.FC<Props> = ({
                 <button
                   key={fmt}
                   type="button"
+                  className="ink-format-choice"
+                  aria-pressed={matchFormat === fmt}
                   disabled={!isHost}
                   onClick={() => onUpdateSettings({ matchFormat: fmt })}
-                  style={{
-                    flex: 1,
-                    padding: "5px 6px",
-                    borderRadius: 4,
-                    border: `1.5px solid ${matchFormat === fmt ? "#7c2d12" : "#9d8766"}`,
-                    background: matchFormat === fmt ? "#d9a441" : "#efe1be",
-                    fontWeight: 900,
-                    fontSize: "0.9em",
-                  }}
                 >
                   {label}
                 </button>
@@ -360,70 +288,48 @@ export const RoomLobby: React.FC<Props> = ({
           </div>
 
           {matchFormat === "team" && (
-            <div style={{ marginBottom: 8, padding: "6px 8px", borderRadius: 5, background: "#ebd9b3", border: "1px solid #b59a72" }}>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, flexWrap: "wrap" }}>
-                <span style={{ fontWeight: 800 }}>{tr`내 팀 선택:`}</span>
-                <div style={{ display: "flex", gap: 6 }}>
+            <div className="ink-sheet-box">
+              <div className="ink-team-row">
+                <span className="ink-team-label">{tr`내 팀 선택:`}</span>
+                <div className="ink-team-btns">
                   <button
                     type="button"
+                    className="ink-team-btn ink-team-btn-red"
+                    aria-pressed={me?.team === "red"}
                     onClick={() => onSetTeam("red")}
-                    style={{
-                      padding: "3px 10px",
-                      borderRadius: 4,
-                      border: "1.5px solid #991b1b",
-                      background: me?.team === "red" ? "#dc2626" : "#fee2e2",
-                      color: me?.team === "red" ? "#fff" : "#991b1b",
-                      fontWeight: 900,
-                    }}
                   >
                     {tr`레드 팀`}
                   </button>
                   <button
                     type="button"
+                    className="ink-team-btn ink-team-btn-blue"
+                    aria-pressed={me?.team === "blue"}
                     onClick={() => onSetTeam("blue")}
-                    style={{
-                      padding: "3px 10px",
-                      borderRadius: 4,
-                      border: "1.5px solid #1e40af",
-                      background: me?.team === "blue" ? "#2563eb" : "#dbeafe",
-                      color: me?.team === "blue" ? "#fff" : "#1e40af",
-                      fontWeight: 900,
-                    }}
                   >
                     {tr`블루 팀`}
                   </button>
                   {isHost && (
-                    <button
-                      type="button"
-                      onClick={onBalanceTeams}
-                      style={{
-                        padding: "3px 8px",
-                        borderRadius: 4,
-                        border: "1px solid #785535",
-                        background: "#f7ecd2",
-                        fontWeight: 800,
-                      }}
-                    >
+                    <button type="button" className="ink-balance-btn" onClick={onBalanceTeams}>
                       <GameIcon e="⚖" />{tr`자동 배정`}
                     </button>
                   )}
                 </div>
               </div>
-              <div style={{ fontSize: "0.82em", color: "#5e4933", marginTop: 4 }}>
+              <div className="ink-sheet-note">
                 {tr`팀 이름을 누르면 내 팀을 선택하고, 사진의 ⇄ 버튼으로 팀을 바꿀 수 있습니다.`}
               </div>
             </div>
           )}
 
           {matchFormat === "duel" && (
-            <div style={{ marginBottom: 8, padding: "6px 8px", borderRadius: 5, background: "#ebd9b3", border: "1px solid #b59a72" }}>
-              <label style={{ display: "block", margin: 0, fontWeight: 800 }}>
+            <div className="ink-sheet-box">
+              <label className="ink-duel-select-label">
                 {tr`1:1 종목 `}
                 <select
+                  className="ink-duel-select"
                   disabled={!isHost}
                   value={duelGame}
                   onChange={(e) => onUpdateSettings({ duelGame: e.target.value as DuelGameChoice })}
-                  style={{ marginLeft: 4, padding: "3px 6px", fontWeight: 800 }}
                 >
                   {DUEL_GAME_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -432,7 +338,7 @@ export const RoomLobby: React.FC<Props> = ({
                   ))}
                 </select>
               </label>
-              <div style={{ fontSize: "0.82em", color: "#4e3b2e", marginTop: 5, lineHeight: 1.4 }}>
+              <div className="ink-duel-desc">
                 {duelGame === "speed_puzzles"
                   ? tr`기존 18종 퍼즐로 1:1 속도 대결을 진행합니다.`
                   : duelGame === "random_deathmatch"
@@ -440,7 +346,7 @@ export const RoomLobby: React.FC<Props> = ({
                     : tr(DUEL_GAME_METAS[duelGame].shortRule)}
               </div>
               {duelGame !== "speed_puzzles" && (
-                <label style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 7, fontSize: "0.85em", fontWeight: 800 }}>
+                <label className="ink-broadcast-toggle">
                   <input
                     type="checkbox"
                     disabled={!isHost}
@@ -451,13 +357,14 @@ export const RoomLobby: React.FC<Props> = ({
                 </label>
               )}
               {active.length >= 3 && (
-                <div style={{ marginTop: 8, paddingTop: 6, borderTop: "1px dashed #b59a72" }}>
-                  <div style={{ fontSize: "0.84em", fontWeight: 900, marginBottom: 4 }}>
+                <div className="ink-sheet-divider">
+                  <div className="ink-duelist-title">
                     <GameIcon e="⚔" />{tr`1:1 출전자 선택 (대기 관전자 ${duelBench.length}명: ${duelBench.map((p) => p.name).join(", ")})`}
                   </div>
                   {isHost && onSetDuelists && duelP1 && duelP2 && (
-                    <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                    <div className="ink-duelist-row">
                       <select
+                        className="ink-duelist-select"
                         value={duelP1.id}
                         onChange={(e) => {
                           const next1 = e.target.value;
@@ -467,7 +374,6 @@ export const RoomLobby: React.FC<Props> = ({
                               : duelP2.id;
                           onSetDuelists(next1, next2);
                         }}
-                        style={{ padding: "2px 6px", fontWeight: 800 }}
                       >
                         {active.map((p) => (
                           <option key={p.id} value={p.id}>
@@ -477,6 +383,7 @@ export const RoomLobby: React.FC<Props> = ({
                       </select>
                       <strong>VS</strong>
                       <select
+                        className="ink-duelist-select"
                         value={duelP2.id}
                         onChange={(e) => {
                           const next2 = e.target.value;
@@ -486,7 +393,6 @@ export const RoomLobby: React.FC<Props> = ({
                               : duelP1.id;
                           onSetDuelists(next1, next2);
                         }}
-                        style={{ padding: "2px 6px", fontWeight: 800 }}
                       >
                         {active.map((p) => (
                           <option key={p.id} value={p.id}>
@@ -517,8 +423,8 @@ export const RoomLobby: React.FC<Props> = ({
             </>
           )}
 
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8, paddingTop: 6, borderTop: "1px dashed #b59a72" }}>
-            <label style={{ fontSize: "0.9em", display: "inline-flex", alignItems: "center", gap: 6 }}>
+          <div className="ink-sheet-divider ink-join-row">
+            <label className="ink-join-label">
               {tr`방 공개`}
               <select
                 disabled={!isHost}
@@ -531,7 +437,7 @@ export const RoomLobby: React.FC<Props> = ({
                 <option value="public">{tr`공개 (방 목록 노출)`}</option>
               </select>
             </label>
-            <label style={{ fontSize: "0.9em", display: "inline-flex", alignItems: "center", gap: 6 }}>
+            <label className="ink-join-label">
               {tr`중간 난입`}
               <select
                 disabled={!isHost}
@@ -548,46 +454,22 @@ export const RoomLobby: React.FC<Props> = ({
           </div>
 
           {isHost && (onKickPlayer || onTransferHost) && active.filter((p) => p.id !== playerId).length > 0 && (
-            <div style={{ marginTop: 8, paddingTop: 6, borderTop: "1px dashed #b59a72" }}>
-              <strong style={{ display: "block", marginBottom: 4, fontSize: "0.88em" }}>{tr`참가자 관리 (방장 위임 · 강퇴)`}</strong>
-              <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+            <div className="ink-sheet-divider">
+              <strong className="ink-sheet-title-sm">{tr`참가자 관리 (방장 위임 · 강퇴)`}</strong>
+              <div className="ink-member-list">
                 {active
                   .filter((p) => p.id !== playerId)
                   .map((p) => (
-                    <div key={p.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
-                      <span style={{ fontSize: "0.86em", fontWeight: 800, minWidth: 0, overflowWrap: "anywhere" }}><PlayerName name={p.name} /></span>
-                      <div style={{ display: "flex", gap: 5 }}>
+                    <div key={p.id} className="ink-member-row">
+                      <span className="ink-member-name"><PlayerName name={p.name} /></span>
+                      <div className="ink-member-actions">
                         {onTransferHost && (
-                          <button
-                            type="button"
-                            onClick={() => onTransferHost(p.id)}
-                            style={{
-                              padding: "3px 8px",
-                              borderRadius: 4,
-                              border: "1px solid #92400e",
-                              background: "#fef3c7",
-                              color: "#78350f",
-                              fontSize: "0.82em",
-                              fontWeight: 800,
-                            }}
-                          >
+                          <button type="button" className="ink-host-btn" onClick={() => onTransferHost(p.id)}>
                             <GameIcon e="👑" />{tr`방장 위임`}
                           </button>
                         )}
                         {onKickPlayer && (
-                          <button
-                            type="button"
-                            onClick={() => onKickPlayer(p.id)}
-                            style={{
-                              padding: "3px 8px",
-                              borderRadius: 4,
-                              border: "1px solid #b91c1c",
-                              background: "#fee2e2",
-                              color: "#991b1b",
-                              fontSize: "0.82em",
-                              fontWeight: 800,
-                            }}
-                          >
+                          <button type="button" className="ink-kick-btn" onClick={() => onKickPlayer(p.id)}>
                             <GameIcon e="🚫" />{tr`강퇴`}
                           </button>
                         )}

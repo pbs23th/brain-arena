@@ -186,16 +186,7 @@ export const MultiplayerMenu: React.FC<Props> = ({
               </button>
             ))}
           </div>
-          <div
-            style={{
-              display: "flex",
-              gap: 6,
-              width: "min(100%, 19em)",
-              justifyContent: "center",
-            }}
-            role="group"
-            aria-label={tr`방 공개 설정`}
-          >
+          <div className="register-visibility" role="group" aria-label={tr`방 공개 설정`}>
             {(
               [
                 ["private", tr`🔒 비공개 (초대 코드)`],
@@ -208,8 +199,7 @@ export const MultiplayerMenu: React.FC<Props> = ({
                 disabled={busy}
                 aria-pressed={visibility === vis}
                 onClick={() => setVisibility(vis)}
-                className="register-minor"
-                style={{ flex: 1, paddingInline: 4 }}
+                className="register-minor register-visibility-btn"
               >
                 {withIcons(label)}
               </button>
@@ -222,37 +212,15 @@ export const MultiplayerMenu: React.FC<Props> = ({
         </section>
         <section className="register-page register-guest">
           {initialRoomCode && (
-            <div
-              style={{
-                width: "100%",
-                padding: "8px 10px",
-                marginBottom: 8,
-                borderRadius: 6,
-                background: "#fef3c7",
-                border: "1.5px solid #b45309",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: 8,
-              }}
-            >
-              <span style={{ fontSize: 12.5, fontWeight: 900, color: "#78350f" }}>
+            <div className="register-invite-banner">
+              <span className="register-invite-label">
                 <GameIcon e="🔗" />{tr`초대/이전 방 [${initialRoomCode}]`}
               </span>
               <button
                 type="button"
+                className="register-invite-join"
                 disabled={busy}
                 onClick={(e) => void handleJoinRoom(e, initialRoomCode, false)}
-                style={{
-                  padding: "4px 10px",
-                  borderRadius: 4,
-                  border: "1px solid #78350f",
-                  background: "#b45309",
-                  color: "#fffbeb",
-                  fontSize: 12,
-                  fontWeight: 900,
-                  cursor: "pointer",
-                }}
               >
                 {tr`바로 입장 →`}
               </button>
@@ -273,8 +241,8 @@ export const MultiplayerMenu: React.FC<Props> = ({
                 </button>
                 );
               }) : (
-                <div style={{ textAlign: "center", padding: "12px 6px" }}>
-                  <p style={{ margin: "0 0 8px" }}>
+                <div className="register-empty">
+                  <p className="register-empty-text">
                     {listState === "loading" ? tr`방을 찾는 중…` : tr`공개된 대기 방이 없습니다.`}
                   </p>
                   {listState === "ready" && (
@@ -282,8 +250,7 @@ export const MultiplayerMenu: React.FC<Props> = ({
                       type="button"
                       disabled={busy}
                       onClick={() => void handleCreateRoom()}
-                      className="register-minor"
-                      style={{ width: "auto", marginInline: "auto" }}
+                      className="register-minor register-empty-create"
                     >
                       {tr`새 방 만들기`}
                     </button>

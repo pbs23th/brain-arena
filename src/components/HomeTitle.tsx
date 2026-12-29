@@ -69,78 +69,20 @@ export const HomeTitle: React.FC<Props> = ({
     <main className="title-screen" aria-label="Brain Arena">
       <div className="title-folio">
         {/* Top-Right Compact Steam PC System Menu (F20) */}
-        <div
-          className="title-tools"
-          style={{
-            position: "absolute",
-            top: "3.2%",
-            right: "3.2%",
-            zIndex: 12,
-            display: "flex",
-            gap: 8,
-          }}
-        >
+        <div className="title-tools">
           {onQuickPlay && (
             <button type="button" className="title-quick" onClick={onQuickPlay}>
               <Play size={14} fill="currentColor" /> {tr`바로 시작`}
             </button>
           )}
-          <button
-            type="button"
-            onClick={() => setModal("guide")}
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 6,
-              padding: "6px 12px",
-              borderRadius: 6,
-              border: "1.5px solid #a78553",
-              background: "rgba(33, 21, 13, 0.9)",
-              color: "#f8e7bc",
-              fontSize: 13,
-              fontWeight: 800,
-              cursor: "pointer",
-            }}
-          >
+          <button type="button" className="title-tool-btn" onClick={() => setModal("guide")}>
             <BookOpen size={14} /> {t.rulesGuide}
           </button>
-          <button
-            type="button"
-            onClick={() => setModal("settings")}
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 6,
-              padding: "6px 12px",
-              borderRadius: 6,
-              border: "1.5px solid #a78553",
-              background: "rgba(33, 21, 13, 0.9)",
-              color: "#f8e7bc",
-              fontSize: 13,
-              fontWeight: 800,
-              cursor: "pointer",
-            }}
-          >
+          <button type="button" className="title-tool-btn" onClick={() => setModal("settings")}>
             <Settings size={14} /> {t.settingsShortcuts}
           </button>
           {desktopApi?.quitApp && (
-            <button
-              type="button"
-              onClick={() => desktopApi.quitApp?.()}
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 6,
-                padding: "6px 12px",
-                borderRadius: 6,
-                border: "1.5px solid #b91c1c",
-                background: "rgba(127, 29, 29, 0.9)",
-                color: "#ffe4e6",
-                fontSize: 13,
-                fontWeight: 800,
-                cursor: "pointer",
-              }}
-            >
+            <button type="button" className="title-tool-btn title-tool-btn-danger" onClick={() => desktopApi.quitApp?.()}>
               <Power size={14} /> {t.quitDesktop}
             </button>
           )}
@@ -167,24 +109,7 @@ export const HomeTitle: React.FC<Props> = ({
           />
         </label>
         {nameWarn && (
-          <div
-            role="alert"
-            style={{
-              position: "absolute",
-              left: "50%",
-              bottom: "3.5%",
-              transform: "translateX(-50%)",
-              zIndex: 15,
-              padding: "5px 14px",
-              borderRadius: 6,
-              background: "rgba(153, 27, 27, 0.94)",
-              border: "1.5px solid #fca5a5",
-              color: "#fff5f5",
-              fontSize: 12.5,
-              fontWeight: 800,
-              whiteSpace: "nowrap",
-            }}
-          >
+          <div role="alert" className="title-name-warn">
             {withIcons(t.nicknameRequired)}
           </div>
         )}
@@ -197,41 +122,18 @@ export const HomeTitle: React.FC<Props> = ({
           role="dialog"
           aria-modal="true"
           aria-label={modal === "guide" ? tr`뇌섹 아레나 규칙 도감` : modal === "privacy" ? tr`개인정보 처리방침` : tr`설정 및 단축키`}
+          className="title-modal-backdrop"
           onClick={() => setModal(null)}
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 80,
-            background: "rgba(18, 11, 6, 0.76)",
-            backdropFilter: "blur(3px)",
-            display: "grid",
-            placeItems: "center",
-            padding: 18,
-          }}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="scroll-thin"
-            style={{
-              width: modal !== "settings" ? "min(760px, 92vw)" : "min(480px, 92vw)",
-              maxHeight: "84vh",
-              overflowY: "auto",
-              padding: "22px 24px",
-              borderRadius: 10,
-              background: "linear-gradient(165deg, #fbf4e4 0%, #efe0c1 100%)",
-              border: "2px solid #8a6436",
-              boxShadow: "0 20px 44px rgba(0,0,0,0.65)",
-              color: "#231812",
-              display: "flex",
-              flexDirection: "column",
-              gap: 14,
-            }}
+            className={`scroll-thin title-modal${modal !== "settings" ? " title-modal-wide" : ""}`}
           >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1.5px solid #c4aa82", paddingBottom: 10 }}>
-              <h2 className="serif-title" style={{ margin: 0, fontSize: 22, fontWeight: 900 }}>
+            <div className="title-modal-header">
+              <h2 className="serif-title title-modal-title">
                 {modal === "privacy" ? tr`개인정보 처리방침` : withIcons(modal === "guide" ? t.guideModalTitle : t.settingsModalTitle)}
               </h2>
-              <button type="button" className="btn btn-ghost" onClick={() => setModal(null)} aria-label={t.closeEsc} style={{ padding: "5px 10px" }}>
+              <button type="button" className="btn btn-ghost title-modal-close" onClick={() => setModal(null)} aria-label={t.closeEsc}>
                 <X size={16} /> {t.closeEsc}
               </button>
             </div>
@@ -241,36 +143,36 @@ export const HomeTitle: React.FC<Props> = ({
             ) : modal === "guide" ? (
               <>
                 <div>
-                  <h3 style={{ margin: "0 0 8px", fontSize: 15, fontWeight: 900, color: "#7c2d12" }}>
+                  <h3 className="title-guide-heading">
                     {withIcons(t.duelSectionTitle)}
                   </h3>
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 8 }}>
+                  <div className="title-guide-duel-grid">
                     {ALL_DUEL_GAMES.map((g) => {
                       const m = DUEL_GAME_METAS[g];
                       return (
-                        <div key={g} style={{ padding: "9px 11px", borderRadius: 7, background: "#f5e8cc", border: "1px solid #bfa680" }}>
-                          <div style={{ fontWeight: 900, fontSize: 14 }}>{duelTitle(g)} <span style={{ fontSize: 11.5, color: "#785535" }}>({tr(m.source)})</span></div>
-                          <div style={{ fontSize: 12.5, color: "#4a3728", marginTop: 3, lineHeight: 1.45 }}>{tr(m.shortRule)}</div>
+                        <div key={g} className="title-guide-card">
+                          <div className="title-guide-duel-title">{duelTitle(g)} <span className="title-guide-source">({tr(m.source)})</span></div>
+                          <div className="title-guide-desc">{tr(m.shortRule)}</div>
                         </div>
                       );
                     })}
                   </div>
                 </div>
                 <div>
-                  <h3 style={{ margin: "0 0 8px", fontSize: 15, fontWeight: 900, color: "#1e5642" }}>
+                  <h3 className="title-guide-heading title-guide-heading-puzzle">
                     {withIcons(t.puzzleSectionTitle)}
                   </h3>
-                  <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                  <div className="title-guide-cat-list">
                     {ALL_CATEGORIES.map((cat) => (
                       <div key={cat}>
-                        <div style={{ fontSize: 12.5, fontWeight: 900, color: "#1e5642", marginBottom: 4 }}>
+                        <div className="title-guide-cat-title">
                           {categoryLabel(cat)}
                         </div>
-                        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 6 }}>
+                        <div className="title-guide-puzzle-grid">
                           {ALL_PUZZLE_TYPES.filter((tItem) => PUZZLE_METAS[tItem].category === cat).map((tItem) => (
-                            <div key={tItem} style={{ padding: "7px 9px", borderRadius: 6, background: "#fff9ec", border: "1px solid #d4bf98" }}>
-                              <div style={{ fontWeight: 800, fontSize: 13 }}>{puzzleTitle(tItem)}</div>
-                              <div style={{ fontSize: 12, color: "#5c4632", marginTop: 2 }}>{tr(PUZZLE_METAS[tItem].shortDesc)}</div>
+                            <div key={tItem} className="title-guide-card-alt">
+                              <div className="title-guide-puzzle-title">{puzzleTitle(tItem)}</div>
+                              <div className="title-guide-puzzle-desc">{tr(PUZZLE_METAS[tItem].shortDesc)}</div>
                             </div>
                           ))}
                         </div>
@@ -281,25 +183,16 @@ export const HomeTitle: React.FC<Props> = ({
               </>
             ) : (
               <>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "10px 12px", borderRadius: 8, background: "#f5e8cc", border: "1px solid #bfa680" }}>
-                  <strong style={{ fontSize: 14 }}>{withIcons(t.languageLabel)}</strong>
-                  <div style={{ display: "flex", gap: 6 }}>
+                <div className="title-setting-row">
+                  <strong className="title-setting-label">{withIcons(t.languageLabel)}</strong>
+                  <div className="title-locale-group">
                     {LOCALES.map((loc) => (
                       <button
                         key={loc}
                         type="button"
+                        className="title-locale-btn"
                         aria-pressed={locale === loc}
                         onClick={() => setLocale(loc)}
-                        style={{
-                          padding: "4px 10px",
-                          borderRadius: 5,
-                          border: `1.5px solid ${locale === loc ? "#7c2d12" : "#9d8766"}`,
-                          background: locale === loc ? "#d9a441" : "#fff9ec",
-                          color: "#231812",
-                          fontSize: 12.5,
-                          fontWeight: 900,
-                          cursor: "pointer",
-                        }}
                       >
                         {LOCALE_LABELS[loc]}
                       </button>
@@ -307,12 +200,13 @@ export const HomeTitle: React.FC<Props> = ({
                   </div>
                 </div>
 
-                <div style={{ display: "flex", flexDirection: "column", gap: 10, padding: "10px 12px", borderRadius: 8, background: "#f5e8cc", border: "1px solid #bfa680" }}>
-                  <strong style={{ fontSize: 14 }}>{withIcons(t.audioVolume)}</strong>
-                  <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, fontSize: 13, fontWeight: 700 }}>
+                <div className="title-setting-card">
+                  <strong className="title-setting-label">{withIcons(t.audioVolume)}</strong>
+                  <label className="title-slider-row">
                     <span>{t.bgm}</span>
                     <input
                       type="range"
+                      className="title-slider"
                       min={0}
                       max={100}
                       value={Math.round(audioSettings.bgmVolume * 100)}
@@ -321,16 +215,16 @@ export const HomeTitle: React.FC<Props> = ({
                         soundEngine.unlock();
                         soundEngine.updateSettings({ bgmVolume: v, bgmEnabled: v > 0 });
                       }}
-                      style={{ flex: 1, accentColor: "#b45309" }}
                     />
-                    <span className="mono" style={{ width: 38, textAlign: "right" }}>
+                    <span className="mono title-slider-value">
                       {audioSettings.bgmEnabled ? `${Math.round(audioSettings.bgmVolume * 100)}%` : "OFF"}
                     </span>
                   </label>
-                  <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, fontSize: 13, fontWeight: 700 }}>
+                  <label className="title-slider-row">
                     <span>{t.sfx}</span>
                     <input
                       type="range"
+                      className="title-slider"
                       min={0}
                       max={100}
                       value={Math.round(audioSettings.sfxVolume * 100)}
@@ -340,26 +234,25 @@ export const HomeTitle: React.FC<Props> = ({
                         soundEngine.updateSettings({ sfxVolume: v, sfxEnabled: v > 0 });
                       }}
                       onPointerUp={() => soundEngine.playSfx("click")}
-                      style={{ flex: 1, accentColor: "#b45309" }}
                     />
-                    <span className="mono" style={{ width: 38, textAlign: "right" }}>
+                    <span className="mono title-slider-value">
                       {audioSettings.sfxEnabled ? `${Math.round(audioSettings.sfxVolume * 100)}%` : "OFF"}
                     </span>
                   </label>
                 </div>
 
-                <div style={{ display: "flex", flexDirection: "column", gap: 6, padding: "10px 12px", borderRadius: 8, background: "#fff9ec", border: "1px solid #d4bf98" }}>
-                  <strong style={{ fontSize: 14, marginBottom: 2 }}>{withIcons(t.shortcutsTitle)}</strong>
+                <div className="title-setting-card-alt">
+                  <strong className="title-setting-label-spaced">{withIcons(t.shortcutsTitle)}</strong>
                   {t.shortcuts.map(([key, desc]) => (
-                    <div key={key} style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 12.5 }}>
-                      <kbd style={{ minWidth: 66, textAlign: "center", padding: "2px 6px", borderRadius: 4, background: "#332215", color: "#f5dda0", fontWeight: 900, fontSize: 11.5 }}>
+                    <div key={key} className="title-shortcut-row">
+                      <kbd className="title-shortcut-key">
                         {key}
                       </kbd>
-                      <span style={{ color: "#3d2d22", fontWeight: 600 }}>{desc}</span>
+                      <span className="title-shortcut-desc">{desc}</span>
                     </div>
                   ))}
                 </div>
-                <button type="button" className="btn btn-ghost" style={{ alignSelf: "center", padding: "6px 12px", fontSize: 13 }} onClick={() => setModal("privacy")}>
+                <button type="button" className="btn btn-ghost title-privacy-btn" onClick={() => setModal("privacy")}>
                   {tr`개인정보 처리방침`}
                 </button>
               </>
