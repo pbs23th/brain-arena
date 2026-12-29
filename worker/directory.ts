@@ -190,7 +190,7 @@ export class RoomDirectory extends DurableObject<Env> {
     }
   }
 
-  /** `safeOnly`: only rooms without chat and typed names, for players on Poki */
+  /** `safeOnly`: only rooms without chat and typed names, for players on web game portals (CrazyGames, Poki) */
   list(safeOnly = false) {
     return this.ctx.storage.sql
       .exec<{ code: string; players: number; matchFormat: MatchFormat }>(

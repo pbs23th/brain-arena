@@ -1,4 +1,4 @@
-import { generatedNameFor, isGeneratedName } from "../shared/generatedName";
+import { sanitizeRoomName } from "../shared/generatedName";
 import { MAX_NAME_LENGTH } from "../shared/protocol";
 import { renderText, stripTextMarks, txt } from "../shared/text";
 import { DurableObject } from "cloudflare:workers";
@@ -628,7 +628,7 @@ export class BrainRoom extends DurableObject<Env> {
     const choice = typeof portrait === "number" && Number.isInteger(portrait) && portrait >= 0 && portrait < 4 ? portrait : undefined;
     const playerId = rawId.trim().slice(0, 40) || crypto.randomUUID();
     const typedName = stripTextMarks(rawName).trim().slice(0, MAX_NAME_LENGTH) || "Player";
-    const cleanName = this.room.safe && !isGeneratedName(typedName) ? generatedNameFor(playerId) : typedName;
+    const cleanName = sanitizeRoomName(typedName, playerId, Boolean(this.room.safe));
 
     // Block kicked players from rejoining this room session
     if (this.room.kickedIds?.includes(playerId)) {

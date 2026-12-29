@@ -13,9 +13,6 @@ export const IS_PORTAL = env.VITE_PORTAL === "1";
 /** True in the builds for one portal (`npm run build:crazygames`, `npm run build:poki`) */
 export const HAS_PORTAL_SDK = Boolean(env.VITE_PORTAL_SDK);
 
-/** Poki allows neither chat nor names that players typed themselves */
-export const IS_POKI = env.VITE_PORTAL_SDK === "poki";
-
 /** Esc also ends full screen, which portals provide themselves, so the game leaves that key alone there */
 export const isCloseKey = (e: KeyboardEvent) => !IS_PORTAL && e.key === "Escape";
 

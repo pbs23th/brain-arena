@@ -9,13 +9,22 @@
 }
 .ink-desk button,.ink-desk select { cursor:pointer; font:inherit; color:inherit; }
 .ink-desk :focus-visible { outline:3px solid #16618b; outline-offset:2px; }
+.ink-lobby-tag {
+  position:absolute; left:11.2%; top:17.5%; width:11.05%; height:4.6%;
+  display:grid; place-items:center; color:#35200f; pointer-events:none;
+  font:900 clamp(10px,1.25cqw,19px)/1 var(--font-ui); letter-spacing:.05em; white-space:nowrap;
+}
 .ink-tools,.ink-code,.ink-seats,.ink-console,.ink-options,.ink-sheet,.ink-start,.ink-chat { position:absolute; }
 .ink-tools { right:2%; top:2%; display:flex; align-items:center; gap:.7em; background:#332417ee; color:#f8e7bc; border:1px solid #a78553; padding:.35em .7em; border-radius:4px; font-size:clamp(11px,1cqw,15px); }
 .ink-tools button,.ink-close { background:none; border:0; }
 .ink-desk .ink-code { left:42.4%; top:21.8%; width:15.4%; height:5.2%; border:0; background:#ead5ab; font:900 1.5cqw var(--font-ui); letter-spacing:-.01em; white-space:nowrap; }
 .ink-console { left:32.2%; top:61.5%; width:35.5%; height:13%; display:grid; grid-template-columns:repeat(3,1fr); align-items:stretch; }
 .ink-console button,.ink-console label { position:relative; background:transparent; border:0; }
-.ink-console button span { opacity:0; }
+.ink-console button span {
+  position:absolute; left:14%; top:12%; width:72%; height:28%;
+  display:grid; place-items:center; color:#2b1b11; pointer-events:none;
+  font:900 clamp(9.5px,1.02cqw,15.5px)/1 var(--font-ui); letter-spacing:.01em; white-space:nowrap;
+}
 .ink-console button i { position:absolute; left:24%; top:59%; width:50%; height:36%; background:#453222; border:.24cqw ridge #ae8956; border-radius:5cqw; box-shadow:inset 0 2px 3px #22180e; }
 .ink-console button i::after { content:""; position:absolute; height:95%; aspect-ratio:1; left:0; border-radius:50%; background:radial-gradient(at 35% 25%,#f7edcc,#8a7754 70%,#342818); border:1px solid #392819; }
 .ink-console button[aria-pressed=true] i { background:#637b34; }
@@ -36,8 +45,8 @@
 /* The word pressed into the painted seal is red on red: write it again in gold */
 @media (min-width:721px), (orientation:landscape) {
   .ink-start::before {
-    content:"START"; position:absolute; inset:23% 17% 27%; display:grid; place-items:center; border-radius:50%;
-    background:radial-gradient(closest-side,#9c2425 78%,#9c242500); color:#ffeec2; font:900 1.75cqw/1 var(--font-ui);
+    content:attr(data-label); position:absolute; inset:23% 17% 27%; display:grid; place-items:center; border-radius:50%;
+    background:radial-gradient(closest-side,#9c2425 78%,#9c242500); color:#ffeec2; font:900 1.65cqw/1 var(--font-ui);
     letter-spacing:.02em; text-shadow:0 .12cqw .1cqw #4b0d0d;
   }
   .ink-start:disabled::before { color:#d9b9a0; opacity:.55; }
@@ -46,10 +55,10 @@
 .ink-start-note { position:absolute; left:57%; top:84.6%; margin:0; white-space:nowrap; border-radius:3px; font-weight:700; }
 .ink-start:disabled { cursor:default; background:radial-gradient(circle,#2a1410b3 40%,#2a141000 72%); }
 .ink-chat { left:78%; top:43%; width:17.5%; height:48%; }
-/* The painting says "NOTES & CHAT"; on portals there is no chat */
-.ink-chat[data-no-chat=true]::before {
-  content:"NOTES"; position:absolute; bottom:100%; left:4%; right:4%; height:11%; display:grid; place-items:center;
-  background:#f3e9d3; color:#3b2718; font:800 clamp(10px,1cqw,17px) var(--font-ui);
+.ink-chat-title {
+  position:absolute; bottom:100%; left:4%; right:4%; height:12%; display:grid; place-items:center;
+  color:#2b1b11; font:900 clamp(10px,1.05cqw,16px)/1 var(--font-ui); letter-spacing:.04em;
+  pointer-events:none; white-space:nowrap;
 }
 .ink-chat .notepad-stack,.ink-chat .notepad-lines { background:transparent!important; border:0!important; box-shadow:none!important; min-height:0!important; }
 .ink-chat .notepad-stack::before,.ink-chat .notepad-stack::after,.ink-chat .notepad-stack > :first-child { display:none; }
@@ -60,10 +69,8 @@
 .ink-round-setting > span { display:none; }
 @media (min-width:721px), (orientation:landscape) {
   .ink-round-setting > span {
-    position:absolute; display:grid; place-items:center; left:13%; top:13%; width:15%; height:25%;
-    background:#eddbb8 url("/menu-art/enamel.png") center/100% 100%;
-    color:#23160c; font: bold 1.67cqw/1 "Arial Narrow", "Liberation Sans Narrow", sans-serif;
-    letter-spacing:-.08em;
+    position:absolute; display:grid; place-items:center; left:12%; top:12%; width:76%; height:28%;
+    color:#2b1b11; font:900 clamp(9.5px,1cqw,15px)/1 var(--font-ui); white-space:nowrap; pointer-events:none;
   }
   .ink-console .ink-round-setting select { inset:0; width:100%; height:100%; opacity:0; }
   .ink-round-setting:focus-within { outline:2px solid #d6b671; outline-offset:1px; }
@@ -202,6 +209,7 @@
     background:#46301e url("/arena-art/match-desk.jpg") center/cover;
   }
   .ink-desk::before { display:none; }
+  .ink-lobby-tag,.ink-chat-title { display:none; }
   .ink-desk > :is(header,section,button,div,p,aside):not([role=alert],[role=dialog],.ink-sheet) { position:static; width:auto; height:auto; min-width:0; min-height:0; }
   .ink-desk > [role=alert] { width:max-content; max-width:94%; white-space:normal!important; }
   .ink-tools { grid-area:tools; justify-content:space-between; padding:0 8px; gap:6px; font-size:12.5px; white-space:nowrap; }
@@ -227,7 +235,7 @@
   .ink-versus { font-size:11px; }
 
   .ink-console { grid-area:rules; background:#eeddb7; border-radius:4px; overflow:hidden; }
-  .ink-console button span { opacity:1; }
+  .ink-console button span { position:static; width:auto; height:auto; font-size:inherit; opacity:1; }
   .ink-console button[aria-pressed=true] { background:#bcbe8c; font-weight:800; }
   .ink-console button i { display:none; }
   .ink-console select { position:static; width:100%; height:100%; font-size:14px; }
@@ -245,7 +253,6 @@
   .ink-start:enabled::before { content:attr(data-label); }
   .ink-start-note { place-self:center; border:0; background:none; color:#fff1d8; font-size:13px; text-align:center; pointer-events:none; }
 
-  .ink-chat[data-no-chat=true]::before { display:none; }
   .ink-chat { grid-area:chat; padding:4px; background:#efe0c3 url("/menu-art/vellum.jpg") repeat; }
   .ink-chat .notepad-stack { height:100%!important; }
   .ink-chat .notepad-lines > div { padding-block:2px!important; }

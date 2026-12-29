@@ -15,11 +15,11 @@ import { TabletopBackdrop } from "./components/TabletopProps";
 import { VoiceControlDock } from "./components/VoiceControlDock";
 import { useRoomSocket } from "./hooks/useRoomSocket";
 import { useVoiceChat } from "./hooks/useVoiceChat";
-import { assetUrl, HAS_PORTAL_SDK, IS_POKI, IS_PORTAL } from "./platform/env";
+import { assetUrl, HAS_PORTAL_SDK, IS_PORTAL } from "./platform/env";
 import {
   invitedRoom, onInvitation, playAdBreak, reportLeftRoom, reportRoom, usePortalUsername, wantsInstantRoom,
 } from "./platform/portal";
-import { isGeneratedName, randomName } from "../shared/generatedName";
+import { randomName, resolveGuestName } from "../shared/generatedName";
 import { AdCurtain } from "./components/AdCurtain";
 
 type PageView = "home" | "multi_menu" | "solo_menu" | "solo_play";
@@ -64,11 +64,11 @@ function GameApp() {
   const [playerId] = useState(getOrCreatePlayerId);
   const [savedName, setPlayerName] = useState(() => {
     const saved = storage.getItem("brain_arena_name");
-    if (IS_POKI) return saved && isGeneratedName(saved) ? saved : randomName();
+    if (IS_PORTAL) return resolveGuestName(saved);
     return saved || DEFAULT_NAME;
   });
-  const rerollName = IS_POKI ? () => setPlayerName(randomName()) : undefined;
   const portalName = usePortalUsername();
+  const rerollName = IS_PORTAL && portalName === null ? () => setPlayerName(randomName()) : undefined;
   const playerName = portalName ?? (savedName === DEFAULT_NAME ? tr(DEFAULT_NAME) : savedName);
   const [initialRoomCode, setInitialRoomCode] = useState(getInitialRoomFromUrl);
   /** An invitation, or "play with friends" on CrazyGames, skips the multiplayer menu */
@@ -390,7 +390,7 @@ function GameApp() {
             key={`${initialRoomCode}:${autoEnter}`}
             autoEnter={autoEnter}
             onAutoEntered={() => setAutoEnter(null)}
-            nameLocked={portalName !== null || IS_POKI}
+            nameLocked={portalName !== null || IS_PORTAL}
             onRerollName={rerollName}
             playerId={playerId}
             playerName={playerName}
@@ -412,7 +412,7 @@ function GameApp() {
           />
         ) : (
           <HomeTitle
-            nameLocked={portalName !== null || IS_POKI}
+            nameLocked={portalName !== null || IS_PORTAL}
             onRerollName={rerollName}
             onQuickPlay={IS_PORTAL ? () => startSolo(QUICK_MATCH) : undefined}
             playerId={playerId}

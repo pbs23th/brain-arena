@@ -1,6 +1,6 @@
 /**
- * Ready-made player names. Poki allows no names that players typed without strict filtering, so there every
- * name comes from this list, and rooms made there turn any other name into one of these.
+ * Ready-made player names. Web game portals (CrazyGames, Poki) use these for guests (and Poki for everyone)
+ * so unmoderated typed names cannot enter safe rooms; rooms created there turn any other name into one of these.
  */
 const FIRST = [
   "Brave", "Bright", "Calm", "Clever", "Cosmic", "Curious", "Daring", "Eager", "Gentle", "Golden", "Happy",
@@ -20,6 +20,14 @@ function build(pick: (n: number) => number): string {
 export const randomName = () => build((n) => Math.floor(Math.random() * n));
 
 export const isGeneratedName = (name: string) => FORMAT.test(name);
+
+/** Keeps a saved preset name or assigns a fresh one for portal guests. */
+export const resolveGuestName = (saved: string | null): string =>
+  saved && isGeneratedName(saved) ? saved : randomName();
+
+/** Enforces preset names inside safe portal rooms regardless of client input. */
+export const sanitizeRoomName = (typedName: string, playerId: string, safe: boolean): string =>
+  safe && !isGeneratedName(typedName) ? generatedNameFor(playerId) : typedName;
 
 /** The same player keeps the same name when they come back */
 export function generatedNameFor(playerId: string): string {

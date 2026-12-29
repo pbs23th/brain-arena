@@ -692,6 +692,8 @@ export const EN: Record<string, string> = {
   "참가자 관리 (방장 위임 · 강퇴)": "Manage players (make host · remove)",
   "방장 위임": "Make host",
   "강퇴": "Remove",
+  "로비": "Lobby",
+  "메모": "Notes",
   "게임 시작": "Start Game",
   "방장 시작 대기": "Waiting for host",
   "방장이 나가면 다른 참가자에게 방장 권한이 이관됩니다. 대기실에서 나가시겠습니까?": "If you leave, another player becomes the host. Leave the lobby?",

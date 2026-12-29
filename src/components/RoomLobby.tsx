@@ -184,6 +184,7 @@ export const RoomLobby: React.FC<Props> = ({
   return (
     <main className="ink-lobby" aria-label={tr`Brain Arena 멀티 로비`}>
       <div className="ink-desk" data-duel={matchFormat === "duel"}>
+        <span className="ink-lobby-tag" aria-hidden="true">{tr`로비`}</span>
         <header className="ink-tools">
           <span className="ink-connection" data-ok={connected}>{connected ? tr`● 연결됨` : tr`○ 재연결 중`}</span>
           <button
@@ -315,9 +316,9 @@ export const RoomLobby: React.FC<Props> = ({
         </section>}
         {matchFormat !== "duel" && <>
         <section className="ink-console" aria-label={tr`게임 설정`}>
-          {(["race","buzzer"] as const).map(mode => <button key={mode} aria-label={mode === "race" ? tr`선착순 레이스` : tr`부저 독점`} aria-pressed={settings.scoringMode === mode} disabled={!isHost} onClick={() => onUpdateSettings({scoringMode:mode})}><span>{mode.toUpperCase()}</span><i /></button>)}
-          <label className="ink-round-setting"><span aria-hidden="true">{settings.totalRounds}</span><select aria-label={tr`라운드 수`} disabled={!isHost} value={settings.totalRounds} onChange={e => onUpdateSettings({totalRounds:Number(e.target.value)})}>
-            {[...new Set([3,5,7,10,settings.totalRounds])].map(n => <option key={n} value={n}>{n} ROUNDS</option>)}
+          {(["race","buzzer"] as const).map(mode => <button key={mode} aria-label={mode === "race" ? tr`선착순 레이스` : tr`부저 독점`} aria-pressed={settings.scoringMode === mode} disabled={!isHost} onClick={() => onUpdateSettings({scoringMode:mode})}><span>{mode === "race" ? tr`레이스` : tr`부저`}</span><i /></button>)}
+          <label className="ink-round-setting"><span aria-hidden="true">{tr`${settings.totalRounds}라운드`}</span><select aria-label={tr`라운드 수`} disabled={!isHost} value={settings.totalRounds} onChange={e => onUpdateSettings({totalRounds:Number(e.target.value)})}>
+            {[...new Set([3,5,7,10,settings.totalRounds])].map(n => <option key={n} value={n}>{tr`${n}라운드`}</option>)}
           </select></label>
         </section>
         <div className="ink-solve-time"><SolveTimeSelect seconds={settings.roundTimeSec} disabled={!isHost} onChange={roundTimeSec => onUpdateSettings({ roundTimeSec })} /></div>
@@ -599,7 +600,7 @@ export const RoomLobby: React.FC<Props> = ({
         </section>}
         <button
           className="ink-start"
-          data-label={tr`게임 시작`}
+          data-label={tr`시작`}
           disabled={!canStart}
           onClick={onStartGame}
           title={startBlockReason ?? (isHost ? tr`게임 시작` : tr`방장 시작 대기`)}
@@ -607,7 +608,7 @@ export const RoomLobby: React.FC<Props> = ({
         >
         </button>
         {(!isHost || startBlockReason) && <p className="ink-start-note" role="status">{isHost ? startBlockReason : tr`방장 시작 대기`}</p>}
-        <aside className="ink-chat" data-no-chat={IS_PORTAL}><ChatPanel messages={snapshot.chat} onSend={onSendChat} disabled={!connected} title={IS_PORTAL ? "NOTES" : "NOTES & CHAT"} teamMode={matchFormat === "team"} myTeam={me?.team} /></aside>
+        <aside className="ink-chat" data-no-chat={IS_PORTAL}><div className="ink-chat-title" aria-hidden="true">{IS_PORTAL ? tr`메모` : tr`메모 · 채팅`}</div><ChatPanel messages={snapshot.chat} onSend={onSendChat} disabled={!connected} title={IS_PORTAL ? tr`메모` : tr`메모 · 채팅`} teamMode={matchFormat === "team"} myTeam={me?.team} /></aside>
       </div>
       <ConfirmModal
         open={leaveConfirmOpen}

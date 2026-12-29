@@ -1,7 +1,7 @@
 import { MAX_NAME_LENGTH } from "../../shared/protocol";
 import { tr } from "../i18n";
 import { GameIcon, withIcons } from "./GameIcon";
-import { apiUrl, IS_POKI } from "../platform/env";
+import { apiUrl, IS_PORTAL } from "../platform/env";
 import React, { useEffect, useRef, useState } from "react";
 import type { MatchFormat } from "../../shared/protocol";
 import "./MultiplayerMenu.css";
@@ -72,7 +72,7 @@ export const MultiplayerMenu: React.FC<Props> = ({
       const res = await fetch(apiUrl("/api/rooms"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ matchFormat, visibility, safe: IS_POKI }),
+        body: JSON.stringify({ matchFormat, visibility, safe: IS_PORTAL }),
       });
       if (!res.ok) throw new Error(tr`방 생성에 실패했습니다.`);
       const data = (await res.json()) as { roomCode: string };
@@ -109,7 +109,7 @@ export const MultiplayerMenu: React.FC<Props> = ({
         setErr(tr`방 코드 [${code}]를 찾을 수 없습니다. 코드를 다시 확인해 주세요.`);
         return;
       }
-      if (IS_POKI && !info.safe) {
+      if (IS_PORTAL && !info.safe) {
         setErr(tr`이 방에는 여기서 들어갈 수 없습니다. 새 방을 만들어 보세요.`);
         return;
       }
@@ -148,7 +148,7 @@ export const MultiplayerMenu: React.FC<Props> = ({
     let timer: number;
     async function load() {
       try {
-        const res = await fetch(apiUrl(IS_POKI ? "/api/rooms?safe=1" : "/api/rooms"), { signal: controller.signal, cache: "no-store" });
+        const res = await fetch(apiUrl(IS_PORTAL ? "/api/rooms?safe=1" : "/api/rooms"), { signal: controller.signal, cache: "no-store" });
         if (!res.ok) throw new Error();
         const data = await res.json() as { rooms: typeof rooms };
         if (!controller.signal.aborted) { setRooms(data.rooms); setListState("ready"); }
