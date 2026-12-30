@@ -947,6 +947,10 @@ export const EN: Record<string, string> = {
   "남은 클릭: {0} / {1}회": "Clicks left: {0} / {1}",
   "최적 해답: {0}수": "Best solution: {0} {0|click|clicks}",
   "클릭 횟수를 모두 사용했습니다! 이미 누른 칸을 다시 눌러 취소하거나 [초기화]를 누르세요.": "You're out of clicks! Click a pressed square again to undo it, or press [Reset].",
+  "켜짐": "On",
+  "꺼짐": "Off",
+  "{0}행 {1}열 전구 ({2} · 취소 가능)": "Row {0}, column {1} bulb ({2} · click to undo)",
+  "{0}행 {1}열 전구 ({2})": "Row {0}, column {1} bulb ({2})",
   "정답 제출": "Submit Answer",
 
   // src/components/puzzles/LogicMazeView.tsx

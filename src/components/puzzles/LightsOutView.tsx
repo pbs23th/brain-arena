@@ -2,10 +2,12 @@ import { tr } from "../../i18n";
 import { GameIcon } from "../GameIcon";
 import { PuzzleNotice } from "../BoardNote";
 import { PuzzleActions } from "../PuzzleActions";
+import { soundEngine } from "../../audio/soundEngine";
 import React, { useEffect, useState } from "react";
 import { Lightbulb, Play, RotateCcw } from "lucide-react";
-import { applyLightsOutClick } from "../../../shared/puzzles/lightsOut";
+import { applyLightsOutClick, toggleLightsOutSelection } from "../../../shared/puzzles/lightsOut";
 import type { LightsOutData, PuzzleSubmission } from "../../../shared/puzzles/types";
+import "./LightsOutView.css";
 
 interface Props {
   data: LightsOutData;
@@ -65,19 +67,16 @@ export const LightsOutView: React.FC<Props> = ({
 
   const handleToggle = (idx: number) => {
     if (disabled || isReveal) return;
-    const existingPos = clicks.indexOf(idx);
-    // Allow un-toggling an already-pressed switch even at move limit (refunds move!)
-    if (existingPos === -1 && outOfMoves) return;
+    const nextClicks = toggleLightsOutSelection(clicks, idx, data.maxMoves);
+    if (!nextClicks) return;
     const nextBoard = applyLightsOutClick(board, data.size, idx);
-    const nextClicks =
-      existingPos !== -1
-        ? clicks.filter((_, i) => i !== existingPos)
-        : [...clicks, idx];
     setBoard(nextBoard);
     setClicks(nextClicks);
 
     if (nextBoard.every(Boolean)) {
       onSubmit({ lightsClicks: nextClicks });
+    } else {
+      soundEngine.playSfx("switch");
     }
   };
 
@@ -89,23 +88,22 @@ export const LightsOutView: React.FC<Props> = ({
   const cellSize = data.size >= 5 ? 52 : 62;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
+    <div className="lights-wrap">
       {isReveal && solClicks ? (
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center", alignItems: "center" }}>
+        <div className="lights-pills">
           <span className="studio-pill emerald">
             {tr`정답 자동 재생 (${Math.min(replayStep, solClicks.length)} / ${solClicks.length}수)`}
           </span>
           <button
             type="button"
-            className="btn btn-ghost"
-            style={{ padding: "6px 12px", fontSize: "max(12.5px, var(--min-text, 11px))" }}
+            className="btn btn-ghost lights-replay-btn"
             onClick={() => setReplayRunId((n) => n + 1)}
           >
             <Play size={14} />{tr` 다시 재생`}
           </button>
         </div>
       ) : (
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center" }}>
+        <div className="lights-pills">
           <span className={`studio-pill ${outOfMoves ? "rose" : "amber"}`}>
             {tr`남은 클릭: ${Math.max(0, data.maxMoves - clicks.length)} / ${data.maxMoves}회`}
           </span>
@@ -119,18 +117,12 @@ export const LightsOutView: React.FC<Props> = ({
         </PuzzleNotice>
       )}
 
-      <div className="lights-grid"
+      <div
+        className="lights-grid"
+        data-reveal={isReveal}
         style={{
-          display: "grid",
           gridTemplateColumns: `repeat(${data.size}, minmax(0, 1fr))`,
           width: `var(--lights-grid-width, ${data.size * cellSize + (data.size - 1) * 8 + 30}px)`,
-          maxWidth: "100%",
-          boxSizing: "border-box",
-          gap: 8,
-          padding: 14,
-          borderRadius: 18,
-          background: "rgba(29, 25, 19, 0.7)",
-          border: isReveal ? "1.5px solid rgba(141, 187, 116, 0.5)" : "1px solid var(--border)",
         }}
       >
         {displayBoard.map((isOn, idx) => {
@@ -138,64 +130,48 @@ export const LightsOutView: React.FC<Props> = ({
           const isSolTarget = solOrder !== -1;
           const justPressed = solClicks !== null && replayStep > 0 && solClicks[replayStep - 1] === idx;
           const isToggledByMe = !isReveal && clicks.includes(idx);
-          const cellDisabled = disabled || isReveal || (outOfMoves && !isToggledByMe);
+          const lockedOut = outOfMoves && !isToggledByMe;
+          const cellDisabled = disabled || isReveal || lockedOut;
+          const row = Math.floor(idx / data.size) + 1;
+          const col = (idx % data.size) + 1;
+          const stateLabel = isOn ? tr`켜짐` : tr`꺼짐`;
+          const ariaLabel = isToggledByMe
+            ? tr`${row}행 ${col}열 전구 (${stateLabel} · 취소 가능)`
+            : tr`${row}행 ${col}열 전구 (${stateLabel})`;
 
           return (
             <button
               key={idx}
               type="button"
+              className="lights-cell"
+              data-no-sfx="true"
+              data-on={isOn}
+              data-pressed={isToggledByMe}
+              data-undo-ready={outOfMoves && isToggledByMe}
+              data-locked={lockedOut}
+              data-sol={isSolTarget}
+              data-just-pressed={justPressed}
+              aria-pressed={isToggledByMe}
+              aria-label={ariaLabel}
               disabled={cellDisabled}
               onClick={() => handleToggle(idx)}
-              style={{
-                position: "relative",
-                width: "100%",
-                aspectRatio: "1",
-                padding: 0,
-                borderRadius: 12,
-                border: justPressed
-                  ? "3px solid #8dbb74"
-                  : isSolTarget
-                    ? "2.5px dashed #8dbb74"
-                    : isOn
-                      ? "2px solid #ecc063"
-                      : "1.5px solid rgba(190, 173, 134, 0.2)",
-                background: isOn
-                  ? "radial-gradient(circle at 50% 40%, #f7e3a1, #e0a63c 85%)"
-                  : "rgba(50, 54, 44, 0.7)",
-                boxShadow: justPressed
-                  ? "0 0 22px rgba(141, 187, 116, 0.85)"
-                  : isOn
-                    ? "0 0 18px rgba(236, 192, 99, 0.5)"
-                    : "inset 0 2px 6px rgba(0,0,0,0.45)",
-                color: isOn ? "#1d1912" : "#857a63",
-                cursor: cellDisabled ? "default" : "pointer",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                transition: "all 0.2s ease",
-              }}
             >
-              <Lightbulb size="42%" strokeWidth={2.4} />
+              <Lightbulb
+                size="42%"
+                strokeWidth={2.4}
+                fill={isOn ? "#fff5c2" : "none"}
+              />
+              {isToggledByMe && !isSolTarget && (
+                outOfMoves ? (
+                  <span className="lights-undo-badge" aria-hidden="true">
+                    <RotateCcw size={11} strokeWidth={2.8} />
+                  </span>
+                ) : (
+                  <span className="lights-pressed-dot" aria-hidden="true" />
+                )
+              )}
               {isSolTarget && (
-                <span
-                  className="mono"
-                  style={{
-                    position: "absolute",
-                    top: -7,
-                    right: -7,
-                    width: 22,
-                    height: 22,
-                    borderRadius: "50%",
-                    background: solOrder < replayStep ? "#6fa257" : "#0284c7",
-                    color: "#fff",
-                    fontSize: "max(11.5px, var(--min-text, 11px))",
-                    fontWeight: 900,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    border: "2px solid #1d1912",
-                  }}
-                >
+                <span className="mono lights-sol-badge" data-done={solOrder < replayStep}>
                   {solOrder + 1}
                 </span>
               )}
@@ -206,7 +182,7 @@ export const LightsOutView: React.FC<Props> = ({
 
       {!isReveal && (
         <PuzzleActions>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+          <div className="lights-actions">
             <button type="button" className="btn btn-ghost" onClick={reset} disabled={disabled}>
               <RotateCcw size={15} />{tr` 초기화`}
             </button>

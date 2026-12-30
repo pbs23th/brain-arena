@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { toggleLightsOutSelection } from "../lightsOut";
 import { renderText } from "../../text";
 import { getRoundArcSpec } from "../../roundArc";
 import {
@@ -223,6 +224,9 @@ describe("All 18 Global High-Combination Puzzle Engines", () => {
       const withUndo = [spareCell, spareCell, ...canonical];
       expect(verifyPuzzleAnswer(p, { lightsClicks: withUndo }).correct).toBe(true);
     }
+    expect(toggleLightsOutSelection([0, 2], 5, 3)).toEqual([0, 2, 5]);
+    expect(toggleLightsOutSelection([0, 2, 5], 7, 3)).toBeNull();
+    expect(toggleLightsOutSelection([0, 2, 5], 2, 3)).toEqual([0, 5]);
   });
 
   it("stripPuzzleSecrets omits hint when includeHint=false and gyul_hap does not leak remaining hap count", () => {

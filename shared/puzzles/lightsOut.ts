@@ -43,6 +43,20 @@ export function reduceLightsOutClicks(clicks: number[]): number[] {
   return active;
 }
 
+/** Returns updated active switch list, or null when blocked by the move limit. */
+export function toggleLightsOutSelection(
+  clicks: number[],
+  idx: number,
+  maxMoves: number
+): number[] | null {
+  const existingPos = clicks.indexOf(idx);
+  if (existingPos !== -1) {
+    return clicks.filter((_, i) => i !== existingPos);
+  }
+  if (clicks.length >= maxMoves) return null;
+  return [...clicks, idx];
+}
+
 const nullspaceCache = new Map<number, number[]>();
 
 function getLightsOutNullspace(size: number): number[] {
