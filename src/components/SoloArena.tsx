@@ -783,8 +783,12 @@ export const SoloArena: React.FC<Props> = ({
       {introOpen && <QuickStartCard onStart={closeIntro} />}
       <ConfirmModal
         open={exitConfirmOpen}
-        title={tr`AI 대결 중단 확인`}
-        message={tr`진행 중인 AI 대결을 중단하고 싱글플레이 메뉴로 돌아가시겠습니까?`}
+        title={isDaily ? tr`오늘의 챌린지 중단 확인` : tr`AI 대결 중단 확인`}
+        message={
+          isDaily
+            ? tr`진행 중인 오늘의 챌린지를 중단하고 싱글플레이 메뉴로 돌아가시겠습니까?`
+            : tr`진행 중인 AI 대결을 중단하고 싱글플레이 메뉴로 돌아가시겠습니까?`
+        }
         confirmLabel={tr`경기 중단`}
         danger
         onCancel={() => setExitConfirmOpen(false)}

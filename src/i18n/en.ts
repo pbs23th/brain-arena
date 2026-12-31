@@ -768,6 +768,8 @@ export const EN: Record<string, string> = {
   "최종 결과 보기": "See final results",
   "다음 라운드 ({0}/{1})": "Next round ({0}/{1})",
   "다음 문제": "Next puzzle",
+  "오늘의 챌린지 중단 확인": "Leave today's challenge?",
+  "진행 중인 오늘의 챌린지를 중단하고 싱글플레이 메뉴로 돌아가시겠습니까?": "Stop today's challenge and go back to the singleplayer menu?",
   "AI 대결 중단 확인": "Leave the match?",
   "진행 중인 AI 대결을 중단하고 싱글플레이 메뉴로 돌아가시겠습니까?": "Stop this match against the AI and go back to the singleplayer menu?",
 

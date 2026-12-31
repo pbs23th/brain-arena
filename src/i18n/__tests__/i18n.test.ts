@@ -50,7 +50,11 @@ describe("text rendering", () => {
     setLocale("ja");
     expect(tr("기억의 미로")).toBe("記憶の迷路");
     expect(tr("난이도")).toBe("Difficulty");
+    expect(tr("오늘의 챌린지 중단 확인")).toBe("今日のチャレンジを中断しますか？");
+    expect(tr("AI 대결 중단 확인")).toBe("AI対戦を中断しますか？");
     setLocale("en");
+    expect(tr("오늘의 챌린지 중단 확인")).toBe("Leave today's challenge?");
+    expect(tr("AI 대결 중단 확인")).toBe("Leave the match?");
   });
 
   it("does not let a player forge packed text", () => {
