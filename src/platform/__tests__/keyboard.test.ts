@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isModifiedKey, resolveArenaEscAction, restoreFocus } from "../keyboard";
+import { isModifiedKey, resolveArenaEscAction, resolveConfirmModalKey, restoreFocus } from "../keyboard";
 
 describe("PC keyboard shortcut rules", () => {
   it("ignores repeated or modifier-held keys", () => {
@@ -34,5 +34,13 @@ describe("PC keyboard shortcut rules", () => {
     expect(restoreFocus(detachedEl)).toBe(false);
     expect(restoreFocus(connectedEl)).toBe(true);
     expect(focused).toBe(1);
+  });
+
+  it("resolves confirm modal keys without hijacking Enter on focused buttons", () => {
+    expect(resolveConfirmModalKey({ key: "Escape", isClose: true, onInteractive: false })).toBe("cancel");
+    expect(resolveConfirmModalKey({ key: "Escape", isClose: true, onInteractive: true })).toBe("cancel");
+    expect(resolveConfirmModalKey({ key: "Enter", isClose: false, onInteractive: true })).toBe("none");
+    expect(resolveConfirmModalKey({ key: "Enter", isClose: false, onInteractive: false })).toBe("confirm");
+    expect(resolveConfirmModalKey({ key: "Tab", isClose: false, onInteractive: false })).toBe("none");
   });
 });

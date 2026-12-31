@@ -41,3 +41,16 @@ export function resolveArenaEscAction(opts: {
   if (opts.inInput) return "none";
   return opts.needsExitConfirm ? "confirm_exit" : "exit";
 }
+
+export type ConfirmModalKeyAction = "cancel" | "confirm" | "none";
+
+/** Keeps Enter on focused buttons native so Cancel never gets hijacked into Confirm. */
+export function resolveConfirmModalKey(opts: {
+  key: string;
+  isClose: boolean;
+  onInteractive: boolean;
+}): ConfirmModalKeyAction {
+  if (opts.isClose) return "cancel";
+  if (opts.key === "Enter" && !opts.onInteractive) return "confirm";
+  return "none";
+}

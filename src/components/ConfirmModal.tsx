@@ -1,5 +1,5 @@
 import { IS_PORTAL, isCloseKey } from "../platform/env";
-import { isInteractiveTarget } from "../platform/keyboard";
+import { isInteractiveTarget, resolveConfirmModalKey } from "../platform/keyboard";
 import { useRestoreFocus } from "../hooks/useRestoreFocus";
 import { tr } from "../i18n";
 import React, { useEffect, useRef } from "react";
@@ -32,11 +32,16 @@ export const ConfirmModal: React.FC<Props> = ({
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (isCloseKey(e)) {
+      const action = resolveConfirmModalKey({
+        key: e.key,
+        isClose: isCloseKey(e),
+        onInteractive: isInteractiveTarget(e.target),
+      });
+      if (action === "cancel") {
         e.preventDefault();
         e.stopPropagation();
         onCancel();
-      } else if (e.key === "Enter" && !isInteractiveTarget(e.target)) {
+      } else if (action === "confirm") {
         e.preventDefault();
         e.stopPropagation();
         onConfirm();
@@ -107,7 +112,7 @@ export const ConfirmModal: React.FC<Props> = ({
                 : { padding: "8px 14px", fontSize: 13 }
             }
           >
-            {confirmLabel} (Enter)
+            {confirmLabel}
           </button>
         </div>
       </div>
