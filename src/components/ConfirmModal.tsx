@@ -1,4 +1,5 @@
 import { IS_PORTAL, isCloseKey } from "../platform/env";
+import { isInteractiveTarget } from "../platform/keyboard";
 import { useRestoreFocus } from "../hooks/useRestoreFocus";
 import { tr } from "../i18n";
 import React, { useEffect, useRef } from "react";
@@ -35,7 +36,7 @@ export const ConfirmModal: React.FC<Props> = ({
         e.preventDefault();
         e.stopPropagation();
         onCancel();
-      } else if (e.key === "Enter") {
+      } else if (e.key === "Enter" && !isInteractiveTarget(e.target)) {
         e.preventDefault();
         e.stopPropagation();
         onConfirm();
