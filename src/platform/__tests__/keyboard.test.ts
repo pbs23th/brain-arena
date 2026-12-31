@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isModifiedKey, resolveArenaEscAction } from "../keyboard";
+import { isModifiedKey, resolveArenaEscAction, restoreFocus } from "../keyboard";
 
 describe("PC keyboard shortcut rules", () => {
   it("ignores repeated or modifier-held keys", () => {
@@ -24,5 +24,15 @@ describe("PC keyboard shortcut rules", () => {
   it("confirms exit for active matches and exits directly for finished or practice views", () => {
     expect(resolveArenaEscAction({ whiteboardOpen: false, hintOpen: false, inInput: false, needsExitConfirm: true })).toBe("confirm_exit");
     expect(resolveArenaEscAction({ whiteboardOpen: false, hintOpen: false, inInput: false, needsExitConfirm: false })).toBe("exit");
+  });
+
+  it("restores focus only to connected focusable elements", () => {
+    let focused = 0;
+    const connectedEl = { isConnected: true, focus: () => { focused += 1; } } as unknown as HTMLElement;
+    const detachedEl = { isConnected: false, focus: () => { focused += 1; } } as unknown as HTMLElement;
+    expect(restoreFocus(null)).toBe(false);
+    expect(restoreFocus(detachedEl)).toBe(false);
+    expect(restoreFocus(connectedEl)).toBe(true);
+    expect(focused).toBe(1);
   });
 });

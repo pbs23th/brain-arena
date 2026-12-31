@@ -7,7 +7,8 @@ import { assetUrl, IS_PORTAL, isCloseKey } from "../platform/env";
 import { hasBlockingDialog, isEditableTarget, isModifiedKey } from "../platform/keyboard";
 import { SolveTimeSelect } from "./SolveTimeSelect";
 import { PortraitMic, type LocalMic } from "./PortraitMic";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { useRestoreFocus } from "../hooks/useRestoreFocus";
 import "./RoomLobby.css";
 import { DUEL_GAME_METAS, type DuelGameChoice } from "../../shared/duel/types";
 import type { MatchFormat, RoomSettings, RoomSnapshot, TeamId } from "../../shared/protocol";
@@ -100,6 +101,10 @@ export const RoomLobby: React.FC<Props> = ({
   };
 
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const settingsCloseRef = useRef<HTMLButtonElement>(null);
+  const copyCloseRef = useRef<HTMLButtonElement>(null);
+  useRestoreFocus(settingsOpen, settingsCloseRef);
+  useRestoreFocus(Boolean(copyFallback), copyCloseRef);
 
   const settings = snapshot.settings;
   const matchFormat: MatchFormat = settings.matchFormat ?? "ffa";
@@ -220,7 +225,7 @@ export const RoomLobby: React.FC<Props> = ({
               value={copyFallback}
               onFocus={(e) => e.currentTarget.select()}
             />
-            <button type="button" className="ink-copy-fallback-close" onClick={() => setCopyFallback(null)}>
+            <button ref={copyCloseRef} type="button" className="ink-copy-fallback-close" onClick={() => setCopyFallback(null)}>
               {tr`닫기`}
             </button>
           </div>
@@ -267,7 +272,7 @@ export const RoomLobby: React.FC<Props> = ({
         </>}
         <button className="ink-options" aria-expanded={settingsOpen} onClick={() => setSettingsOpen(!settingsOpen)}>{tr`모드 / 설정`}</button>
         {settingsOpen && <section className="ink-sheet" aria-label={tr`세부 설정`}>
-          <button className="ink-close" onClick={() => setSettingsOpen(false)}>{tr`닫기 ×`}</button>
+          <button ref={settingsCloseRef} className="ink-close" onClick={() => setSettingsOpen(false)}>{tr`닫기 ×`}</button>
 
           {/* Match Format Selector: FFA / Team / 1v1 Duel */}
           <div className="ink-sheet-section">

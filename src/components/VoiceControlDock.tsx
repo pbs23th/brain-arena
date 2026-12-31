@@ -2,7 +2,8 @@ import { isCloseKey } from "../platform/env";
 import { hasBlockingDialog } from "../platform/keyboard";
 import { tr } from "../i18n";
 import { GameIcon } from "./GameIcon";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { useRestoreFocus } from "../hooks/useRestoreFocus";
 import {
   Headphones,
   HeadphoneOff,
@@ -31,6 +32,8 @@ export const VoiceControlDock: React.FC<Props> = ({
   voice,
 }) => {
   const [mixerOpen, setMixerOpen] = useState(false);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  useRestoreFocus(mixerOpen, closeBtnRef);
 
   // Close voice mixer popover on Escape (F4) without leaking to underlying menus/matches
   useEffect(() => {
@@ -155,6 +158,7 @@ export const VoiceControlDock: React.FC<Props> = ({
           >
             <span><GameIcon e="🎧" />{tr`음성 채널 참여자 (${voiceMembers.length}명)`}</span>
             <button
+              ref={closeBtnRef}
               type="button"
               onClick={() => setMixerOpen(false)}
               style={{

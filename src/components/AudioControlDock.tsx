@@ -2,7 +2,8 @@ import { isCloseKey } from "../platform/env";
 import { hasBlockingDialog } from "../platform/keyboard";
 import { tr } from "../i18n";
 import { GameIcon } from "./GameIcon";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { useRestoreFocus } from "../hooks/useRestoreFocus";
 import { Music, SlidersHorizontal, Volume2, VolumeX, X } from "lucide-react";
 import { soundEngine, type AudioSettings } from "../audio/soundEngine";
 
@@ -13,6 +14,8 @@ interface Props {
 export const AudioControlDock: React.FC<Props> = ({ voiceActive = false }) => {
   const [settings, setSettings] = useState<AudioSettings>(() => soundEngine.getSettings());
   const [open, setOpen] = useState(false);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  useRestoreFocus(open, closeBtnRef);
 
   useEffect(() => {
     return soundEngine.subscribe(setSettings);
@@ -76,6 +79,7 @@ export const AudioControlDock: React.FC<Props> = ({ voiceActive = false }) => {
           >
             <span><GameIcon e="🎵" />{tr`사운드 설정`}</span>
             <button
+              ref={closeBtnRef}
               type="button"
               onClick={() => setOpen(false)}
               style={{

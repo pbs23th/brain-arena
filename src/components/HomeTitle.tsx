@@ -2,7 +2,8 @@ import { assetUrl, isCloseKey } from "../platform/env";
 import { MAX_NAME_LENGTH } from "../../shared/protocol";
 import { tr } from "../i18n";
 import { withIcons } from "./GameIcon";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { useRestoreFocus } from "../hooks/useRestoreFocus";
 import { BookOpen, Play, Power, Settings, X } from "lucide-react";
 import { ALL_DUEL_GAMES, DUEL_GAME_METAS } from "../../shared/duel";
 import { ALL_CATEGORIES, ALL_PUZZLE_TYPES, PUZZLE_METAS } from "../../shared/puzzles/types";
@@ -36,6 +37,8 @@ export const HomeTitle: React.FC<Props> = ({
   onQuickPlay,
 }) => {
   const [modal, setModal] = useState<"guide" | "settings" | "privacy" | null>(null);
+  const modalCloseRef = useRef<HTMLButtonElement>(null);
+  useRestoreFocus(modal !== null, modalCloseRef);
   const [nameWarn, setNameWarn] = useState(false);
   const [audioSettings, setAudioSettings] = useState<AudioSettings>(() => soundEngine.getSettings());
   const { locale, setLocale, t, categoryLabel, puzzleTitle, duelTitle } = useI18n();
@@ -133,7 +136,7 @@ export const HomeTitle: React.FC<Props> = ({
               <h2 className="serif-title title-modal-title">
                 {modal === "privacy" ? tr`개인정보 처리방침` : withIcons(modal === "guide" ? t.guideModalTitle : t.settingsModalTitle)}
               </h2>
-              <button type="button" className="btn btn-ghost title-modal-close" onClick={() => setModal(null)} aria-label={t.closeEsc}>
+              <button ref={modalCloseRef} type="button" className="btn btn-ghost title-modal-close" onClick={() => setModal(null)} aria-label={t.closeEsc}>
                 <X size={16} /> {t.closeEsc}
               </button>
             </div>

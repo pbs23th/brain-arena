@@ -21,6 +21,13 @@ export function hasBlockingDialog(): boolean {
   return typeof document !== "undefined" && Boolean(document.querySelector("dialog[open], [role='dialog'][aria-modal='true']"));
 }
 
+/** Returns keyboard focus to a previously active element only if it is still connected in the DOM. */
+export function restoreFocus(target: HTMLElement | null | undefined): boolean {
+  if (!target || !target.isConnected || typeof target.focus !== "function") return false;
+  target.focus();
+  return true;
+}
+
 export type ArenaEscAction = "close_whiteboard" | "close_hint" | "confirm_exit" | "exit" | "none";
 
 export function resolveArenaEscAction(opts: {

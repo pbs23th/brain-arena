@@ -1,6 +1,7 @@
 import { IS_PORTAL, isCloseKey } from "../platform/env";
+import { useRestoreFocus } from "../hooks/useRestoreFocus";
 import { tr } from "../i18n";
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 
 interface Props {
@@ -24,6 +25,9 @@ export const ConfirmModal: React.FC<Props> = ({
   onConfirm,
   onCancel,
 }) => {
+  const cancelBtnRef = useRef<HTMLButtonElement>(null);
+  useRestoreFocus(open, cancelBtnRef);
+
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -83,7 +87,7 @@ export const ConfirmModal: React.FC<Props> = ({
           {message}
         </p>
         <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 6 }}>
-          <button type="button" className="btn btn-ghost" onClick={onCancel} style={{ padding: "8px 14px", fontSize: 13 }}>
+          <button ref={cancelBtnRef} type="button" className="btn btn-ghost" onClick={onCancel} style={{ padding: "8px 14px", fontSize: 13 }}>
             {cancelLabel}{!IS_PORTAL && " (Esc)"}
           </button>
           <button
