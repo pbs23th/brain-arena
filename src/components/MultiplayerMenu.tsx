@@ -1,7 +1,8 @@
 import { MAX_NAME_LENGTH } from "../../shared/protocol";
 import { tr } from "../i18n";
 import { GameIcon, withIcons } from "./GameIcon";
-import { apiUrl, IS_PORTAL } from "../platform/env";
+import { apiUrl, IS_PORTAL, isCloseKey } from "../platform/env";
+import { hasBlockingDialog, isModifiedKey } from "../platform/keyboard";
 import React, { useEffect, useRef, useState } from "react";
 import type { MatchFormat } from "../../shared/protocol";
 import "./MultiplayerMenu.css";
@@ -132,6 +133,16 @@ export const MultiplayerMenu: React.FC<Props> = ({
       setBusy(false);
     }
   };
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (isModifiedKey(e) || !isCloseKey(e) || hasBlockingDialog()) return;
+      e.preventDefault();
+      onBack();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onBack]);
 
   const autoStarted = useRef(false);
   useEffect(() => {

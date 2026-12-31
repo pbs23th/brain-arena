@@ -1,4 +1,5 @@
 import { isCloseKey } from "../platform/env";
+import { hasBlockingDialog } from "../platform/keyboard";
 import { tr } from "../i18n";
 import { GameIcon } from "./GameIcon";
 import React, { useEffect, useState } from "react";
@@ -17,17 +18,18 @@ export const AudioControlDock: React.FC<Props> = ({ voiceActive = false }) => {
     return soundEngine.subscribe(setSettings);
   }, []);
 
-  // Close audio popover on Escape (F4)
+  // Close audio popover on Escape (F4) without leaking to underlying menus/matches
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (isCloseKey(e)) {
+      if (isCloseKey(e) && !hasBlockingDialog()) {
         e.preventDefault();
+        e.stopImmediatePropagation();
         setOpen(false);
       }
     };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
   }, [open]);
 
   return (

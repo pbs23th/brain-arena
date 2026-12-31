@@ -1,0 +1,36 @@
+export function isModifiedKey(e: Pick<KeyboardEvent, "repeat" | "ctrlKey" | "metaKey" | "altKey">): boolean {
+  return Boolean(e.repeat || e.ctrlKey || e.metaKey || e.altKey);
+}
+
+export function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  return (
+    target.tagName === "INPUT" ||
+    target.tagName === "TEXTAREA" ||
+    target.tagName === "SELECT" ||
+    target.isContentEditable
+  );
+}
+
+export function isInteractiveTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  return isEditableTarget(target) || Boolean(target.closest("button, a, [role='button']"));
+}
+
+export function hasBlockingDialog(): boolean {
+  return typeof document !== "undefined" && Boolean(document.querySelector("dialog[open], [role='dialog'][aria-modal='true']"));
+}
+
+export type ArenaEscAction = "close_whiteboard" | "close_hint" | "confirm_exit" | "exit" | "none";
+
+export function resolveArenaEscAction(opts: {
+  whiteboardOpen: boolean;
+  hintOpen: boolean;
+  inInput: boolean;
+  needsExitConfirm: boolean;
+}): ArenaEscAction {
+  if (opts.whiteboardOpen) return "close_whiteboard";
+  if (opts.hintOpen) return "close_hint";
+  if (opts.inInput) return "none";
+  return opts.needsExitConfirm ? "confirm_exit" : "exit";
+}

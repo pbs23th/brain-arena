@@ -4,6 +4,7 @@ import { hasLongPart, PlayerName } from "./PlayerName";
 import { tr } from "../i18n";
 import { GameIcon, withIcons } from "./GameIcon";
 import { assetUrl, IS_PORTAL, isCloseKey } from "../platform/env";
+import { hasBlockingDialog, isEditableTarget, isModifiedKey } from "../platform/keyboard";
 import { SolveTimeSelect } from "./SolveTimeSelect";
 import { PortraitMic, type LocalMic } from "./PortraitMic";
 import React, { useEffect, useState } from "react";
@@ -100,20 +101,6 @@ export const RoomLobby: React.FC<Props> = ({
 
   const [settingsOpen, setSettingsOpen] = useState(false);
 
-  // Close settings sheet or fallback toast on Escape (F4)
-  useEffect(() => {
-    if (!settingsOpen && !copyFallback) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (isCloseKey(e)) {
-        e.preventDefault();
-        if (copyFallback) setCopyFallback(null);
-        else setSettingsOpen(false);
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [settingsOpen, copyFallback]);
-
   const settings = snapshot.settings;
   const matchFormat: MatchFormat = settings.matchFormat ?? "ffa";
   const duelGame: DuelGameChoice = settings.duelGame ?? "black_white";
@@ -159,6 +146,26 @@ export const RoomLobby: React.FC<Props> = ({
       onLeave();
     }
   };
+
+  // Close fallback toast, then settings sheet, before leaving the lobby on Escape (F4)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (isModifiedKey(e) || !isCloseKey(e) || leaveConfirmOpen || hasBlockingDialog()) return;
+      if (copyFallback) {
+        e.preventDefault();
+        setCopyFallback(null);
+      } else if (settingsOpen) {
+        e.preventDefault();
+        setSettingsOpen(false);
+      } else if (!isEditableTarget(e.target)) {
+        e.preventDefault();
+        if (active.length >= 2) setLeaveConfirmOpen(true);
+        else onLeave();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [copyFallback, settingsOpen, leaveConfirmOpen, active.length, onLeave]);
   const renderSeat = (p: RoomSnapshot["players"][number] | undefined, i: number) => {
     const mine = p?.id === playerId;
     const speaking = Boolean(p && speakingIds?.has(p.id));

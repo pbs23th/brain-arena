@@ -3,7 +3,9 @@ import { GameIcon } from "./GameIcon";
 import "./MultiplayerMenu.css";
 import "./SoloDesk.css";
 import { SolveTimeSelect } from "./SolveTimeSelect";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { isCloseKey } from "../platform/env";
+import { hasBlockingDialog, isModifiedKey } from "../platform/keyboard";
 import { ALL_DUEL_GAMES, DUEL_GAME_METAS, type DuelGameType } from "../../shared/duel";
 import {
   ALL_PUZZLE_TYPES,
@@ -48,6 +50,16 @@ export const SingleplayerMenu: React.FC<Props> = ({
 
   const todayKey = getTodayDateKey();
   const todayBest = loadSoloMastery().dailyChallenges[todayKey];
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (isModifiedKey(e) || !isCloseKey(e) || hasBlockingDialog()) return;
+      e.preventDefault();
+      onBack();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onBack]);
 
   const difficulties = <><option value="easy">{tr`쉬움`}</option><option value="normal">{tr`보통`}</option><option value="hard">{tr`어려움`}</option></>;
   return (

@@ -1,4 +1,5 @@
 import { isCloseKey } from "../platform/env";
+import { hasBlockingDialog } from "../platform/keyboard";
 import { tr } from "../i18n";
 import { GameIcon } from "./GameIcon";
 import React, { useEffect, useState } from "react";
@@ -31,17 +32,18 @@ export const VoiceControlDock: React.FC<Props> = ({
 }) => {
   const [mixerOpen, setMixerOpen] = useState(false);
 
-  // Close voice mixer popover on Escape (F4)
+  // Close voice mixer popover on Escape (F4) without leaking to underlying menus/matches
   useEffect(() => {
     if (!mixerOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (isCloseKey(e)) {
+      if (isCloseKey(e) && !hasBlockingDialog()) {
         e.preventDefault();
+        e.stopImmediatePropagation();
         setMixerOpen(false);
       }
     };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
   }, [mixerOpen]);
 
   const voiceMembers = players.filter((p) => p.connected && p.voiceJoined);

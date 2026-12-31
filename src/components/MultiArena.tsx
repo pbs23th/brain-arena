@@ -3,6 +3,7 @@ import { PlayerName } from "./PlayerName";
 import { tr } from "../i18n";
 import { GameIcon, withIcons } from "./GameIcon";
 import { assetUrl, IS_PORTAL, isCloseKey } from "../platform/env";
+import { hasBlockingDialog, isEditableTarget, isInteractiveTarget, isModifiedKey, resolveArenaEscAction } from "../platform/keyboard";
 import { FitBoard } from "./FitBoard";
 import { RoundHeader } from "./RoundHeader";
 import { BoardNote, PuzzleNoticeTarget } from "./BoardNote";
@@ -195,27 +196,24 @@ export const MultiArena: React.FC<Props> = ({
     }
   };
 
-  // Steam PC global keyboard shortcuts (F4): Space=Buzz, W=Whiteboard, H=Hint, Enter=Next Round, Esc=Close/Leave
+  // Steam PC global keyboard shortcuts (F4): Space=Buzz, W=Whiteboard, H=Hint, Enter=Next Round/Rematch, Esc=Close/Leave
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (leaveConfirmOpen) return;
-      const target = e.target as HTMLElement | null;
-      const inInput = Boolean(
-        target &&
-          (target.tagName === "INPUT" ||
-            target.tagName === "TEXTAREA" ||
-            target.tagName === "SELECT" ||
-            target.isContentEditable)
-      );
+      if (isModifiedKey(e) || leaveConfirmOpen || hasBlockingDialog()) return;
+      const inInput = isEditableTarget(e.target);
       if (isCloseKey(e)) {
-        if (whiteboardOn) {
-          e.preventDefault();
-          setWhiteboardOn(false);
-        } else if (!inInput && snapshot.phase !== "finished" && !(duel && duel.winnerIndex !== null)) {
-          e.preventDefault();
-          setLeaveConfirmOpen(true);
-        }
+        const action = resolveArenaEscAction({
+          whiteboardOpen: whiteboardOn,
+          hintOpen: snapshot.phase === "playing" && Boolean(snapshot.hintRevealed && !hintDismissed),
+          inInput,
+          needsExitConfirm: !(snapshot.phase === "finished" || (duel && duel.winnerIndex !== null)),
+        });
+        if (action === "none") return;
+        e.preventDefault();
+        if (action === "close_whiteboard") setWhiteboardOn(false);
+        else if (action === "close_hint") setHintDismissed(true);
+        else if (action === "confirm_exit") setLeaveConfirmOpen(true);
+        else onLeave();
         return;
       }
       if (inInput) return;
@@ -226,6 +224,15 @@ export const MultiArena: React.FC<Props> = ({
       } else if (e.key === "Enter" && snapshot.phase === "reveal" && isHost) {
         e.preventDefault();
         onNextRound();
+      } else if (
+        e.key === "Enter" &&
+        !duel &&
+        snapshot.phase === "finished" &&
+        isHost &&
+        !isInteractiveTarget(e.target)
+      ) {
+        e.preventDefault();
+        onStartGame();
       } else if (e.key.toLowerCase() === "w" && !duel && snapshot.phase === "playing") {
         e.preventDefault();
         setWhiteboardOn((v) => !v);
@@ -244,6 +251,7 @@ export const MultiArena: React.FC<Props> = ({
   }, [
     leaveConfirmOpen,
     whiteboardOn,
+    hintDismissed,
     canBuzzNow,
     snapshot.phase,
     snapshot.hintRevealed,
@@ -252,6 +260,8 @@ export const MultiArena: React.FC<Props> = ({
     canRequestHint,
     onBuzz,
     onNextRound,
+    onStartGame,
+    onLeave,
     onRequestHint,
   ]);
 

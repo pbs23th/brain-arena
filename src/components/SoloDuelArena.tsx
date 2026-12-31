@@ -2,7 +2,8 @@ import { celebrate, playAdBreak, useGameplay } from "../platform/portal";
 import { PlayerName } from "./PlayerName";
 import { tr } from "../i18n";
 import { withIcons } from "./GameIcon";
-import { assetUrl } from "../platform/env";
+import { assetUrl, isCloseKey } from "../platform/env";
+import { hasBlockingDialog, isEditableTarget, isInteractiveTarget, isModifiedKey } from "../platform/keyboard";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, Bot } from "lucide-react";
 import {
@@ -154,6 +155,26 @@ export const SoloDuelArena: React.FC<Props> = ({
     [playerName]
   );
 
+  const handleRematch = useCallback(() => {
+    void playAdBreak("rematch").then(() => startMatch(gameType, !humanFirst));
+  }, [startMatch, gameType, humanFirst]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (isModifiedKey(e) || exitConfirmOpen || hasBlockingDialog()) return;
+      if (isCloseKey(e) && !isEditableTarget(e.target)) {
+        e.preventDefault();
+        if (isFinished) onExit();
+        else setExitConfirmOpen(true);
+      } else if (e.key === "Enter" && isFinished && !isInteractiveTarget(e.target)) {
+        e.preventDefault();
+        handleRematch();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [exitConfirmOpen, isFinished, onExit, handleRematch]);
+
   const publicDuel = projectDuelForViewer(serverState, HUMAN_ID, now, false);
   const remainingSec = !isFinished ? Math.max(0, (publicDuel.turnEndsAt - now) / 1000) : 0;
   const watchTotalSec = Math.max(15, Math.round((publicDuel.turnEndsAt - publicDuel.turnStartedAt) / 1000));
@@ -302,7 +323,7 @@ export const SoloDuelArena: React.FC<Props> = ({
                   isHost={true}
                   clockOffsetMs={0}
                   onAction={handleHumanAction}
-                  onRematch={() => void playAdBreak("rematch").then(() => startMatch(gameType, !humanFirst))}
+                  onRematch={handleRematch}
                   onReturnLobby={onExit}
                 />
                   </FitBoard></div>

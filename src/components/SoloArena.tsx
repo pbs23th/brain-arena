@@ -3,6 +3,7 @@ import { PlayerName } from "./PlayerName";
 import { tr } from "../i18n";
 import { withIcons } from "./GameIcon";
 import { assetUrl, isCloseKey } from "../platform/env";
+import { hasBlockingDialog, isEditableTarget, isInteractiveTarget, isModifiedKey, resolveArenaEscAction } from "../platform/keyboard";
 import { FitBoard } from "./FitBoard";
 import { RoundHeader } from "./RoundHeader";
 import { BoardNote, PuzzleNoticeTarget } from "./BoardNote";
@@ -501,11 +502,10 @@ export const SoloArena: React.FC<Props> = ({
     }
   };
 
-  // Steam PC global keyboard shortcuts (F4): Enter=Next Round, W=Whiteboard, H=Hint, Esc=Close/Leave
+  // Steam PC global keyboard shortcuts (F4): Enter=Next Round/Rematch, W=Whiteboard, H=Hint, Esc=Close/Leave
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (exitConfirmOpen) return;
+      if (isModifiedKey(e) || exitConfirmOpen || hasBlockingDialog()) return;
       if (introOpen) {
         if (e.key === "Enter") {
           e.preventDefault();
@@ -513,29 +513,30 @@ export const SoloArena: React.FC<Props> = ({
         }
         return;
       }
-      const target = e.target as HTMLElement | null;
-      const inInput = Boolean(
-        target &&
-          (target.tagName === "INPUT" ||
-            target.tagName === "TEXTAREA" ||
-            target.tagName === "SELECT" ||
-            target.isContentEditable)
-      );
+      const inInput = isEditableTarget(e.target);
       if (isCloseKey(e)) {
-        if (whiteboardOn) {
-          e.preventDefault();
-          setWhiteboardOn(false);
-        } else if (!inInput && mode === "ai_duel" && roundPhase !== "finished") {
-          e.preventDefault();
-          setExitConfirmOpen(true);
-        }
+        const action = resolveArenaEscAction({
+          whiteboardOpen: whiteboardOn,
+          hintOpen: roundPhase === "playing" && hintOpen,
+          inInput,
+          needsExitConfirm: (mode === "ai_duel" || isDaily) && roundPhase !== "finished",
+        });
+        if (action === "none") return;
+        e.preventDefault();
+        if (action === "close_whiteboard") setWhiteboardOn(false);
+        else if (action === "close_hint") setHintOpen(false);
+        else if (action === "confirm_exit") setExitConfirmOpen(true);
+        else onExit();
         return;
       }
       if (inInput) return;
 
       if (e.key === "Enter" && roundPhase === "reveal") {
         e.preventDefault();
-        handleNext();
+        void handleNext();
+      } else if (e.key === "Enter" && roundPhase === "finished" && !isInteractiveTarget(e.target)) {
+        e.preventDefault();
+        void restartDuel();
       } else if (e.key.toLowerCase() === "w" && roundPhase === "playing") {
         e.preventDefault();
         setWhiteboardOn((v) => !v);
