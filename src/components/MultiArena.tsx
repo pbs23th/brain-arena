@@ -3,7 +3,7 @@ import { PlayerName } from "./PlayerName";
 import { tr } from "../i18n";
 import { GameIcon, withIcons } from "./GameIcon";
 import { assetUrl, IS_PORTAL, isCloseKey } from "../platform/env";
-import { hasBlockingDialog, isEditableTarget, isInteractiveTarget, isModifiedKey, resolveArenaEscAction } from "../platform/keyboard";
+import { hasBlockingDialog, isEditableTarget, isInteractiveTarget, isModifiedKey, resolveArenaEscAction, shouldRunGlobalEnter } from "../platform/keyboard";
 import { FitBoard } from "./FitBoard";
 import { RoundHeader } from "./RoundHeader";
 import { BoardNote, PuzzleNoticeTarget } from "./BoardNote";
@@ -221,15 +221,14 @@ export const MultiArena: React.FC<Props> = ({
       if (e.code === "Space" && canBuzzNow) {
         e.preventDefault();
         onBuzz();
-      } else if (e.key === "Enter" && snapshot.phase === "reveal" && isHost) {
+      } else if (shouldRunGlobalEnter({ key: e.key, onInteractive: isInteractiveTarget(e.target) }) && snapshot.phase === "reveal" && isHost) {
         e.preventDefault();
         onNextRound();
       } else if (
-        e.key === "Enter" &&
+        shouldRunGlobalEnter({ key: e.key, onInteractive: isInteractiveTarget(e.target) }) &&
         !duel &&
         snapshot.phase === "finished" &&
-        isHost &&
-        !isInteractiveTarget(e.target)
+        isHost
       ) {
         e.preventDefault();
         onStartGame();

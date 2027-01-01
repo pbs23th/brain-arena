@@ -3,7 +3,7 @@ import { PlayerName } from "./PlayerName";
 import { tr } from "../i18n";
 import { withIcons } from "./GameIcon";
 import { assetUrl, isCloseKey } from "../platform/env";
-import { hasBlockingDialog, isEditableTarget, isInteractiveTarget, isModifiedKey, resolveArenaEscAction } from "../platform/keyboard";
+import { hasBlockingDialog, isEditableTarget, isInteractiveTarget, isModifiedKey, resolveArenaEscAction, shouldRunGlobalEnter } from "../platform/keyboard";
 import { FitBoard } from "./FitBoard";
 import { RoundHeader } from "./RoundHeader";
 import { BoardNote, PuzzleNoticeTarget } from "./BoardNote";
@@ -531,10 +531,11 @@ export const SoloArena: React.FC<Props> = ({
       }
       if (inInput) return;
 
-      if (e.key === "Enter" && roundPhase === "reveal") {
+      const onInteractive = isInteractiveTarget(e.target);
+      if (shouldRunGlobalEnter({ key: e.key, onInteractive }) && roundPhase === "reveal") {
         e.preventDefault();
         void handleNext();
-      } else if (e.key === "Enter" && roundPhase === "finished" && !isInteractiveTarget(e.target)) {
+      } else if (shouldRunGlobalEnter({ key: e.key, onInteractive }) && roundPhase === "finished") {
         e.preventDefault();
         void restartDuel();
       } else if (e.key.toLowerCase() === "w" && roundPhase === "playing") {

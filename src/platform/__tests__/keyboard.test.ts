@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isModifiedKey, resolveArenaEscAction, resolveConfirmModalKey, resolvePuzzleChoiceIndex, restoreFocus } from "../keyboard";
+import { isModifiedKey, resolveArenaEscAction, resolveConfirmModalKey, resolvePuzzleChoiceIndex, restoreFocus, shouldRunGlobalEnter } from "../keyboard";
 
 describe("PC keyboard shortcut rules", () => {
   it("ignores repeated or modifier-held keys", () => {
@@ -53,5 +53,11 @@ describe("PC keyboard shortcut rules", () => {
     expect(resolvePuzzleChoiceIndex({ key: "a", count: 4, blocked: false })).toBeNull();
     expect(resolvePuzzleChoiceIndex({ key: "1", count: 0, blocked: false })).toBeNull();
     expect(resolvePuzzleChoiceIndex({ key: "1", count: 4, blocked: true })).toBeNull();
+  });
+
+  it("allows global Enter only when focus is outside interactive controls", () => {
+    expect(shouldRunGlobalEnter({ key: "Enter", onInteractive: false })).toBe(true);
+    expect(shouldRunGlobalEnter({ key: "Enter", onInteractive: true })).toBe(false);
+    expect(shouldRunGlobalEnter({ key: " ", onInteractive: false })).toBe(false);
   });
 });

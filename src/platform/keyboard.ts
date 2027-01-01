@@ -65,3 +65,8 @@ export function resolvePuzzleChoiceIndex(opts: {
   const num = Number(opts.key);
   return Number.isInteger(num) && num >= 1 && num <= opts.count ? num - 1 : null;
 }
+
+/** Allows global Enter shortcuts only when focus is not already on an interactive control. */
+export function shouldRunGlobalEnter(opts: { key: string; onInteractive: boolean }): boolean {
+  return opts.key === "Enter" && !opts.onInteractive;
+}
