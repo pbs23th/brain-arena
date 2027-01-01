@@ -505,14 +505,15 @@ export const SoloArena: React.FC<Props> = ({
   // Steam PC global keyboard shortcuts (F4): Enter=Next Round/Rematch, W=Whiteboard, H=Hint, Esc=Close/Leave
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (isModifiedKey(e) || exitConfirmOpen || hasBlockingDialog()) return;
+      if (isModifiedKey(e) || exitConfirmOpen) return;
       if (introOpen) {
-        if (e.key === "Enter") {
+        if (isCloseKey(e) || shouldRunGlobalEnter({ key: e.key, onInteractive: isInteractiveTarget(e.target) })) {
           e.preventDefault();
           closeIntro();
         }
         return;
       }
+      if (hasBlockingDialog()) return;
       const inInput = isEditableTarget(e.target);
       if (isCloseKey(e)) {
         const action = resolveArenaEscAction({
