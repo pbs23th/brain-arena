@@ -875,3 +875,9 @@ textarea:focus-visible,
 
 /* Browsers default to a bitmap font here on Korean Windows */
 kbd, code { font-family: var(--font-mono); }
+
+/* Keep Korean words intact inside confirm dialogs without affecting Japanese wrapping */
+:lang(ko) .confirm-modal-message {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}

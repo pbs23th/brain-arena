@@ -52,6 +52,11 @@ describe("text rendering", () => {
     expect(tr("난이도")).toBe("Difficulty");
     expect(tr("오늘의 챌린지 중단 확인")).toBe("今日のチャレンジを中断しますか？");
     expect(tr("AI 대결 중단 확인")).toBe("AI対戦を中断しますか？");
+    expect(tr("취소")).toBe("キャンセル");
+    expect(tr("경기 중단")).toBe("中断");
+    expect(tr("확인")).toBe("確認");
+    expect(tr("방 나가기")).toBe("退出");
+    expect(tr("기권 확정")).toBe("棄権する");
     setLocale("en");
     expect(tr("오늘의 챌린지 중단 확인")).toBe("Leave today's challenge?");
     expect(tr("AI 대결 중단 확인")).toBe("Leave the match?");

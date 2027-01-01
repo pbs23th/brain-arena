@@ -89,7 +89,7 @@ export const ConfirmModal: React.FC<Props> = ({
         <h3 className="serif-title" style={{ margin: 0, fontSize: 19, fontWeight: 900 }}>
           {title}
         </h3>
-        <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: "#4a3728", fontWeight: 600 }}>
+        <p className="confirm-modal-message" style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: "#4a3728", fontWeight: 600 }}>
           {message}
         </p>
         <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 6 }}>
