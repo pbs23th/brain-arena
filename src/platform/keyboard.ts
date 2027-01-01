@@ -54,3 +54,14 @@ export function resolveConfirmModalKey(opts: {
   if (opts.key === "Enter" && !opts.onInteractive) return "confirm";
   return "none";
 }
+
+/** Maps 1..count quick-select keys to a zero-based index unless blocked by input, modifiers, or a modal dialog. */
+export function resolvePuzzleChoiceIndex(opts: {
+  key: string;
+  count: number;
+  blocked: boolean;
+}): number | null {
+  if (opts.blocked || opts.count <= 0) return null;
+  const num = Number(opts.key);
+  return Number.isInteger(num) && num >= 1 && num <= opts.count ? num - 1 : null;
+}

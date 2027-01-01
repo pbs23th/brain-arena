@@ -1,4 +1,5 @@
 import { tr } from "../../i18n";
+import { hasBlockingDialog, isEditableTarget, isModifiedKey, resolvePuzzleChoiceIndex } from "../../platform/keyboard";
 import React, { useEffect } from "react";
 import type { MensaCell, MensaMatrixData, PuzzleSubmission } from "../../../shared/puzzles/types";
 
@@ -159,21 +160,14 @@ export const MensaMatrixView: React.FC<Props> = ({
   useEffect(() => {
     if (disabled || isReveal || optionCount === 0) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-      const target = e.target as HTMLElement | null;
-      if (
-        target &&
-        (target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.tagName === "SELECT" ||
-          target.isContentEditable)
-      ) {
-        return;
-      }
-      const num = Number(e.key);
-      if (Number.isInteger(num) && num >= 1 && num <= optionCount) {
+      const idx = resolvePuzzleChoiceIndex({
+        key: e.key,
+        count: optionCount,
+        blocked: isModifiedKey(e) || hasBlockingDialog() || isEditableTarget(e.target),
+      });
+      if (idx !== null) {
         e.preventDefault();
-        onSubmit({ choice: num - 1 });
+        onSubmit({ choice: idx });
       }
     };
     window.addEventListener("keydown", onKeyDown);

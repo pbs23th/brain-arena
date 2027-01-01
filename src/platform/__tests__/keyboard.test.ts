@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isModifiedKey, resolveArenaEscAction, resolveConfirmModalKey, restoreFocus } from "../keyboard";
+import { isModifiedKey, resolveArenaEscAction, resolveConfirmModalKey, resolvePuzzleChoiceIndex, restoreFocus } from "../keyboard";
 
 describe("PC keyboard shortcut rules", () => {
   it("ignores repeated or modifier-held keys", () => {
@@ -42,5 +42,16 @@ describe("PC keyboard shortcut rules", () => {
     expect(resolveConfirmModalKey({ key: "Enter", isClose: false, onInteractive: true })).toBe("none");
     expect(resolveConfirmModalKey({ key: "Enter", isClose: false, onInteractive: false })).toBe("confirm");
     expect(resolveConfirmModalKey({ key: "Tab", isClose: false, onInteractive: false })).toBe("none");
+  });
+
+  it("maps puzzle quick-select keys 1..count unless blocked by dialog, input, or modifiers", () => {
+    expect(resolvePuzzleChoiceIndex({ key: "1", count: 4, blocked: false })).toBe(0);
+    expect(resolvePuzzleChoiceIndex({ key: "4", count: 4, blocked: false })).toBe(3);
+    expect(resolvePuzzleChoiceIndex({ key: "5", count: 4, blocked: false })).toBeNull();
+    expect(resolvePuzzleChoiceIndex({ key: "0", count: 4, blocked: false })).toBeNull();
+    expect(resolvePuzzleChoiceIndex({ key: " ", count: 4, blocked: false })).toBeNull();
+    expect(resolvePuzzleChoiceIndex({ key: "a", count: 4, blocked: false })).toBeNull();
+    expect(resolvePuzzleChoiceIndex({ key: "1", count: 0, blocked: false })).toBeNull();
+    expect(resolvePuzzleChoiceIndex({ key: "1", count: 4, blocked: true })).toBeNull();
   });
 });
